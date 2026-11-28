@@ -302,7 +302,7 @@ private fun NowPlayingInfo(state: PlaybackState, onSheet: (Sheet) -> Unit) {
             IconButton(onClick = connection::previous, enabled = state.hasPrevious) { Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.player_previous), modifier = Modifier.size(32.dp)) }
             IconButton(onClick = { connection.seekBy(-10_000) }) { Icon(Icons.Rounded.Replay10, stringResource(R.string.player_back_10), modifier = Modifier.size(30.dp)) }
             Box(
-                Modifier.size(68.dp).clip(CircleShape).background(Color.White).clickable(onClick = connection::togglePlay),
+                Modifier.size(68.dp).clip(CircleShape).background(Pocket.TextPrimary).clickable(onClick = connection::togglePlay),
                 contentAlignment = Alignment.Center,
             ) {
                 if (state.buffering && state.playWhenReady) CircularProgressIndicator(color = Pocket.Background, strokeWidth = 3.dp, modifier = Modifier.size(30.dp))
@@ -478,7 +478,7 @@ fun SeekBar(state: PlaybackState, onSeek: (Long) -> Unit, modifier: Modifier = M
                 dragging = null
             },
             colors = SliderDefaults.colors(
-                thumbColor = Color.White,
+                thumbColor = if (light) Color.White else Pocket.TextPrimary,
                 activeTrackColor = Pocket.Accent,
                 inactiveTrackColor = if (light) Color(0x55FFFFFF) else Pocket.SurfaceHighest,
             ),

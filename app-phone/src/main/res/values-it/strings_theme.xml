@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_appearance">Aspetto</string>
+    <string name="theme_title">Tema</string>
+    <string name="theme_pick_title">Scegli il tuo stile</string>
+    <string name="theme_pick_body">Toccane uno per vederlo in tutta l’app. Puoi cambiarlo quando vuoi in Impostazioni.</string>
+    <string name="theme_pick_done">Continua</string>
+    <string name="theme_kind_dark">Scuro</string>
+    <string name="theme_kind_light">Chiaro</string>
+    <string name="theme_charcoal">Antracite</string>
+    <string name="theme_navy">Blu gessato</string>
+    <string name="theme_tweed">Tweed</string>
+    <string name="theme_linen">Lino</string>
+</resources>

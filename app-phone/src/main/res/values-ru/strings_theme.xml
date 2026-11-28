@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_appearance">Оформление</string>
+    <string name="theme_title">Тема</string>
+    <string name="theme_pick_title">Выберите стиль</string>
+    <string name="theme_pick_body">Нажмите на тему, чтобы увидеть её во всём приложении. Её можно сменить в настройках.</string>
+    <string name="theme_pick_done">Продолжить</string>
+    <string name="theme_kind_dark">Тёмная</string>
+    <string name="theme_kind_light">Светлая</string>
+    <string name="theme_charcoal">Антрацит</string>
+    <string name="theme_navy">Тёмно-синяя полоска</string>
+    <string name="theme_tweed">Твид</string>
+    <string name="theme_linen">Лён</string>
+</resources>

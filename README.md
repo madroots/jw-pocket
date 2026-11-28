@@ -21,6 +21,7 @@ The successor of JW TV, rebuilt from scratch with a clean structure and a shared
 - **New-video notifications** for the monthly JW Broadcasting program and Governing Body updates, each with its own switch in Settings; tapping one opens the video.
 - **Android Auto**: browse Continue watching, the Bible, Music, Downloads, Favorites, Latest, audio dramas and every category in the car and listen (sound only).
 - **Saves data when only listening**: with the screen off or the app in the background (and in the car), videos stream in the smallest quality, on mobile data by default; the **Listen** button in the player does it anytime and shows moving sound bars with the subtitles instead of the picture. The picture isn't decoded meanwhile, which saves battery.
+- **Colour themes**: Charcoal (the original near-black and red), Navy pinstripe (navy and brass), Tweed (warm brown and copper) and Linen (light). Picked once when the app first starts (or after updating to the version that brought them), changed any time in Settings › Appearance.
 
 **TV**
 - New **Downloads**, **Favorites**, **History** and **Search** pages in the sidebar; downloaded videos marked on every card.
@@ -28,8 +29,8 @@ The successor of JW TV, rebuilt from scratch with a clean structure and a shared
 - The remote's **search/mic button** opens Search and listens.
 
 **Both**
-- **In your language**: the app speaks English, Czech, Slovak, German, Spanish, French, Italian, Portuguese, Polish, Dutch, Hungarian, Romanian, Russian and Ukrainian, and starts in the device's language. App, video and subtitle languages are set separately in Settings; changing one offers to change the ones below it too.
-- **Subtitles in any language** a video is published in, remembered for the next videos; saved with downloads so they work offline.
+- **In your language**: the app speaks English, Czech, Slovak, German, Spanish, French, Italian, Portuguese, Polish, Dutch, Hungarian, Romanian, Russian and Ukrainian, and starts in the device's language. App, video, subtitle and Bible languages are set separately in Settings; changing the app language offers to change the videos too.
+- **Subtitles in any language** a video is published in, for that video (the default is in Settings); saved with downloads so they work offline.
 - **Voice search** with the microphone button on the search field, in the app's language.
 - **Downloads run in the background** with a progress notification, resume after a dropped connection, and play through the same player as streams.
 - **Faster**: a category is now one request instead of one per row, the last copy shows instantly (and offline) while a fresh one loads, and release builds are about 3 MB.

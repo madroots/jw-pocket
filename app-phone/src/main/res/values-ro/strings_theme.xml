@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_appearance">Aspect</string>
+    <string name="theme_title">Temă</string>
+    <string name="theme_pick_title">Alege-ți stilul</string>
+    <string name="theme_pick_body">Atinge una ca s-o vezi în toată aplicația. O poți schimba oricând din Setări.</string>
+    <string name="theme_pick_done">Continuă</string>
+    <string name="theme_kind_dark">Întunecată</string>
+    <string name="theme_kind_light">Luminoasă</string>
+    <string name="theme_charcoal">Antracit</string>
+    <string name="theme_navy">Bleumarin în dungi</string>
+    <string name="theme_tweed">Tweed</string>
+    <string name="theme_linen">In</string>
+</resources>

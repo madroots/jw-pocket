@@ -197,7 +197,7 @@ private fun ContinueCard(chapter: BibleChapter, positionMs: Long, states: Map<St
                 )
             }
             Box(Modifier.size(48.dp).clip(CircleShape).background(Pocket.Accent), contentAlignment = Alignment.Center) {
-                Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (playing) R.string.common_pause else R.string.common_play), tint = Color.White)
+                Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (playing) R.string.common_pause else R.string.common_play), tint = Pocket.OnAccent)
             }
         }
         if (positionMs > 0 && chapter.video.durationMs > 0) {
@@ -333,9 +333,9 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
                     .clickable { actions.play(target.video, all, false) }.padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.PlayArrow, null, tint = Pocket.OnAccent, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = Pocket.OnAccent, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         items(book.chapters, key = { it.id }) { chapter ->

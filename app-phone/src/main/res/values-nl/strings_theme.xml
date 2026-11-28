@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_appearance">Weergave</string>
+    <string name="theme_title">Thema</string>
+    <string name="theme_pick_title">Kies je stijl</string>
+    <string name="theme_pick_body">Tik op een thema om het in de hele app te zien. Je kunt het altijd wijzigen bij Instellingen.</string>
+    <string name="theme_pick_done">Doorgaan</string>
+    <string name="theme_kind_dark">Donker</string>
+    <string name="theme_kind_light">Licht</string>
+    <string name="theme_charcoal">Antraciet</string>
+    <string name="theme_navy">Marine krijtstreep</string>
+    <string name="theme_tweed">Tweed</string>
+    <string name="theme_linen">Linnen</string>
+</resources>

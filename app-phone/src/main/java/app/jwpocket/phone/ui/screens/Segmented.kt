@@ -31,12 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
@@ -48,9 +43,10 @@ import app.jwpocket.phone.ui.theme.Pocket
 import kotlin.math.roundToInt
 
 /**
- * Two or more choices on a quiet track: a grey pill with a soft stitched seam
- * (like a suit pocket) springs under the chosen one, which gets a small red
- * dot. Red stays for play buttons and the tab bar. Long names wrap.
+ * Two or more choices on a quiet track: a grey pill springs under the chosen
+ * one, which gets a small red dot. Red stays for play buttons and the tab bar.
+ * Long names wrap; every label keeps the dot's room on both sides whether or
+ * not it's chosen, so picking one never re-wraps a label or changes the height.
  */
 @Composable
 fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
@@ -76,9 +72,8 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
                 .fillMaxHeight()
                 .fillMaxWidth(1f / options.size)
                 .offset { IntOffset((position * trackWidth / options.size).roundToInt(), 0) }
-                .clip(THUMB)
-                .background(Pocket.SurfaceHighest)
-                .drawBehind { stitch() }
+                .shadow(3.dp, THUMB)
+                .background(Pocket.SurfaceHighest, THUMB)
         )
         Row(Modifier.fillMaxWidth()) {
             options.forEachIndexed { i, label ->
@@ -95,14 +90,15 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
                     horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (dot > 0.01f) {
-                        Box(Modifier.size(6.dp).graphicsLayer { scaleX = dot; scaleY = dot }.background(Pocket.Accent, CircleShape))
-                        Spacer(Modifier.width(7.dp * dot))
-                    }
+                    // The dot's room is always there (and as much on the right, so the label stays centred).
+                    Box(Modifier.size(DOT).graphicsLayer { scaleX = dot; scaleY = dot; alpha = dot }.background(Pocket.Accent, CircleShape))
+                    Spacer(Modifier.width(DOT_GAP))
                     Text(
                         label, style = MaterialTheme.typography.labelLarge, color = color,
                         maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
+                    Spacer(Modifier.width(DOT + DOT_GAP))
                 }
             }
         }
@@ -111,16 +107,5 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
 
 private val TRACK = RoundedCornerShape(14.dp)
 private val THUMB = RoundedCornerShape(10.dp)
-
-/** A soft dashed seam just inside the pill's edge. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.stitch() {
-    val inset = 4.dp.toPx()
-    val stroke = 1.dp.toPx()
-    drawRoundRect(
-        color = Pocket.Accent.copy(alpha = 0.38f),
-        topLeft = Offset(inset, inset),
-        size = Size(size.width - inset * 2, size.height - inset * 2),
-        cornerRadius = CornerRadius(7.dp.toPx()),
-        style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
-    )
-}
+private val DOT = 6.dp
+private val DOT_GAP = 7.dp

@@ -191,6 +191,8 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
     LaunchedEffect(playback.active) { if (!playback.active) ui.expanded = false }
 
     val updates by pocket.core.updates.state.collectAsState()
+    // No theme picked yet (new install, or the first start of the version that brought themes): ask once.
+    val themePicked = pocket.core.settings.settings.collectAsState().value.theme != null
     LaunchedEffect(updates.message) {
         updates.message?.let {
             snackbar.showSnackbar(it)
@@ -271,7 +273,9 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
             DetailsSheet(video, onPlay = { fromStart -> actions.play(video, row, fromStart) }, onDismiss = { details = null })
         }
 
-        if (updates.showDialog) {
+        if (!themePicked) ThemePickerDialog { palette -> pocket.core.settings.update { it.copy(theme = palette.key) } }
+
+        if (updates.showDialog && themePicked) {
             val update = updates.available!!
             AlertDialog(
                 onDismissRequest = pocket.core.updates::dismiss,

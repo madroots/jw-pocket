@@ -54,7 +54,10 @@ import app.jwpocket.phone.ui.PhoneRoot
 import app.jwpocket.phone.ui.PhoneUiState
 import app.jwpocket.phone.ui.Pocket
 import app.jwpocket.phone.ui.player.VideoSurface
+import app.jwpocket.phone.ui.theme.Pocket as PocketColors
+import app.jwpocket.phone.ui.theme.PocketPalette
 import app.jwpocket.phone.ui.theme.PocketTheme
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -93,10 +96,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // The update check waits for the launch animation, so its dialog never covers it.
         val splash = PocketSplash.install(this, savedInstanceState) { if (savedInstanceState == null) graph.core.updates.check() }
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
+        // The colour theme: everything drawn follows PocketColors.palette; the status bar icons follow light/dark.
+        PocketColors.palette = PocketPalette.of(graph.core.settings.current.theme)
+        applySystemBars(PocketColors.palette.light)
+        lifecycleScope.launch {
+            graph.core.settings.settings.map { PocketPalette.of(it.theme) }.distinctUntilChanged().collect { palette ->
+                PocketColors.palette = palette
+                applySystemBars(palette.light)
+            }
+        }
         super.onCreate(savedInstanceState)
         setFullscreen(false)
         graph.media.player.warmUp()
@@ -131,6 +139,13 @@ class MainActivity : ComponentActivity() {
         }
         // Not only while started: the floating window's buttons are pressed while the app is in the background.
         ContextCompat.registerReceiver(this, pipControls, IntentFilter(ACTION_PIP_CONTROL), ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    /** Transparent bars with dark icons on a light theme, light icons on a dark one. */
+    private fun applySystemBars(light: Boolean) {
+        val transparent = android.graphics.Color.TRANSPARENT
+        val style = if (light) SystemBarStyle.light(transparent, transparent) else SystemBarStyle.dark(transparent)
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     override fun onNewIntent(intent: Intent) {

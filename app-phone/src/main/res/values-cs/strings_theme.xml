@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_appearance">Vzhled</string>
+    <string name="theme_title">Motiv</string>
+    <string name="theme_pick_title">Vyberte si vzhled</string>
+    <string name="theme_pick_body">Klepnutím ho uvidíte v celé aplikaci. Kdykoli ho můžete změnit v Nastavení.</string>
+    <string name="theme_pick_done">Pokračovat</string>
+    <string name="theme_kind_dark">Tmavý</string>
+    <string name="theme_kind_light">Světlý</string>
+    <string name="theme_charcoal">Antracit</string>
+    <string name="theme_navy">Tmavomodrý proužek</string>
+    <string name="theme_tweed">Tvíd</string>
+    <string name="theme_linen">Len</string>
+</resources>

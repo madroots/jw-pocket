@@ -38,6 +38,8 @@ data class Settings(
     val notifyNews: Boolean = true,
     /** When only the sound plays (background, the car), stream the smallest quality. */
     val listenSaver: ListenSaver = ListenSaver.MobileData,
+    /** Phone colour theme ("charcoal", "navy", "tweed", "linen"); null = not picked yet (the app asks once). */
+    val theme: String? = null,
 ) {
     /** The two languages picked most (the more recent first on a tie), always at the top of language lists; English until two are used. */
     val pinnedLanguages: List<String>
@@ -131,6 +133,7 @@ class SettingsRepository(context: Context) {
         notifyBroadcasting = prefs.getBoolean("notify_broadcasting", true),
         notifyNews = prefs.getBoolean("notify_news", true),
         listenSaver = prefs.getString("listen_saver", null)?.let { name -> ListenSaver.entries.firstOrNull { it.name == name } } ?: ListenSaver.MobileData,
+        theme = prefs.getString("theme", null),
     )
 
     private fun write(s: Settings) {
@@ -152,6 +155,7 @@ class SettingsRepository(context: Context) {
             .putBoolean("notify_broadcasting", s.notifyBroadcasting)
             .putBoolean("notify_news", s.notifyNews)
             .putString("listen_saver", s.listenSaver.name)
+            .putString("theme", s.theme)
             .apply()
     }
 

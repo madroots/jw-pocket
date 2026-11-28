@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_appearance">Vzhľad</string>
+    <string name="theme_title">Motív</string>
+    <string name="theme_pick_title">Vyberte si vzhľad</string>
+    <string name="theme_pick_body">Ťuknutím ho uvidíte v celej aplikácii. Kedykoľvek ho môžete zmeniť v Nastaveniach.</string>
+    <string name="theme_pick_done">Pokračovať</string>
+    <string name="theme_kind_dark">Tmavý</string>
+    <string name="theme_kind_light">Svetlý</string>
+    <string name="theme_charcoal">Antracit</string>
+    <string name="theme_navy">Tmavomodrý prúžok</string>
+    <string name="theme_tweed">Tvíd</string>
+    <string name="theme_linen">Ľan</string>
+</resources>

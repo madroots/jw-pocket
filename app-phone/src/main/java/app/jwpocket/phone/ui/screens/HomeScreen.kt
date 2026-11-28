@@ -156,7 +156,7 @@ private fun Hero(video: Video, row: List<Video>) {
         AsyncImage(video.posterUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0xEE000000))))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-            Text(stringResource(R.string.home_new_badge), style = MaterialTheme.typography.labelSmall, color = Pocket.Accent)
+            Text(stringResource(R.string.home_new_badge), style = MaterialTheme.typography.labelSmall, color = Pocket.AccentOnImage)
             Spacer(Modifier.height(4.dp))
             Text(video.title, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))

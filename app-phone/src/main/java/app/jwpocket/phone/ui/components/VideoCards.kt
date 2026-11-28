@@ -261,8 +261,8 @@ fun PlaceholderRow() {
     }
 }
 
-/** Fades the bottom of a picture into the background. */
-val BottomFade = Brush.verticalGradient(0f to Color.Transparent, 0.55f to Color(0x66000000), 1f to Pocket.Background)
+/** Fades the bottom of a picture into the background (of the theme in use). */
+val BottomFade: Brush get() = Brush.verticalGradient(0f to Color.Transparent, 0.55f to Color(0x66000000), 1f to Pocket.Background)
 
 @Composable
 fun EmptyState(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, body: String, modifier: Modifier = Modifier, action: @Composable (() -> Unit)? = null) {

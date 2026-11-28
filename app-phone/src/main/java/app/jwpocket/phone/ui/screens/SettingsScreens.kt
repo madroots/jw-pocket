@@ -61,7 +61,9 @@ import app.jwpocket.phone.R
 import app.jwpocket.phone.ui.LocalPocket
 import app.jwpocket.phone.ui.player.ChoiceSheet
 import app.jwpocket.phone.ui.player.ChoiceRow
+import app.jwpocket.phone.ui.ThemeSwatch
 import app.jwpocket.phone.ui.theme.Pocket
+import app.jwpocket.phone.ui.theme.PocketPalette
 
 private val QUALITIES = listOf("240p", "360p", "480p", "720p", "1080p")
 
@@ -114,6 +116,9 @@ fun SettingsScreen(
         item { Entry(stringResource(R.string.settings_subtitle_language), subtitleLabel(settings, pocket.core.languages::name), inherited = settings.subtitleLanguage == null, onClick = onOpenSubtitles) }
         item { Entry(stringResource(R.string.bible_language_title), settings.bibleLanguage?.let(pocket.core.languages::name) ?: settings.languageName, inherited = settings.bibleLanguage == null, onClick = onOpenBibleLanguage) }
 
+        item { Group(stringResource(R.string.settings_group_appearance)) }
+        item { Entry(stringResource(R.string.theme_title), stringResource(PocketPalette.of(settings.theme).label)) { pick = "theme" } }
+
         item { Group(stringResource(R.string.settings_group_playback)) }
         item { Toggle(stringResource(R.string.settings_background_title), stringResource(R.string.settings_background_detail), settings.backgroundPlayback) { on -> repo.update { it.copy(backgroundPlayback = on) } } }
         item { Toggle(stringResource(R.string.settings_pip_title), stringResource(R.string.settings_pip_detail), settings.autoPictureInPicture) { on -> repo.update { it.copy(autoPictureInPicture = on) } } }
@@ -130,7 +135,7 @@ fun SettingsScreen(
                     onValueChange = { v -> repo.update { it.copy(subtitleScale = v) } },
                     valueRange = 0.75f..1.75f,
                     steps = 3,
-                    colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Pocket.Accent),
+                    colors = SliderDefaults.colors(thumbColor = Pocket.TextPrimary, activeTrackColor = Pocket.Accent),
                 )
             }
         }
@@ -177,6 +182,16 @@ fun SettingsScreen(
         "listen" -> ChoiceSheet(stringResource(R.string.listen_saver_title), stringResource(R.string.listen_saver_note), { pick = null }) {
             items(listOf(ListenSaver.MobileData, ListenSaver.Always, ListenSaver.Off)) { option ->
                 ChoiceRow(listenSaverLabel(option), settings.listenSaver == option) { repo.update { it.copy(listenSaver = option) }; pick = null }
+            }
+        }
+        "theme" -> ChoiceSheet(stringResource(R.string.theme_title), onDismiss = { pick = null }) {
+            items(PocketPalette.entries) { palette ->
+                ChoiceRow(
+                    stringResource(palette.label),
+                    PocketPalette.of(settings.theme) == palette,
+                    detail = stringResource(if (palette.light) R.string.theme_kind_light else R.string.theme_kind_dark),
+                    trailing = { ThemeSwatch(palette) },
+                ) { repo.update { it.copy(theme = palette.key) }; pick = null }
             }
         }
     }

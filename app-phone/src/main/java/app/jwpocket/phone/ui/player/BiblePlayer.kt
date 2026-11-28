@@ -164,7 +164,7 @@ internal fun BiblePlayerBody(state: PlaybackState, video: Video, onSheet: (Sheet
                     Icon(Icons.Rounded.FastRewind, stringResource(R.string.bible_prev_verse), modifier = Modifier.size(30.dp))
                 }
                 Box(
-                    Modifier.size(68.dp).clip(CircleShape).background(Color.White).clickable(onClick = connection::togglePlay),
+                    Modifier.size(68.dp).clip(CircleShape).background(Pocket.TextPrimary).clickable(onClick = connection::togglePlay),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (state.buffering && state.playWhenReady) CircularProgressIndicator(color = Pocket.Background, strokeWidth = 3.dp, modifier = Modifier.size(30.dp))

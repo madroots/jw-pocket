@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_appearance">Wygląd</string>
+    <string name="theme_title">Motyw</string>
+    <string name="theme_pick_title">Wybierz wygląd</string>
+    <string name="theme_pick_body">Stuknij, aby zobaczyć go w całej aplikacji. Zawsze możesz go zmienić w Ustawieniach.</string>
+    <string name="theme_pick_done">Dalej</string>
+    <string name="theme_kind_dark">Ciemny</string>
+    <string name="theme_kind_light">Jasny</string>
+    <string name="theme_charcoal">Grafit</string>
+    <string name="theme_navy">Granat w prążki</string>
+    <string name="theme_tweed">Tweed</string>
+    <string name="theme_linen">Len</string>
+</resources>

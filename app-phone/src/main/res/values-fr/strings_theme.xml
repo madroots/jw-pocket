@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_appearance">Apparence</string>
+    <string name="theme_title">Thème</string>
+    <string name="theme_pick_title">Choisissez votre style</string>
+    <string name="theme_pick_body">Touchez-en un pour le voir dans toute l’application. Vous pouvez le changer à tout moment dans Paramètres.</string>
+    <string name="theme_pick_done">Continuer</string>
+    <string name="theme_kind_dark">Sombre</string>
+    <string name="theme_kind_light">Clair</string>
+    <string name="theme_charcoal">Anthracite</string>
+    <string name="theme_navy">Marine à fines rayures</string>
+    <string name="theme_tweed">Tweed</string>
+    <string name="theme_linen">Lin</string>
+</resources>

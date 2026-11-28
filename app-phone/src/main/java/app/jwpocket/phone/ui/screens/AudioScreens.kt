@@ -244,10 +244,10 @@ private fun PillButton(modifier: Modifier, icon: androidx.compose.ui.graphics.ve
             .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, label, tint = if (primary) Color.White else if (!enabled) Pocket.Success else Pocket.TextPrimary, modifier = Modifier.size(18.dp))
+        Icon(icon, label, tint = if (primary) Pocket.OnAccent else if (!enabled) Pocket.Success else Pocket.TextPrimary, modifier = Modifier.size(18.dp))
         if (label != null) {
             Spacer(Modifier.width(6.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, color = if (primary) Color.White else Pocket.TextPrimary)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = if (primary) Pocket.OnAccent else Pocket.TextPrimary)
         }
     }
 }

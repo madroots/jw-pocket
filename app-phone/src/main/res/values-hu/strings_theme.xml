@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_appearance">Megjelenés</string>
+    <string name="theme_title">Téma</string>
+    <string name="theme_pick_title">Válaszd ki a stílusod</string>
+    <string name="theme_pick_body">Koppints egyre, hogy az egész alkalmazásban lásd. A Beállításokban bármikor módosíthatod.</string>
+    <string name="theme_pick_done">Tovább</string>
+    <string name="theme_kind_dark">Sötét</string>
+    <string name="theme_kind_light">Világos</string>
+    <string name="theme_charcoal">Antracit</string>
+    <string name="theme_navy">Sötétkék csíkos</string>
+    <string name="theme_tweed">Tweed</string>
+    <string name="theme_linen">Len</string>
+</resources>

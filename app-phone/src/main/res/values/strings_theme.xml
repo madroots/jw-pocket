@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colour themes: Settings › Appearance, and the one-time picker on first start. -->
+    <string name="settings_group_appearance">Appearance</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_pick_title">Choose your look</string>
+    <string name="theme_pick_body">Tap one to see it on the whole app. You can change it any time in Settings.</string>
+    <string name="theme_pick_done">Continue</string>
+    <string name="theme_kind_dark">Dark</string>
+    <string name="theme_kind_light">Light</string>
+    <string name="theme_charcoal">Charcoal</string>
+    <string name="theme_navy">Navy pinstripe</string>
+    <string name="theme_tweed">Tweed</string>
+    <string name="theme_linen">Linen</string>
+</resources>
