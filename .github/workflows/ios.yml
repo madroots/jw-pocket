@@ -1,7 +1,10 @@
 # Builds the iPhone app on a Mac in the cloud (nobody needs a Mac of their own):
-# once for the simulator (does it compile?) and once for real iPhones, unsigned.
-# The unsigned .ipa is kept as a download; a sideloading tool (Sideloadly,
-# AltStore) signs it with your Apple ID to install it on your own iPhone.
+# once for the simulator (does it compile? does it start?) and once for real
+# iPhones, unsigned. On main, the unsigned .ipa replaces the one on the
+# "ios-latest" pre-release, a fixed download link:
+#   https://github.com/madroots/jw-pocket/releases/download/ios-latest/JWPocket-unsigned.ipa
+# A sideloading tool (SideStore, Sideloadly) signs it with an Apple ID.
+# Pre-releases are never offered to the Android apps, and release.yml skips non-version tags.
 name: iOS
 
 on:
@@ -11,6 +14,9 @@ on:
   pull_request:
     paths: ["ios/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -62,8 +68,10 @@ jobs:
       - name: Build for iPhone (unsigned)
         working-directory: ios
         run: |
+          # The build number is the run number, so each test build is newer than the last.
           xcodebuild -project JWPocket.xcodeproj -target JWPocket -configuration Release \
             -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             SYMROOT="$PWD/build" build | tee ../device.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" ../device.log
           mkdir -p Payload && cp -R build/Release-iphoneos/JWPocket.app Payload/
@@ -73,6 +81,17 @@ jobs:
         with:
           name: JWPocket-unsigned-ipa
           path: JWPocket-unsigned.ipa
+      - name: Publish to the ios-latest pre-release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          NOTES="Unsigned iPhone test build $GITHUB_RUN_NUMBER from commit ${GITHUB_SHA::7}. Sign and install it with SideStore or Sideloadly. Not an Android release."
+          gh release view ios-latest >/dev/null 2>&1 || \
+            gh release create ios-latest --prerelease --target "$GITHUB_SHA" --title "iPhone test build" --notes "$NOTES"
+          gh release upload ios-latest JWPocket-unsigned.ipa --clobber
+          gh release edit ios-latest --notes "$NOTES"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
