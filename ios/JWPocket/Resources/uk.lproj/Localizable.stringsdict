@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>album_songs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d пісня</string>
+			<key>few</key>
+			<string>%d пісні</string>
+			<key>many</key>
+			<string>%d пісень</string>
+			<key>other</key>
+			<string>%d пісні</string>
+		</dict>
+	</dict>
+	<key>bible_chapters</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d розділ</string>
+			<key>few</key>
+			<string>%d розділи</string>
+			<key>many</key>
+			<string>%d розділів</string>
+			<key>other</key>
+			<string>%d розділу</string>
+		</dict>
+	</dict>
+	<key>home_offline_ready</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d завантажене відео можна переглянути.</string>
+			<key>few</key>
+			<string>%d завантажені відео можна переглянути.</string>
+			<key>many</key>
+			<string>%d завантажених відео можна переглянути.</string>
+			<key>other</key>
+			<string>%d завантаженого відео можна переглянути.</string>
+		</dict>
+	</dict>
+	<key>library_downloads_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d відео · %2$@</string>
+			<key>few</key>
+			<string>%1$d відео · %2$@</string>
+			<key>many</key>
+			<string>%1$d відео · %2$@</string>
+			<key>other</key>
+			<string>%1$d відео · %2$@</string>
+		</dict>
+	</dict>
+	<key>library_pending_more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>і ще %d</string>
+			<key>few</key>
+			<string>і ще %d</string>
+			<key>many</key>
+			<string>і ще %d</string>
+			<key>other</key>
+			<string>і ще %d</string>
+		</dict>
+	</dict>
+	<key>library_recordings</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d запис</string>
+			<key>few</key>
+			<string>%d записи</string>
+			<key>many</key>
+			<string>%d записів</string>
+			<key>other</key>
+			<string>%d запису</string>
+		</dict>
+	</dict>
+	<key>player_sleep_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d хвилина</string>
+			<key>few</key>
+			<string>%d хвилини</string>
+			<key>many</key>
+			<string>%d хвилин</string>
+			<key>other</key>
+			<string>%d хвилини</string>
+		</dict>
+	</dict>
+	<key>player_sleep_minutes_left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Залишилася %d хв</string>
+			<key>few</key>
+			<string>Залишилося %d хв</string>
+			<key>many</key>
+			<string>Залишилося %d хв</string>
+			<key>other</key>
+			<string>Залишилося %d хв</string>
+		</dict>
+	</dict>
+	<key>search_result_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d відео</string>
+			<key>few</key>
+			<string>%d відео</string>
+			<key>many</key>
+			<string>%d відео</string>
+			<key>other</key>
+			<string>%d відео</string>
+		</dict>
+	</dict>
+	<key>time_left_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Залишилася %d хв</string>
+			<key>few</key>
+			<string>Залишилося %d хв</string>
+			<key>many</key>
+			<string>Залишилося %d хв</string>
+			<key>other</key>
+			<string>Залишилося %d хв</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

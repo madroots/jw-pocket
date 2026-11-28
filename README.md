@@ -45,6 +45,7 @@ The successor of JW TV, rebuilt from scratch with a clean structure and a shared
 | `brand` | The launcher icon (a phone in a suit's breast pocket) and the launch animation: the phone pops out of the pocket and flies at you until its screen becomes the app. |
 | `app-phone` | Phone screens (Jetpack Compose, Material 3). |
 | `app-tv` | TV screens (Jetpack Compose for TV). |
+| `ios` | The native iPhone app (Swift, SwiftUI): the same screens and features as the phone app, built on a cloud Mac by the iOS workflow (see `ios/README.md`). |
 | `baselineprofile` | Phone app journeys on an emulator (start, every tab, scrolling, a Bible book, the player): they make the baseline profile shipped in the phone APK, so its code is prepared at install and first taps are smooth, and they measure startup and frame times. |
 
 Build: `./gradlew :app-phone:assembleRelease :app-tv:assembleRelease`. Tests: `./gradlew :core:testDebugUnitTest`.

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>album_songs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d píseň</string>
+			<key>few</key>
+			<string>%d písně</string>
+			<key>many</key>
+			<string>%d písně</string>
+			<key>other</key>
+			<string>%d písní</string>
+		</dict>
+	</dict>
+	<key>bible_chapters</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d kapitola</string>
+			<key>few</key>
+			<string>%d kapitoly</string>
+			<key>many</key>
+			<string>%d kapitoly</string>
+			<key>other</key>
+			<string>%d kapitol</string>
+		</dict>
+	</dict>
+	<key>home_offline_ready</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d stažené video je připraveno ke sledování.</string>
+			<key>few</key>
+			<string>%d stažená videa jsou připravena ke sledování.</string>
+			<key>many</key>
+			<string>%d stažených videí je připraveno ke sledování.</string>
+			<key>other</key>
+			<string>%d stažených videí je připraveno ke sledování.</string>
+		</dict>
+	</dict>
+	<key>library_downloads_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d video · %2$@</string>
+			<key>few</key>
+			<string>%1$d videa · %2$@</string>
+			<key>many</key>
+			<string>%1$d videa · %2$@</string>
+			<key>other</key>
+			<string>%1$d videí · %2$@</string>
+		</dict>
+	</dict>
+	<key>library_pending_more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>a %d další</string>
+			<key>few</key>
+			<string>a %d další</string>
+			<key>many</key>
+			<string>a %d dalších</string>
+			<key>other</key>
+			<string>a %d dalších</string>
+		</dict>
+	</dict>
+	<key>library_recordings</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d nahrávka</string>
+			<key>few</key>
+			<string>%d nahrávky</string>
+			<key>many</key>
+			<string>%d nahrávky</string>
+			<key>other</key>
+			<string>%d nahrávek</string>
+		</dict>
+	</dict>
+	<key>player_sleep_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d minuta</string>
+			<key>few</key>
+			<string>%d minuty</string>
+			<key>many</key>
+			<string>%d minuty</string>
+			<key>other</key>
+			<string>%d minut</string>
+		</dict>
+	</dict>
+	<key>player_sleep_minutes_left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Zbývá %d min</string>
+			<key>few</key>
+			<string>Zbývají %d min</string>
+			<key>many</key>
+			<string>Zbývá %d min</string>
+			<key>other</key>
+			<string>Zbývá %d min</string>
+		</dict>
+	</dict>
+	<key>search_result_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d video</string>
+			<key>few</key>
+			<string>%d videa</string>
+			<key>many</key>
+			<string>%d videa</string>
+			<key>other</key>
+			<string>%d videí</string>
+		</dict>
+	</dict>
+	<key>time_left_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Zbývá %d min</string>
+			<key>few</key>
+			<string>Zbývají %d min</string>
+			<key>many</key>
+			<string>Zbývá %d min</string>
+			<key>other</key>
+			<string>Zbývá %d min</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

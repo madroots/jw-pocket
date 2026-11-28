@@ -1,0 +1,47 @@
+# Builds the iPhone app on a Mac in the cloud (nobody needs a Mac of their own):
+# once for the simulator (does it compile?) and once for real iPhones, unsigned.
+# The unsigned .ipa is kept as a download; a sideloading tool (Sideloadly,
+# AltStore) signs it with your Apple ID to install it on your own iPhone.
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: xcodebuild -version
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          xcodebuild -project JWPocket.xcodeproj -target JWPocket -configuration Debug \
+            -sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO build | tee ../simulator.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" ../simulator.log
+      - name: Build for iPhone (unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild -project JWPocket.xcodeproj -target JWPocket -configuration Release \
+            -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SYMROOT="$PWD/build" build | tee ../device.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" ../device.log
+          mkdir -p Payload && cp -R build/Release-iphoneos/JWPocket.app Payload/
+          zip -qr ../JWPocket-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: JWPocket-unsigned-ipa
+          path: JWPocket-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-logs
+          path: "*.log"
