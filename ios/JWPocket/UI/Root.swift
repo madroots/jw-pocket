@@ -60,6 +60,11 @@ struct RootView: View {
                 .preferredColorScheme(palette.light ? .light : .dark)
         }
         .onChange(of: ui.tab) { _, tab in visited.insert(tab) }
+        .task {
+            #if DEBUG
+            screenshotSetup()
+            #endif
+        }
         .onChange(of: app.player.active) { _, active in if !active { ui.expanded = false } }
         .onChange(of: phase) { _, phase in
             switch phase {
@@ -78,6 +83,19 @@ struct RootView: View {
         .onChange(of: app.settings.current.wifiOnlyDownloads) { _, _ in app.downloads.requirementsChanged() }
         .onChange(of: app.network.onWifi) { _, _ in if app.settings.current.wifiOnlyDownloads { app.downloads.requirementsChanged() } }
     }
+
+    #if DEBUG
+    /// Debug builds only, for the cloud build's screenshots: launched with
+    /// `-shotTheme charcoal -shotTab bible` (or `-shotTab home -shotRoute settings`),
+    /// the app skips the theme picker and opens that page.
+    private func screenshotSetup() {
+        let d = UserDefaults.standard
+        if let theme = d.string(forKey: "shotTheme") { app.settings.update { $0.theme = theme } }
+        if let tab = d.string(forKey: "shotTab").flatMap(Tab.init(rawValue:)) {
+            app.ui.open(tab, d.string(forKey: "shotRoute") == "settings" ? .settings : nil)
+        }
+    }
+    #endif
 }
 
 /// One tab with its own page stack; tapping the tab you're on goes back to its first page.

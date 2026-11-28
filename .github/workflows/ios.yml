@@ -40,10 +40,20 @@ jobs:
           xcrun simctl io "$DEVICE" screenshot shots/1-first-start.png
           # Still running after 25 s? (A crash would leave a report in DiagnosticReports.)
           xcrun simctl spawn "$DEVICE" launchctl list | grep -i jwpocket || { echo "The app is not running: it crashed"; ls ~/Library/Logs/DiagnosticReports/ || true; exit 1; }
-          xcrun simctl terminate "$DEVICE" app.jwpocket
-          xcrun simctl launch "$DEVICE" app.jwpocket -AppleLanguages "(sk)"
-          sleep 20
-          xcrun simctl io "$DEVICE" screenshot shots/2-slovak.png
+          # Every tab and Settings, in Charcoal and English (Debug-only launch arguments open the page).
+          shot() {
+            xcrun simctl terminate "$DEVICE" app.jwpocket || true
+            xcrun simctl launch "$DEVICE" app.jwpocket -AppleLanguages "(en)" -shotTheme charcoal "$@"
+            sleep 15
+          }
+          for tab in home browse bible search library; do
+            shot -shotTab $tab
+            xcrun simctl io "$DEVICE" screenshot "shots/tab-$tab.png"
+          done
+          shot -shotTab home -shotRoute settings
+          xcrun simctl io "$DEVICE" screenshot shots/settings.png
+          shot -shotTab bible -shotTheme linen
+          xcrun simctl io "$DEVICE" screenshot shots/bible-linen.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
