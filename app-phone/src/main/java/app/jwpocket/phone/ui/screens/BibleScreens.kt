@@ -220,26 +220,6 @@ private fun Stat(modifier: Modifier, value: String, of: String?, label: String) 
     }
 }
 
-/** Two or more choices in a pill, one highlighted. */
-@Composable
-fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Pocket.Surface).border(1.dp, Pocket.SurfaceHighest, RoundedCornerShape(50)).padding(3.dp)
-    ) {
-        options.forEachIndexed { i, label ->
-            Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (i == selected) Pocket.Accent else Color.Transparent)
-                    .clickable { onSelect(i) }.padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                // Long names ("Christian Greek Scriptures" in some languages) wrap rather than being cut.
-                Text(label, style = MaterialTheme.typography.labelLarge, color = if (i == selected) Color.White else Pocket.TextSecondary,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 6.dp))
-            }
-        }
-    }
-}
-
 /** How far a book is: chapters heard, and whether any is heard or started. */
 private data class BookProgress(val heard: Int, val started: Boolean) {
     companion object {
