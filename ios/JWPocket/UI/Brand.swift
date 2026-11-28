@@ -95,7 +95,7 @@ struct PocketIcon: View {
                     .fill(LinearGradient(colors: [Color(hex: 0x323B57), Color(hex: 0x232A3F)], startPoint: .leading, endPoint: .trailing))
                 // Phone, hidden below the pocket mouth until it pops out.
                 phone(u)
-                    .rotationEffect(.degrees(-8 * (1 - pop)), anchor: UnitPoint(x: 0.5, y: 49.5 / 108))
+                    .rotationEffect(.degrees(Double(-8 * (1 - pop))), anchor: UnitPoint(x: 0.5, y: 49.5 / 108))
                     .offset(y: -pop * 30 * u)
                     .scaleEffect(1 + pop * 1.6, anchor: UnitPoint(x: 0.5, y: 0.45))
                     .mask(alignment: .topLeading) {
