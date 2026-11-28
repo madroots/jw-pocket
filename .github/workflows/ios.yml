@@ -25,8 +25,30 @@ jobs:
           # Keep compiling after an error, so one run lists every error.
           xcodebuild -project JWPocket.xcodeproj -target JWPocket -configuration Debug \
             -sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=YES -IDEBuildingContinueBuildingAfterErrors=YES \
-            CODE_SIGNING_ALLOWED=NO build | tee ../simulator.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build | tee ../simulator.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" ../simulator.log
+      - name: Run it on an iPhone simulator
+        run: |
+          # The first available iPhone simulator: install, start, and photograph the app (first start shows the theme picker).
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" ios/build/Debug-iphonesimulator/JWPocket.app
+          mkdir -p shots
+          xcrun simctl launch "$DEVICE" app.jwpocket -AppleLanguages "(en)"
+          sleep 25
+          xcrun simctl io "$DEVICE" screenshot shots/1-first-start.png
+          # Still running after 25 s? (A crash would leave a report in DiagnosticReports.)
+          xcrun simctl spawn "$DEVICE" launchctl list | grep -i jwpocket || { echo "The app is not running: it crashed"; ls ~/Library/Logs/DiagnosticReports/ || true; exit 1; }
+          xcrun simctl terminate "$DEVICE" app.jwpocket
+          xcrun simctl launch "$DEVICE" app.jwpocket -AppleLanguages "(sk)"
+          sleep 20
+          xcrun simctl io "$DEVICE" screenshot shots/2-slovak.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-screenshots
+          path: shots/
       - name: Build for iPhone (unsigned)
         working-directory: ios
         run: |
