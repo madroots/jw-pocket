@@ -55,6 +55,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -129,7 +132,9 @@ private val OWN_HEADER = setOf("home", "search", "library", "bible")
 fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscreen: (Boolean) -> Unit) {
     val pocket = LocalPocket.current
     val connection = pocket.media.player
-    val playback by connection.state.collectAsState()
+    // Not the full state: it changes twice a second with the position, which would rebuild this whole screen.
+    val playback by connection.nowPlaying.collectAsState()
+    val scope = rememberCoroutineScope()
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
@@ -213,7 +218,7 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
                 bottomBar = {
                     Column {
                         // Only one picture can show the video: the mini player steps aside while the full one is open.
-                        if (playback.active && !ui.expanded) MiniPlayer(playback, onExpand = { ui.expanded = true })
+                        if (playback.active && !ui.expanded) MiniPlayerWithState(onExpand = { ui.expanded = true })
                         PocketTabBar {
                             val activeDownloads = marks.downloads.value.values.count { it.isActive }
                             Tab.entries.forEach { t ->
@@ -225,10 +230,14 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
                                     badge = if (t == Tab.Library) activeDownloads else 0,
                                     onClick = {
                                         tab = t
-                                        nav.navigate(t.route) {
-                                            popUpTo(nav.graph.startDestinationId) { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
+                                        // The tab's spring gets its first frame before the new screen is built.
+                                        scope.launch {
+                                            withFrameNanos { }
+                                            nav.navigate(t.route) {
+                                                popUpTo(nav.graph.startDestinationId) { saveState = true }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
                                         }
                                     },
                                 )
@@ -246,8 +255,10 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
                 enter = slideInVertically(tween(280)) { it } + fadeIn(tween(200)),
                 exit = slideOutVertically(tween(240)) { it } + fadeOut(tween(200)),
             ) {
+                // Read here, in the player's own scope: the position's updates redraw only the player.
+                val state by connection.state.collectAsState()
                 FullPlayer(
-                    state = playback,
+                    state = state,
                     landscape = landscape,
                     onCollapse = { ui.expanded = false; onToggleFullscreen(false) },
                     onPictureInPicture = onPictureInPicture,
@@ -287,6 +298,13 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
             )
         }
     }
+}
+
+/** The mini player and the full player state, in its own scope: position updates redraw only the mini player. */
+@Composable
+private fun MiniPlayerWithState(onExpand: () -> Unit) {
+    val state by LocalPocket.current.media.player.state.collectAsState()
+    MiniPlayer(state, onExpand = onExpand)
 }
 
 @Composable

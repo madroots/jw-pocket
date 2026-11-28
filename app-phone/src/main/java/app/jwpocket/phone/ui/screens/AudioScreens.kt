@@ -146,7 +146,7 @@ fun AlbumScreen(sectionKey: String, contentPadding: PaddingValues) {
     val vm = pocketViewModel(key = "category_${LibraryRepository.AUDIO}") { CategoryViewModel(it, LibraryRepository.AUDIO) }
     val content by vm.content.collectAsState()
     val section = content.dataOrNull?.sections?.firstOrNull { it.key == sectionKey } ?: return
-    val playback by pocket.media.player.state.collectAsState()
+    val playback by pocket.media.player.nowPlaying.collectAsState()
     val downloads by pocket.media.downloads.items.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
     var confirmDownload by remember { mutableStateOf(false) }
@@ -199,7 +199,7 @@ fun AlbumScreen(sectionKey: String, contentPadding: PaddingValues) {
         }
         items(shown, key = { it.id }) { track ->
             val (number, title) = splitNumber(track.title)
-            val current = playback.video?.id == track.id
+            val current = playback.videoId == track.id
             Row(
                 Modifier.fillMaxWidth().clickable { actions.play(track, tracks, false) }
                     .background(if (current) Pocket.Surface else Color.Transparent)

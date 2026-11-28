@@ -31,7 +31,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withTimeoutOrNull
+
+/** Which video the player has ([videoId], null = none) and whether it's playing. */
+data class NowPlaying(val videoId: String?, val isPlaying: Boolean) {
+    val active: Boolean get() = videoId != null
+}
 
 /** Everything the screens need to draw the player. */
 data class PlaybackState(
@@ -100,6 +109,16 @@ class PlayerConnection internal constructor(
 
     private val _state = MutableStateFlow(PlaybackState())
     val state: StateFlow<PlaybackState> = _state.asStateFlow()
+
+    /**
+     * Only what screens outside the player show (which video, playing or not).
+     * [state] changes twice a second with the position; screens that read
+     * this instead redraw only when the video or play/pause changes.
+     */
+    val nowPlaying: StateFlow<NowPlaying> = _state
+        .map { NowPlaying(it.video?.id, it.isPlaying) }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.Eagerly, NowPlaying(null, false))
 
     private val _controller = MutableStateFlow<MediaController?>(null)
     /** For video surfaces (PlayerView); null until connected. */

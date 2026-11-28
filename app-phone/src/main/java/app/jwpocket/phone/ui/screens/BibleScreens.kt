@@ -113,9 +113,14 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
     val pocket = LocalPocket.current
     val (books, failed) = rememberBooks()
     val states by pocket.core.progress.states.collectAsState()
-    val playback by pocket.media.player.state.collectAsState()
+    val playback by pocket.media.player.nowPlaying.collectAsState()
     val all = remember(books) { books.orEmpty().flatMap { it.chapters } }
     val next = remember(states, all) { BibleProgress.next(states, all) }
+    // Counted once per progress change (not by each tile on every redraw); a tile whose numbers stay the same isn't redrawn.
+    val bookProgress = remember(states, books) { books.orEmpty().associate { it.number to BookProgress.of(it, states) } }
+    val heardTotal = remember(states, all) { BibleProgress.heard(states, all) }
+    val weekAgo = remember { System.currentTimeMillis() - 7L * 24 * 60 * 60_000 }
+    val heardThisWeek = remember(states, all) { BibleProgress.heardSince(states, all, weekAgo) }
     var greek by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val showGreek = greek ?: ((next?.first?.book ?: 1) > 39)
 
@@ -136,12 +141,11 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
             books == null && failed -> full { EmptyState(Icons.Rounded.CloudOff, stringResource(R.string.bible_error), "") }
             books == null -> full { Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Pocket.Accent) } }
             else -> {
-                next?.let { (chapter, position) -> full { ContinueCard(chapter, position, states, all, playback.video?.id == chapter.id && playback.isPlaying) } }
+                next?.let { (chapter, position) -> full { ContinueCard(chapter, position, states, all, playback.videoId == chapter.id && playback.isPlaying) } }
                 full {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Stat(Modifier.weight(1f), "${BibleProgress.heard(states, all)}", "/ ${all.size}", stringResource(R.string.bible_heard))
-                        val weekAgo = remember { System.currentTimeMillis() - 7L * 24 * 60 * 60_000 }
-                        Stat(Modifier.weight(1f), "${BibleProgress.heardSince(states, all, weekAgo)}", null, stringResource(R.string.bible_this_week))
+                        Stat(Modifier.weight(1f), "$heardTotal", "/ ${all.size}", stringResource(R.string.bible_heard))
+                        Stat(Modifier.weight(1f), "$heardThisWeek", null, stringResource(R.string.bible_this_week))
                     }
                 }
                 full {
@@ -153,7 +157,10 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
                     )
                 }
                 val shown = books.filter { it.hebrewAramaic != showGreek }
-                items(shown, key = { it.number }) { book -> BookTile(book, states) { onOpenBook(book.number) } }
+                items(shown, key = { it.number }) { book ->
+                    val progress = bookProgress[book.number] ?: BookProgress.NONE
+                    BookTile(book, progress.heard, progress.started) { onOpenBook(book.number) }
+                }
             }
         }
     }
@@ -233,10 +240,20 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
     }
 }
 
+/** How far a book is: chapters heard, and whether any is heard or started. */
+private data class BookProgress(val heard: Int, val started: Boolean) {
+    companion object {
+        val NONE = BookProgress(0, false)
+
+        fun of(book: BibleBook, states: Map<String, WatchState>): BookProgress {
+            val heard = book.chapters.count { states[it.id]?.finished == true }
+            return BookProgress(heard, heard > 0 || book.chapters.any { states[it.id]?.canResume == true })
+        }
+    }
+}
+
 @Composable
-private fun BookTile(book: BibleBook, states: Map<String, WatchState>, onClick: () -> Unit) {
-    val heard = book.chapters.count { states[it.id]?.finished == true }
-    val started = heard > 0 || book.chapters.any { states[it.id]?.canResume == true }
+private fun BookTile(book: BibleBook, heard: Int, started: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(Pocket.SurfaceHigh).clickable(onClick = onClick).padding(8.dp)
     ) {
@@ -276,7 +293,7 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
     val (books, _) = rememberBooks()
     val book = books?.firstOrNull { it.number == bookNumber }
     val states by pocket.core.progress.states.collectAsState()
-    val playback by pocket.media.player.state.collectAsState()
+    val playback by pocket.media.player.nowPlaying.collectAsState()
     val downloads by pocket.media.downloads.items.collectAsState()
     var confirmDownload by remember { mutableStateOf(false) }
     var options by remember { mutableStateOf<BibleChapter?>(null) }
@@ -342,11 +359,16 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
             }
         }
         items(book.chapters, key = { it.id }) { chapter ->
+            // Plain values: a tile whose marks didn't change isn't redrawn when progress is saved.
+            val state = states[chapter.id]
+            val download = downloads[chapter.id]
             ChapterTile(
                 chapter = chapter,
-                state = states[chapter.id],
-                download = downloads[chapter.id],
-                current = playback.video?.id == chapter.id,
+                heard = state?.finished == true,
+                touched = state != null,
+                resumeFraction = state?.takeIf { it.canResume }?.fraction,
+                downloaded = download?.isDone,
+                current = playback.videoId == chapter.id,
                 playing = playback.isPlaying,
                 onClick = { actions.play(chapter.video, all, false) },
                 onLongClick = { options = chapter },
@@ -387,10 +409,23 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
     }
 }
 
+/**
+ * One chapter: [heard] (filled, ✓), [touched] (played at all: brighter number),
+ * [resumeFraction] (started: progress bar), [downloaded] (null = no; false = still downloading).
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ChapterTile(chapter: BibleChapter, state: WatchState?, download: DownloadItem?, current: Boolean, playing: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
-    val heard = state?.finished == true
+private fun ChapterTile(
+    chapter: BibleChapter,
+    heard: Boolean,
+    touched: Boolean,
+    resumeFraction: Float?,
+    downloaded: Boolean?,
+    current: Boolean,
+    playing: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
     Box(
         Modifier
             .aspectRatio(1f)
@@ -403,18 +438,18 @@ private fun ChapterTile(chapter: BibleChapter, state: WatchState?, download: Dow
             current && playing -> Icon(Icons.Rounded.GraphicEq, null, tint = Pocket.Accent, modifier = Modifier.size(20.dp))
             // In the player but paused: its number in the accent colour.
             current -> Text("${chapter.chapter}", fontSize = 15.sp, color = Pocket.Accent, fontWeight = FontWeight.Bold)
-            else -> Text("${chapter.chapter}", fontSize = 15.sp, color = if (state != null) Pocket.TextPrimary else Pocket.TextSecondary)
+            else -> Text("${chapter.chapter}", fontSize = 15.sp, color = if (touched) Pocket.TextPrimary else Pocket.TextSecondary)
         }
         if (heard) Icon(Icons.Rounded.Check, null, tint = Pocket.Accent, modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(11.dp))
-        if (download != null) Icon(
+        if (downloaded != null) Icon(
             Icons.Rounded.Download, null,
-            tint = if (download.isDone) Pocket.TextMuted else Pocket.Accent,
+            tint = if (downloaded) Pocket.TextMuted else Pocket.Accent,
             modifier = Modifier.align(Alignment.TopStart).padding(3.dp).size(11.dp),
         )
         // How far a started chapter got.
-        if (state?.canResume == true) {
+        if (resumeFraction != null) {
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 6.dp, vertical = 5.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Pocket.SurfaceHighest)) {
-                Box(Modifier.fillMaxWidth(state.fraction.coerceAtLeast(0.05f)).height(3.dp).background(Pocket.Accent))
+                Box(Modifier.fillMaxWidth(resumeFraction.coerceAtLeast(0.05f)).height(3.dp).background(Pocket.Accent))
             }
         }
     }

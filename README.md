@@ -44,8 +44,13 @@ The successor of JW TV, rebuilt from scratch with a clean structure and a shared
 | `brand` | The launcher icon (a phone in a suit's breast pocket) and the launch animation: the phone pops out of the pocket and flies at you until its screen becomes the app. |
 | `app-phone` | Phone screens (Jetpack Compose, Material 3). |
 | `app-tv` | TV screens (Jetpack Compose for TV). |
+| `baselineprofile` | Phone app journeys on an emulator (start, every tab, scrolling, a Bible book, the player): they make the baseline profile shipped in the phone APK, so its code is prepared at install and first taps are smooth, and they measure startup and frame times. |
 
 Build: `./gradlew :app-phone:assembleRelease :app-tv:assembleRelease`. Tests: `./gradlew :core:testDebugUnitTest`.
+
+Performance, with an emulator running (`ANDROID_SERIAL` set; the version makes the update dialog stay away):
+- Baseline profile (commit the result in `app-phone/src/release/generated/baselineProfiles/`): `./gradlew :app-phone:generateReleaseBaselineProfile -PreleaseVersionName=9.9.9`
+- Benchmarks: `./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.jwpocket.baselineprofile.JourneyBenchmarks -Pandroid.testInstrumentationRunnerArguments.compilation=profile -PreleaseVersionName=9.9.9` (`compilation=none` measures without the profile).
 
 ## Releasing
 

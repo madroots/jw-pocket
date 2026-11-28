@@ -24,5 +24,9 @@ include(":brand")
 // The two apps. Each one only holds its own screens.
 include(":app-phone")
 include(":app-tv")
+// Phone app journeys on an emulator: they make the baseline profile shipped in the
+// phone APK (code prepared at install, so the first taps are smooth) and measure
+// startup and scrolling frame times.
+include(":baselineprofile")
 // Desktop launcher that runs the phone app in the Android emulator (for previews and checks).
 include(":tools:preview")

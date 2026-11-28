@@ -1,10 +1,6 @@
 package app.jwpocket.phone.ui.player
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -20,7 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -29,6 +30,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
@@ -92,17 +94,27 @@ fun ListenVisual(
     }
 }
 
-/** Rounded bars that rise and fall in a loop; each bar has its own whole-number rhythm, so the loop is seamless. */
+/**
+ * Rounded bars that rise and fall in a loop; each bar has its own whole-number
+ * rhythm, so the loop is seamless. When paused they sink to a low level and
+ * stand still, so nothing is redrawn while nothing plays.
+ */
 @Composable
 private fun SoundBars(playing: Boolean, bars: Int, modifier: Modifier) {
     val level by animateFloatAsState(if (playing) 1f else 0.15f, tween(450), label = "level")
-    val time by rememberInfiniteTransition(label = "bars").animateFloat(
-        initialValue = 0f,
-        targetValue = (2 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(7_000, easing = LinearEasing)),
-        label = "time",
-    )
-    Canvas(modifier) {
+    var time by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(playing) {
+        if (!playing) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (true) {
+            withFrameNanos { now ->
+                time = ((time + (now - last) * TWO_PI / LOOP_NANOS) % TWO_PI).toFloat()
+                last = now
+            }
+        }
+    }
+    // Its own layer: each frame of the bars redraws only them, not the screen around the mini player.
+    Canvas(modifier.graphicsLayer()) {
         val gap = size.width / (bars * 2 - 1)
         val radius = CornerRadius(gap / 2, gap / 2)
         for (i in 0 until bars) {
@@ -120,3 +132,7 @@ private fun SoundBars(playing: Boolean, bars: Int, modifier: Modifier) {
         }
     }
 }
+
+private const val TWO_PI = 2 * PI
+/** One loop of the bars: 7 s. */
+private const val LOOP_NANOS = 7_000_000_000.0

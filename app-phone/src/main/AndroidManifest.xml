@@ -21,6 +21,9 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.JwPocket">
 
+        <!-- Lets the benchmarks (and Android Studio's profiler) read frame and startup timings of release builds. -->
+        <profileable android:shell="true" />
+
         <activity
             android:name=".MainActivity"
             android:theme="@style/Theme.JwPocket.Starting"
