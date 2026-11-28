@@ -5,17 +5,37 @@ the same five tabs, the same player, Bible, audio, library, downloads, settings,
 the same 14 languages (with the Android app's own translations) and the same new-video
 notifications. It uses the same bundle id as the Android package, `app.jwpocket`.
 
-## Build it
+## Build and install it
 
-1. On a Mac with **Xcode 16 or newer**, open `JWPocket.xcodeproj`.
-2. Select the **JWPocket** target › *Signing & Capabilities* and pick your Team
-   (a free Apple ID works for your own iPhone).
-3. Choose an iPhone (or a simulator) and press **Run**.
+**Without a Mac** (how it's done now): every change in `ios/` pushed to `main` is built by the
+**iOS** GitHub workflow on a cloud Mac, started on an iPhone simulator (screenshots kept with the
+run), and published as an unsigned app file on the "iPhone test build" pre-release:
+
+    https://github.com/madroots/jw-pocket/releases/download/ios-latest/JWPocket-unsigned.ipa
+
+SideStore on the iPhone signs it with a free Apple Account and installs it over the existing app,
+keeping its data (same SideStore, same Apple Account; never delete the app first).
+
+**With a Mac**: open `JWPocket.xcodeproj` in **Xcode 16 or newer**, select the **JWPocket** target ›
+*Signing & Capabilities*, pick your Team (a free Apple ID works for your own iPhone), choose an
+iPhone or a simulator and press **Run**.
 
 Requires iOS 17 or newer. No third-party libraries.
 
 Files are picked up from the `JWPocket/` folder automatically (Xcode's synchronized folders),
 so new Swift files need no project edits.
+
+## Editing without Xcode
+
+- `JWPocket/Core` uses only Foundation: it can be type-checked on Linux with a Swift toolchain
+  (stub `Network` and `Compression`). Everything else needs the cloud build.
+- Don't use `@State private var` in views built elsewhere: it makes the memberwise init private.
+- Keep `Info.plist` in `Support/`, outside the synchronized `JWPocket/` folder.
+- Avoid tuple patterns in `if let` / `guard let`.
+- Don't mix `CGFloat` and `Double` in one expression (`.degrees(...)` takes a `Double`); that has
+  broken the build once.
+- Debug builds take `-shotTheme <theme> -shotTab <tab>` (and `-shotRoute settings`) to open a page
+  for the workflow's screenshots.
 
 ## Regenerate the translations and the icon
 
@@ -41,7 +61,8 @@ a sideloading tool (Sideloadly, AltStore) signs it with your Apple ID to install
 ## What works differently on iPhone (on purpose)
 
 - **Long press** on a video shows a menu (Play, Favorite, Download, Share) instead of playing at once.
-- **Updates** come through the App Store / TestFlight; the in-app GitHub updater doesn't exist on iPhone.
+- **Updates** come as a new app file installed through SideStore (or the App Store / TestFlight, once
+  published there); the in-app GitHub updater doesn't exist on iPhone.
 - **Downloads** show their progress in the app; a notification says when one finishes in the background
   (iPhones have no ongoing progress notifications).
 - **Picture-in-picture** floats videos; the Bible and songs play on the lock screen and in the
