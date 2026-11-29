@@ -18,10 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/09-home-navy.webp" width="200" alt="Home">
-  <img src="docs/img/15-player.webp" width="200" alt="Player with Up next, subtitles and quality">
-  <img src="docs/img/bible-player.webp" width="200" alt="The Bible read aloud, verse by verse">
-  <img src="docs/img/11-home-linen.webp" width="200" alt="Linen, the light theme">
+  <img src="docs/img/hero.webp" width="760" alt="JW Pocket on Android TV and two phones: the home screen and the player with Up next, subtitles and quality">
 </p>
 
 ## What it does
@@ -34,11 +31,6 @@
 - **Works offline**: download videos, music and Bible books.
 - **Streaming-app comforts**: Up next, series in order, speed, sleep timer, quality, voice search, new-video alerts.
 - **Four colour themes**, **14 languages**, and the whole app is about 4 MB.
-
-<p align="center">
-  <img src="docs/img/tv-home.webp" width="410" alt="Android TV home">
-  <img src="docs/img/tv-player.webp" width="410" alt="Android TV player">
-</p>
 
 **Android TV** gets a calm, remote-friendly version with voice search from the remote, and **Android Auto** plays the Bible, music, audio dramas and your downloads in the car.
 
