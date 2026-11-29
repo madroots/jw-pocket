@@ -65,7 +65,11 @@ jobs:
           shot en 12-bible-linen  12 -shotTheme linen -shotTab bible
           shot en 13-details      15 -shotTheme charcoal -shotTab home -shotDetails YES
           shot en 14-mini-player  25 -shotTheme charcoal -shotTab browse -shotPlay mini
+          # The simulator shows a black picture when a video plays a second time in one install,
+          # so each full-player shot gets a fresh install.
+          fresh en en_US
           shot en 15-player       25 -shotTheme charcoal -shotTab home -shotPlay full
+          fresh en en_US
           shot en 16-player-linen 25 -shotTheme linen -shotTab home -shotPlay full
 
           for l in "sk sk_SK" "cs cs_CZ"; do
