@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_bible">Bijbel</string>
-    <string name="bible_translation">Nieuwe-Wereldvertaling</string>
+    <string name="bible_translation">Nieuwewereldvertaling</string>
     <string name="bible_continue">Verder luisteren</string>
     <string name="bible_start">Begin met luisteren</string>
     <string name="bible_verse_of">Vers %1$d van %2$d</string>

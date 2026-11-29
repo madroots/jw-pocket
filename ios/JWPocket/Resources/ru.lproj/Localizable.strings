@@ -54,7 +54,7 @@
 "bible_text_loading" = "Загрузка текста…";
 "bible_text_size" = "Один раз скачает %1$@";
 "bible_this_week" = "глав на этой неделе";
-"bible_translation" = "Перевод нового мира";
+"bible_translation" = "Перевод «Новый мир»";
 "bible_verse" = "Стих";
 "bible_verse_of" = "Стих %1$d из %2$d";
 "browse_audio" = "Аудио";
@@ -153,7 +153,7 @@
 "library_history_empty_body" = "Здесь появятся начатые видео, чтобы вы могли продолжить с того места, где остановились.";
 "library_history_empty_title" = "Вы ещё ничего не смотрели";
 "library_in_progress" = "В процессе";
-"library_kind_dramas" = "Аудиоспектакли";
+"library_kind_dramas" = "Аудиопостановки";
 "library_kind_videos" = "Видео";
 "library_menu_delete_all" = "Удалить все загрузки";
 "library_on_phone" = "На телефоне";

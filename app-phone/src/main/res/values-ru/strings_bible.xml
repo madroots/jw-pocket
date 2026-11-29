@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_bible">Библия</string>
-    <string name="bible_translation">Перевод нового мира</string>
+    <string name="bible_translation">Перевод «Новый мир»</string>
     <string name="bible_continue">Продолжить слушать</string>
     <string name="bible_start">Начать слушать</string>
     <string name="bible_verse_of">Стих %1$d из %2$d</string>

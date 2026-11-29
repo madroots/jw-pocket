@@ -8,7 +8,7 @@
     <string name="library_history">Historique</string>
     <string name="library_on_phone">Sur ce téléphone</string>
     <string name="library_kind_videos">Vidéos</string>
-    <string name="library_kind_dramas">Drames audio</string>
+    <string name="library_kind_dramas">Représentations théâtrales</string>
     <plurals name="library_recordings">
         <item quantity="one">%d enregistrement</item>
         <item quantity="other">%d enregistrements</item>

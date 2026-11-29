@@ -8,7 +8,7 @@
     <string name="library_history">История</string>
     <string name="library_on_phone">На телефоне</string>
     <string name="library_kind_videos">Видео</string>
-    <string name="library_kind_dramas">Аудиоспектакли</string>
+    <string name="library_kind_dramas">Аудиопостановки</string>
     <plurals name="library_recordings">
         <item quantity="one">%d запись</item>
         <item quantity="few">%d записи</item>

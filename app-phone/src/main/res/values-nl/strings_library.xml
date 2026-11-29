@@ -8,7 +8,7 @@
     <string name="library_history">Geschiedenis</string>
     <string name="library_on_phone">Op deze telefoon</string>
     <string name="library_kind_videos">Video\'s</string>
-    <string name="library_kind_dramas">Hoorspelen</string>
+    <string name="library_kind_dramas">Audiodrama’s</string>
     <plurals name="library_recordings">
         <item quantity="one">%d opname</item>
         <item quantity="other">%d opnamen</item>

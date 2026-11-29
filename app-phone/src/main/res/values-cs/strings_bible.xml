@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_bible">Bible</string>
-    <string name="bible_translation">Překlad nový svět</string>
+    <string name="bible_translation">Překlad nového světa</string>
     <string name="bible_continue">Pokračovat v poslechu</string>
     <string name="bible_start">Začít poslouchat</string>
     <string name="bible_verse_of">Verš %1$d z %2$d</string>

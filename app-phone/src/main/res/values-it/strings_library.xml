@@ -8,7 +8,7 @@
     <string name="library_history">Cronologia</string>
     <string name="library_on_phone">Su questo telefono</string>
     <string name="library_kind_videos">Video</string>
-    <string name="library_kind_dramas">Drammi audio</string>
+    <string name="library_kind_dramas">Drammi biblici</string>
     <plurals name="library_recordings">
         <item quantity="one">%d registrazione</item>
         <item quantity="other">%d registrazioni</item>

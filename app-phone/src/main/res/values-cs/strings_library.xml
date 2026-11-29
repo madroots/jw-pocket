@@ -8,7 +8,7 @@
     <string name="library_history">Historie</string>
     <string name="library_on_phone">V telefonu</string>
     <string name="library_kind_videos">Videa</string>
-    <string name="library_kind_dramas">Audiodramata</string>
+    <string name="library_kind_dramas">Audiodramatizace</string>
     <plurals name="library_recordings">
         <item quantity="one">%d nahrávka</item>
         <item quantity="few">%d nahrávky</item>

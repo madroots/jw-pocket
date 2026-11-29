@@ -54,7 +54,7 @@
 "bible_text_loading" = "Načítá se text…";
 "bible_text_size" = "Jednorázově stáhne %1$@";
 "bible_this_week" = "kapitol tento týden";
-"bible_translation" = "Překlad nový svět";
+"bible_translation" = "Překlad nového světa";
 "bible_verse" = "Verš";
 "bible_verse_of" = "Verš %1$d z %2$d";
 "browse_audio" = "Audio";
@@ -153,7 +153,7 @@
 "library_history_empty_body" = "Zde se zobrazí videa, která začneš sledovat, takže na ně později snadno navážeš.";
 "library_history_empty_title" = "Zatím žádná zhlédnutá videa";
 "library_in_progress" = "Stahuje se";
-"library_kind_dramas" = "Audiodramata";
+"library_kind_dramas" = "Audiodramatizace";
 "library_kind_videos" = "Videa";
 "library_menu_delete_all" = "Smazat všechna stažená";
 "library_on_phone" = "V telefonu";

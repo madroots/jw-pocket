@@ -54,7 +54,7 @@
 "bible_text_loading" = "Tekst ophalen…";
 "bible_text_size" = "Downloadt eenmalig %1$@";
 "bible_this_week" = "hoofdstukken deze week";
-"bible_translation" = "Nieuwe-Wereldvertaling";
+"bible_translation" = "Nieuwewereldvertaling";
 "bible_verse" = "Vers";
 "bible_verse_of" = "Vers %1$d van %2$d";
 "browse_audio" = "Audio";
@@ -153,7 +153,7 @@
 "library_history_empty_body" = "Video's die je start, verschijnen hier, zodat je verder kunt kijken waar je gebleven was.";
 "library_history_empty_title" = "Nog niets bekeken";
 "library_in_progress" = "Bezig";
-"library_kind_dramas" = "Hoorspelen";
+"library_kind_dramas" = "Audiodrama’s";
 "library_kind_videos" = "Video's";
 "library_menu_delete_all" = "Alle downloads verwijderen";
 "library_on_phone" = "Op deze telefoon";
