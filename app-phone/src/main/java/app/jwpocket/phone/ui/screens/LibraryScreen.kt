@@ -253,7 +253,9 @@ private fun KindLine(kind: DownloadKind, items: List<DownloadItem>, onClick: () 
             Icon(kind.icon, null, tint = Pocket.TextSecondary, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(14.dp))
-        Text(stringResource(kind.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Long names (French "Représentations théâtrales") take a second line rather than an ellipsis.
+        Text(stringResource(kind.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.width(8.dp))
         Text(summary, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, maxLines = 1)
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Pocket.TextSecondary)
     }

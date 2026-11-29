@@ -129,9 +129,10 @@ private struct KindLine: View {
             HStack(spacing: 14) {
                 Image(systemName: kind.icon).font(.system(size: 18)).foregroundStyle(c.textSecondary)
                     .frame(width: 40, height: 40).background(c.surfaceHigh, in: Circle())
-                Text(kind.label).font(.pBodyLarge).foregroundStyle(c.textPrimary).lineLimit(1)
-                Spacer()
-                Text(summary).font(.pBodySmall).foregroundStyle(c.textSecondary).lineLimit(1)
+                // Long names (French "Représentations théâtrales") take a second line rather than an ellipsis.
+                Text(kind.label).font(.pBodyLarge).foregroundStyle(c.textPrimary).lineLimit(2).multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Text(summary).font(.pBodySmall).foregroundStyle(c.textSecondary).lineLimit(1).fixedSize()
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(c.textSecondary)
             }
             .padding(.leading, 16).padding(.trailing, 12).padding(.vertical, 8)
