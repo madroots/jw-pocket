@@ -1,0 +1,83 @@
+# Website screenshots of the iPhone app, taken on a real iOS simulator in the cloud.
+# Run it by hand (Actions › iOS screenshots › Run workflow); the pictures are kept with
+# the run as "website-screenshots": a full English set, plus Slovak and Czech highlights.
+# Pages are opened with the Debug-only launch arguments in UI/Root.swift (screenshotSetup).
+name: iOS screenshots
+
+on:
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          xcodebuild -project JWPocket.xcodeproj -target JWPocket -configuration Debug \
+            -sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build | tee ../simulator.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" ../simulator.log
+      - name: Take the screenshots
+        run: |
+          # An iPhone 16 Pro if there is one, else the newest iPhone simulator.
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          phones = [x for k, v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          print(next((x['udid'] for x in phones if x['name'] == 'iPhone 16 Pro'), phones[0]['udid']))")
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          # The classic clean status bar: 9:41, full signal, full battery.
+          xcrun simctl status_bar "$DEVICE" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          APP=ios/build/Debug-iphonesimulator/JWPocket.app
+
+          # fresh <lang>: reinstall, so the video language follows the phone's language again.
+          fresh() {
+            xcrun simctl uninstall "$DEVICE" app.jwpocket || true
+            xcrun simctl install "$DEVICE" "$APP"
+            LANG_ARGS=(-AppleLanguages "($1)" -AppleLocale "$2")
+            mkdir -p "shots/$1"
+          }
+          # shot <lang> <name> <seconds> [launch arguments...]
+          shot() {
+            local lang=$1 name=$2 wait=$3; shift 3
+            xcrun simctl terminate "$DEVICE" app.jwpocket 2>/dev/null || true
+            xcrun simctl launch "$DEVICE" app.jwpocket "${LANG_ARGS[@]}" "$@"
+            sleep "$wait"
+            xcrun simctl io "$DEVICE" screenshot "shots/$lang/$name.png"
+          }
+
+          fresh en en_US
+          shot en 01-theme-picker 20
+          shot en 02-home         15 -shotTheme charcoal -shotTab home
+          shot en 03-browse       15 -shotTheme charcoal -shotTab browse
+          shot en 04-category     15 -shotTheme charcoal -shotTab browse -shotRoute category:VODChildren
+          shot en 05-bible        12 -shotTheme charcoal -shotTab bible
+          shot en 06-bible-book   12 -shotTheme charcoal -shotTab bible -shotRoute bibleBook:19
+          shot en 07-search       12 -shotTheme charcoal -shotTab search
+          shot en 08-settings     12 -shotTheme charcoal -shotTab home -shotRoute settings
+          shot en 09-home-navy    15 -shotTheme navy -shotTab home
+          shot en 10-home-tweed   15 -shotTheme tweed -shotTab home
+          shot en 11-home-linen   15 -shotTheme linen -shotTab home
+          shot en 12-bible-linen  12 -shotTheme linen -shotTab bible
+          shot en 13-details      15 -shotTheme charcoal -shotTab home -shotDetails YES
+          shot en 14-mini-player  25 -shotTheme charcoal -shotTab browse -shotPlay mini
+          shot en 15-player       25 -shotTheme charcoal -shotTab home -shotPlay full
+          shot en 16-player-linen 25 -shotTheme linen -shotTab home -shotPlay full
+
+          for l in "sk sk_SK" "cs cs_CZ"; do
+            set -- $l
+            fresh $1 $2
+            shot $1 01-home   20 -shotTheme charcoal -shotTab home
+            shot $1 02-browse 15 -shotTheme charcoal -shotTab browse
+            shot $1 03-bible  12 -shotTheme charcoal -shotTab bible
+            shot $1 04-player 25 -shotTheme charcoal -shotTab home -shotPlay full
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: website-screenshots
+          path: shots/

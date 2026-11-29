@@ -62,7 +62,7 @@ struct RootView: View {
         .onChange(of: ui.tab) { _, tab in visited.insert(tab) }
         .task {
             #if DEBUG
-            screenshotSetup()
+            await screenshotSetup()
             #endif
         }
         .onChange(of: app.player.active) { _, active in if !active { ui.expanded = false } }
@@ -85,14 +85,36 @@ struct RootView: View {
     }
 
     #if DEBUG
-    /// Debug builds only, for the cloud build's screenshots: launched with
-    /// `-shotTheme charcoal -shotTab bible` (or `-shotTab home -shotRoute settings`),
-    /// the app skips the theme picker and opens that page.
-    private func screenshotSetup() {
+    /// Debug builds only, for the cloud build's screenshots. Launch arguments:
+    /// `-shotTheme charcoal` skips the theme picker; `-shotTab bible` opens a tab;
+    /// `-shotRoute settings | category:VODChildren | bibleBook:19` opens a page on it;
+    /// `-shotPlay mini | full` plays the newest video (mini player or full player);
+    /// `-shotDetails YES` opens the second-newest video's details sheet.
+    private func screenshotSetup() async {
         let d = UserDefaults.standard
         if let theme = d.string(forKey: "shotTheme") { app.settings.update { $0.theme = theme } }
         if let tab = d.string(forKey: "shotTab").flatMap(Tab.init(rawValue:)) {
-            app.ui.open(tab, d.string(forKey: "shotRoute") == "settings" ? .settings : nil)
+            let parts = (d.string(forKey: "shotRoute") ?? "").split(separator: ":", maxSplits: 1).map(String.init)
+            var route: Route?
+            switch parts.first ?? "" {
+            case "settings": route = .settings
+            case "category" where parts.count == 2: route = .category(parts[1])
+            case "bibleBook" where parts.count == 2: route = Int(parts[1]).map { Route.bibleBook($0) }
+            default: route = nil
+            }
+            app.ui.open(tab, route)
+        }
+        let play = d.string(forKey: "shotPlay")
+        let details = d.bool(forKey: "shotDetails")
+        guard play != nil || details else { return }
+        for await state in app.library.latest(app.settings.current.languageCode) {
+            guard let videos = state.data, let first = videos.first else { continue }
+            if let play {
+                app.player.play(first, row: videos)
+                app.ui.expanded = play == "full"
+            }
+            if details { app.ui.details = DetailsRequest(video: videos.count > 1 ? videos[1] : first, row: videos) }
+            break
         }
     }
     #endif
