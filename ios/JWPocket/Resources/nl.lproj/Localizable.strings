@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Verwijderen";
 "player_remove_download_message" = "Maakt %1$@ vrij op deze telefoon. Je kunt de video nog steeds streamen.";
 "player_remove_download_title" = "Download verwijderen?";
+"player_replace_download_confirm" = "Vervangen";
+"player_replace_download_message" = "Op deze telefoon: %1$@\nIn plaats daarvan downloaden: %2$@";
+"player_replace_download_title" = "Download vervangen?";
 "player_search_languages" = "Talen zoeken";
 "player_sleep_after_video" = "Na deze video";
 "player_sleep_end_of_video" = "Einde van deze video";

@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Remove";
 "player_remove_download_message" = "Frees %1$@ on this phone. You can still stream it.";
 "player_remove_download_title" = "Remove download?";
+"player_replace_download_confirm" = "Replace";
+"player_replace_download_message" = "On this phone: %1$@\nDownload instead: %2$@";
+"player_replace_download_title" = "Replace download?";
 "player_search_languages" = "Search languages";
 "player_sleep_after_video" = "After this video";
 "player_sleep_end_of_video" = "End of this video";

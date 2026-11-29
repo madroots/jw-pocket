@@ -140,6 +140,9 @@
     <string name="player_cancel_download_message">Pobrana dotąd część zostanie usunięta.</string>
     <string name="player_remove_download_confirm">Usuń</string>
     <string name="player_keep_download">Zachowaj</string>
+    <string name="player_replace_download_title">Zastąpić pobrany film?</string>
+    <string name="player_replace_download_message">Na telefonie: %1$s\nPobierz zamiast tego: %2$s</string>
+    <string name="player_replace_download_confirm">Zastąp</string>
     <string name="player_sleep_timer">Wyłącznik czasowy</string>
     <string name="player_sleep_after_video">Po tym filmie</string>
     <plurals name="player_sleep_minutes_left">

@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Supprimer";
 "player_remove_download_message" = "Libère %1$@ sur ce téléphone. Vous pourrez toujours la regarder en streaming.";
 "player_remove_download_title" = "Supprimer le téléchargement ?";
+"player_replace_download_confirm" = "Remplacer";
+"player_replace_download_message" = "Sur ce téléphone : %1$@\nTélécharger à la place : %2$@";
+"player_replace_download_title" = "Remplacer le téléchargement ?";
 "player_search_languages" = "Rechercher une langue";
 "player_sleep_after_video" = "Après cette vidéo";
 "player_sleep_end_of_video" = "À la fin de cette vidéo";

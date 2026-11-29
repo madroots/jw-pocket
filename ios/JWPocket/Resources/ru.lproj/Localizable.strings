@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Удалить";
 "player_remove_download_message" = "На телефоне освободится %1$@. Видео по-прежнему можно смотреть онлайн.";
 "player_remove_download_title" = "Удалить скачанное видео?";
+"player_replace_download_confirm" = "Заменить";
+"player_replace_download_message" = "На телефоне: %1$@\nСкачать вместо этого: %2$@";
+"player_replace_download_title" = "Заменить загрузку?";
 "player_search_languages" = "Поиск языков";
 "player_sleep_after_video" = "После этого видео";
 "player_sleep_end_of_video" = "В конце этого видео";

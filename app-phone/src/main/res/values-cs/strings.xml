@@ -140,6 +140,9 @@
     <string name="player_cancel_download_message">Dosud stažená část bude smazána.</string>
     <string name="player_remove_download_confirm">Odstranit</string>
     <string name="player_keep_download">Ponechat</string>
+    <string name="player_replace_download_title">Nahradit stažené video?</string>
+    <string name="player_replace_download_message">V telefonu: %1$s\nStáhnout místo toho: %2$s</string>
+    <string name="player_replace_download_confirm">Nahradit</string>
     <string name="player_sleep_timer">Časovač vypnutí</string>
     <string name="player_sleep_after_video">Po tomto videu</string>
     <plurals name="player_sleep_minutes_left">

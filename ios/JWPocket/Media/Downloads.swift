@@ -93,17 +93,28 @@ final class DownloadsRepository: NSObject {
     /// Downloads `video` as the player plays it: in `spoken`, the language picked in the player
     /// for this video, when there is one (`language` is the library language). The download keeps
     /// the video's id, so progress, favorites and the downloaded mark stay with it, but holds that
-    /// language's file, subtitles and title, and plays in it.
+    /// language's file, subtitles and title, and plays in it. A video has one download: one in
+    /// another language is replaced.
     func downloadAsPlaying(_ video: Video, quality: String, language: String, spoken: String?) {
-        guard let spoken, spoken != language else { return download(video, quality: quality, language: language) }
+        let asked = spoken == language ? nil : spoken
         Task {
-            // Already looked up for playing it, so this comes from memory.
-            guard let app, let version = await app.subtitles.version(video, spoken) else { return }
             var copy = video
-            copy.title = version.title
-            copy.files = version.files
-            download(copy, quality: quality, language: language, spoken: spoken)
+            if let asked {
+                // Already looked up for playing it, so this comes from memory.
+                guard let app, let version = await app.subtitles.version(video, asked) else { return }
+                copy.title = version.title
+                copy.files = version.files
+            }
+            if let existing = items[video.id], existing.spoken != asked { remove(video.id) }
+            download(copy, quality: quality, language: language, spoken: asked)
         }
+    }
+
+    /// Downloads `video` from a list or its details: while it plays in a language picked for it,
+    /// in that language.
+    func downloadAsHeard(_ video: Video, quality: String, language: String) {
+        let spoken = app?.player.video?.id == video.id ? app?.player.spokenLanguage : nil
+        downloadAsPlaying(video, quality: quality, language: language, spoken: spoken)
     }
 
     private func start(_ id: String) {

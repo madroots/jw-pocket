@@ -134,6 +134,9 @@
     <string name="player_cancel_download_message">Het deel dat al is gedownload, wordt verwijderd.</string>
     <string name="player_remove_download_confirm">Verwijderen</string>
     <string name="player_keep_download">Behouden</string>
+    <string name="player_replace_download_title">Download vervangen?</string>
+    <string name="player_replace_download_message">Op deze telefoon: %1$s\nIn plaats daarvan downloaden: %2$s</string>
+    <string name="player_replace_download_confirm">Vervangen</string>
     <string name="player_sleep_timer">Slaaptimer</string>
     <string name="player_sleep_after_video">Na deze video</string>
     <plurals name="player_sleep_minutes_left">

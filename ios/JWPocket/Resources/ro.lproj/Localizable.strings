@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Elimină";
 "player_remove_download_message" = "Se eliberează %1$@ pe acest telefon. Videoclipul poate fi vizionat în continuare prin streaming.";
 "player_remove_download_title" = "Eliminați descărcarea?";
+"player_replace_download_confirm" = "Înlocuiește";
+"player_replace_download_message" = "Pe telefon: %1$@\nDescarcă în schimb: %2$@";
+"player_replace_download_title" = "Înlocuiești descărcarea?";
 "player_search_languages" = "Caută limbi";
 "player_sleep_after_video" = "După acest videoclip";
 "player_sleep_end_of_video" = "La sfârșitul acestui videoclip";

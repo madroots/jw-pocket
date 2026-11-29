@@ -132,6 +132,9 @@
     <string name="player_cancel_download_message">Уже скачанная часть будет удалена.</string>
     <string name="player_remove_download_confirm">Удалить</string>
     <string name="player_keep_download">Оставить</string>
+    <string name="player_replace_download_title">Заменить загрузку?</string>
+    <string name="player_replace_download_message">На телефоне: %1$s\nСкачать вместо этого: %2$s</string>
+    <string name="player_replace_download_confirm">Заменить</string>
     <string name="player_sleep_timer">Таймер сна</string>
     <string name="player_sleep_after_video">После этого видео</string>
     <plurals name="player_sleep_minutes_left">

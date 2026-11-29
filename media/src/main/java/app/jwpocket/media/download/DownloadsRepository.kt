@@ -157,13 +157,17 @@ class DownloadsRepository internal constructor(
      * player for this video, when there is one ([language] is the library language). The
      * download keeps [video]'s id, so progress, favorites and the downloaded mark stay
      * with it, but holds that language's file, subtitles and title, and plays in it.
+     * A video has one download: one in another language is replaced.
      */
     fun downloadAsPlaying(video: Video, quality: String, language: String, spoken: String?) {
-        if (spoken == null || spoken == language) return download(video, quality, language)
+        val asked = spoken?.takeIf { it != language }
         scope.launch {
             // Already looked up for playing it, so this comes from memory.
-            val version = core.subtitles.version(video, spoken) ?: return@launch
-            download(video.copy(title = version.title, files = version.files), quality, language, spoken)
+            val version = if (asked != null) core.subtitles.version(video, asked) ?: return@launch else null
+            // Same cache key and subtitle folder: the old one is gone before the new one starts.
+            if (get(video.id)?.let { it.spoken != asked } == true) remove(video.id).join()
+            if (version == null) download(video, quality, language)
+            else download(video.copy(title = version.title, files = version.files), quality, language, asked)
         }
     }
 
@@ -179,11 +183,12 @@ class DownloadsRepository internal constructor(
         download(item.video, item.quality, item.language, item.spoken)
     }
 
-    fun remove(videoId: String) {
+    /** The returned job ends once the saved subtitles are deleted too. */
+    fun remove(videoId: String): Job {
         DownloadService.sendRemoveDownload(context, PocketDownloadService::class.java, videoId, false)
         _items.value = _items.value - videoId
         metaCache.remove(videoId)
-        scope.launch(Dispatchers.IO) { File(graph.subtitleDir, safe(videoId)).deleteRecursively() }
+        return scope.launch(Dispatchers.IO) { File(graph.subtitleDir, safe(videoId)).deleteRecursively() }
     }
 
     fun removeAll() {

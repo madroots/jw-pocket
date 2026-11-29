@@ -134,6 +134,9 @@
     <string name="player_cancel_download_message">Der bisher heruntergeladene Teil wird gelöscht.</string>
     <string name="player_remove_download_confirm">Entfernen</string>
     <string name="player_keep_download">Behalten</string>
+    <string name="player_replace_download_title">Download ersetzen?</string>
+    <string name="player_replace_download_message">Auf diesem Telefon: %1$s\nStattdessen herunterladen: %2$s</string>
+    <string name="player_replace_download_confirm">Ersetzen</string>
     <string name="player_sleep_timer">Sleep-Timer</string>
     <string name="player_sleep_after_video">Nach diesem Video</string>
     <plurals name="player_sleep_minutes_left">

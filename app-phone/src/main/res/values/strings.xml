@@ -180,6 +180,9 @@
     <string name="player_remove_download_confirm">Remove</string>
     <!-- Dismiss button: keep the download. -->
     <string name="player_keep_download">Keep</string>
+    <string name="player_replace_download_title">Replace download?</string>
+    <string name="player_replace_download_message">On this phone: %1$s\nDownload instead: %2$s</string>
+    <string name="player_replace_download_confirm">Replace</string>
     <string name="player_sleep_timer">Sleep timer</string>
     <string name="player_sleep_after_video">After this video</string>
     <plurals name="player_sleep_minutes_left">

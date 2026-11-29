@@ -127,6 +127,9 @@
     <string name="player_cancel_download_message">La parte già scaricata verrà eliminata.</string>
     <string name="player_remove_download_confirm">Rimuovi</string>
     <string name="player_keep_download">Mantieni</string>
+    <string name="player_replace_download_title">Sostituire il download?</string>
+    <string name="player_replace_download_message">Sul telefono: %1$s\nScarica invece: %2$s</string>
+    <string name="player_replace_download_confirm">Sostituisci</string>
     <string name="player_sleep_timer">Timer di spegnimento</string>
     <string name="player_sleep_after_video">Dopo questo video</string>
     <plurals name="player_sleep_minutes_left">

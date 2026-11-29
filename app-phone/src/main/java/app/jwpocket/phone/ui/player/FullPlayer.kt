@@ -353,6 +353,14 @@ internal fun PlayerActions(state: PlaybackState, onSheet: (Sheet) -> Unit, modif
     val settings by pocket.core.settings.settings.collectAsState()
     val context = LocalContext.current
     var confirmRemove by remember { mutableStateOf(false) }
+    var confirmReplace by remember { mutableStateOf(false) }
+    // A video has one download; it counts here only when it's in the language heard now.
+    val saved = marks.download
+    val download = saved?.takeIf { it.spoken == state.spokenLanguage }
+    val startDownload = {
+        val quality = video.audioQuality ?: settings.downloadQuality ?: state.quality ?: video.file(null)?.label
+        if (quality != null) pocket.media.downloads.downloadAsPlaying(video, quality, settings.languageCode, state.spokenLanguage)
+    }
     val audio = video.isAudio
 
     Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -373,11 +381,9 @@ internal fun PlayerActions(state: PlaybackState, onSheet: (Sheet) -> Unit, modif
                 }
             }
         }
-        val download = marks.download
         when {
             download == null -> Pill(Icons.Rounded.Download, stringResource(R.string.common_download)) {
-                val quality = video.audioQuality ?: settings.downloadQuality ?: state.quality ?: video.file(null)?.label
-                if (quality != null) pocket.media.downloads.downloadAsPlaying(video, quality, settings.languageCode, state.spokenLanguage)
+                if (saved != null) confirmReplace = true else startDownload()
             }
             download.status == DownloadStatus.Done -> Pill(Icons.Rounded.CheckCircle,
                 if (audio) stringResource(R.string.common_downloaded) else stringResource(R.string.player_pill_downloaded, download.quality), highlighted = true) { confirmRemove = true }
@@ -417,7 +423,6 @@ internal fun PlayerActions(state: PlaybackState, onSheet: (Sheet) -> Unit, modif
         }
     }
 
-    val download = marks.download
     if (confirmRemove && download != null) {
         val done = download.status == DownloadStatus.Done
         AlertDialog(
@@ -435,6 +440,24 @@ internal fun PlayerActions(state: PlaybackState, onSheet: (Sheet) -> Unit, modif
                 }
             },
             dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.player_keep_download)) } },
+            containerColor = Pocket.SurfaceHigh,
+        )
+    }
+    if (confirmReplace && saved != null) {
+        val languages = pocket.core.languages
+        AlertDialog(
+            onDismissRequest = { confirmReplace = false },
+            title = { Text(stringResource(R.string.player_replace_download_title)) },
+            text = {
+                Text(stringResource(R.string.player_replace_download_message,
+                    languages.name(saved.spoken ?: saved.language), languages.name(state.spokenLanguage ?: settings.languageCode)))
+            },
+            confirmButton = {
+                TextButton(onClick = { startDownload(); confirmReplace = false }) {
+                    Text(stringResource(R.string.player_replace_download_confirm), color = Pocket.Accent)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmReplace = false }) { Text(stringResource(R.string.player_keep_download)) } },
             containerColor = Pocket.SurfaceHigh,
         )
     }

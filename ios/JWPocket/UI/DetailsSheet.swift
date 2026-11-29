@@ -100,7 +100,7 @@ struct DetailsSheet: View {
         .presentationBackground(c.surface)
         .sheet(isPresented: $chooseQuality) {
             QualitySheet(video: video, title: t("details_download_quality"), selected: nil, downloaded: nil, showAuto: false) { q in
-                if let q { app.downloads.download(video, quality: q, language: s.languageCode) }
+                if let q { app.downloads.downloadAsHeard(video, quality: q, language: s.languageCode) }
                 chooseQuality = false
             }
             .environment(\.pocket, c)
@@ -111,8 +111,8 @@ struct DetailsSheet: View {
         switch download?.status {
         case nil:
             DetailAction(icon: "arrow.down.to.line", label: t("common_download"), tint: nil) {
-                if let q = video.audioQuality { app.downloads.download(video, quality: q, language: s.languageCode) }
-                else if let q = s.downloadQuality, video.qualities.contains(q) { app.downloads.download(video, quality: q, language: s.languageCode) }
+                if let q = video.audioQuality { app.downloads.downloadAsHeard(video, quality: q, language: s.languageCode) }
+                else if let q = s.downloadQuality, video.qualities.contains(q) { app.downloads.downloadAsHeard(video, quality: q, language: s.languageCode) }
                 else { chooseQuality = true }
             }
         case .done?:

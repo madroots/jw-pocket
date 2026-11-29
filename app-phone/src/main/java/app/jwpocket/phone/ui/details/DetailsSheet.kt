@@ -85,6 +85,11 @@ fun DetailsSheet(video: Video, onPlay: (fromStart: Boolean) -> Unit, onDismiss: 
     var expanded by remember { mutableStateOf(false) }
     val watch = marks.watch
     val download = marks.download
+    // While this video plays in a language picked for it, a download is in that language.
+    val startDownload = { q: String ->
+        val spoken = pocket.media.player.state.value.takeIf { it.video?.id == video.id }?.spokenLanguage
+        pocket.media.downloads.downloadAsPlaying(video, q, settings.languageCode, spoken)
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -148,7 +153,7 @@ fun DetailsSheet(video: Video, onPlay: (fromStart: Boolean) -> Unit, onDismiss: 
                     when {
                         download == null -> Action(Icons.Rounded.Download, stringResource(R.string.common_download)) {
                             val q = settings.downloadQuality?.takeIf { it in video.qualities }
-                            if (q != null) downloads.download(video, q, settings.languageCode) else chooseQuality = true
+                            if (q != null) startDownload(q) else chooseQuality = true
                         }
                         download.status == DownloadStatus.Done -> Action(Icons.Rounded.CheckCircle, stringResource(R.string.common_downloaded), tint = Pocket.Success) {}
                         download.status == DownloadStatus.Failed -> Action(Icons.Rounded.Refresh, stringResource(R.string.common_retry)) { downloads.retry(video.id) }
@@ -200,7 +205,7 @@ fun DetailsSheet(video: Video, onPlay: (fromStart: Boolean) -> Unit, onDismiss: 
 
     if (chooseQuality) {
         QualitySheet(video, stringResource(R.string.details_download_quality), null, null, showAuto = false, onPick = { q ->
-            if (q != null) pocket.media.downloads.download(video, q, settings.languageCode)
+            if (q != null) startDownload(q)
             chooseQuality = false
         }, onDismiss = { chooseQuality = false })
     }

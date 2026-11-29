@@ -127,6 +127,9 @@
     <string name="player_cancel_download_message">La partie déjà téléchargée sera supprimée.</string>
     <string name="player_remove_download_confirm">Supprimer</string>
     <string name="player_keep_download">Garder</string>
+    <string name="player_replace_download_title">Remplacer le téléchargement ?</string>
+    <string name="player_replace_download_message">Sur ce téléphone : %1$s\nTélécharger à la place : %2$s</string>
+    <string name="player_replace_download_confirm">Remplacer</string>
     <string name="player_sleep_timer">Minuteur de veille</string>
     <string name="player_sleep_after_video">Après cette vidéo</string>
     <plurals name="player_sleep_minutes_left">

@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Usuń";
 "player_remove_download_message" = "Zwolni %1$@ na tym telefonie. Film nadal można oglądać online.";
 "player_remove_download_title" = "Usunąć pobrany plik?";
+"player_replace_download_confirm" = "Zastąp";
+"player_replace_download_message" = "Na telefonie: %1$@\nPobierz zamiast tego: %2$@";
+"player_replace_download_title" = "Zastąpić pobrany film?";
 "player_search_languages" = "Szukaj języków";
 "player_sleep_after_video" = "Po tym filmie";
 "player_sleep_end_of_video" = "Koniec tego filmu";

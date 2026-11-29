@@ -434,13 +434,24 @@ struct PlayerActions: View {
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
     @State var confirmRemove = false
+    @State var confirmReplace = false
 
     var body: some View {
         let p = app.player
         let s = app.settings.current
         if let video = p.video {
             let audio = video.isAudio
-            let download = app.downloads.items[video.id]
+            // A video has one download; it counts here only when it's in the language heard now.
+            let saved = app.downloads.items[video.id]
+            let download = saved.flatMap { $0.spoken == p.spokenLanguage ? $0 : nil }
+            let startDownload: () -> Void = {
+                // The quality set for downloads, else the one playing (not Listen's
+                // smallest), as a file this video really has.
+                let wanted = s.downloadQuality ?? (p.listening ? nil : p.quality)
+                if let q = video.audioQuality ?? video.file(wanted)?.label {
+                    app.downloads.downloadAsPlaying(video, quality: q, language: s.languageCode, spoken: p.spokenLanguage)
+                }
+            }
             let shareUrl = video.shareUrl(s.languageCode).flatMap(URL.init(string:))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -463,12 +474,7 @@ struct PlayerActions: View {
                         }
                     } else {
                         Pill(icon: "arrow.down.to.line", label: t("common_download")) {
-                            // The quality set for downloads, else the one playing (not Listen's
-                            // smallest), as a file this video really has.
-                            let wanted = s.downloadQuality ?? (p.listening ? nil : p.quality)
-                            if let q = video.audioQuality ?? video.file(wanted)?.label {
-                                app.downloads.downloadAsPlaying(video, quality: q, language: s.languageCode, spoken: p.spokenLanguage)
-                            }
+                            if saved != nil { confirmReplace = true } else { startDownload() }
                         }
                     }
                     if !video.isBible {
@@ -500,6 +506,14 @@ struct PlayerActions: View {
                 Button(t("player_keep_download"), role: .cancel) {}
             } message: {
                 Text(download?.isDone == true ? t("player_remove_download_message", formatBytes(download?.totalBytes ?? 0)) : t("player_cancel_download_message"))
+            }
+            .alert(t("player_replace_download_title"), isPresented: $confirmReplace) {
+                Button(t("player_replace_download_confirm")) { startDownload() }
+                Button(t("player_keep_download"), role: .cancel) {}
+            } message: {
+                Text(t("player_replace_download_message",
+                       app.languages.name(saved?.spoken ?? saved?.language ?? s.languageCode),
+                       app.languages.name(p.spokenLanguage ?? s.languageCode)))
             }
         }
     }

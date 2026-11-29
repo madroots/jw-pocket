@@ -119,14 +119,14 @@ struct VideoMenu: ViewModifier {
             if app.downloads.items[video.id] == nil {
                 let s = app.settings.current
                 if let q = video.audioQuality ?? s.downloadQuality.flatMap({ video.qualities.contains($0) ? $0 : nil }) {
-                    Button { app.downloads.download(video, quality: q, language: s.languageCode) } label: {
+                    Button { app.downloads.downloadAsHeard(video, quality: q, language: s.languageCode) } label: {
                         Label(t("common_download"), systemImage: "arrow.down.circle")
                     }
                 } else if !video.qualities.isEmpty {
                     // "Ask every time" (or the set quality isn't there): pick it here, as in the details.
                     Menu {
                         ForEach(video.qualities.reversed(), id: \.self) { q in
-                            Button { app.downloads.download(video, quality: q, language: s.languageCode) } label: {
+                            Button { app.downloads.downloadAsHeard(video, quality: q, language: s.languageCode) } label: {
                                 Text(q)
                                 if let size = video.file(q)?.filesize { Text(formatBytes(size)) }
                             }

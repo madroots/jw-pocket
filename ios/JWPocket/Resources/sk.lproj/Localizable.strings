@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Odstrániť";
 "player_remove_download_message" = "V telefóne sa uvoľní %1$@. Video môžeš naďalej streamovať.";
 "player_remove_download_title" = "Odstrániť stiahnuté video?";
+"player_replace_download_confirm" = "Nahradiť";
+"player_replace_download_message" = "V telefóne: %1$@\nStiahnuť namiesto toho: %2$@";
+"player_replace_download_title" = "Nahradiť stiahnuté video?";
 "player_search_languages" = "Hľadať jazyky";
 "player_sleep_after_video" = "Po tomto videu";
 "player_sleep_end_of_video" = "Na konci tohto videa";

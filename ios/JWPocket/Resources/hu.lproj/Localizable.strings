@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Eltávolítás";
 "player_remove_download_message" = "%1$@ szabadul fel a telefonon. Streamelve továbbra is megnézheted.";
 "player_remove_download_title" = "Eltávolítod a letöltést?";
+"player_replace_download_confirm" = "Csere";
+"player_replace_download_message" = "A telefonon: %1$@\nHelyette letöltés: %2$@";
+"player_replace_download_title" = "Lecseréled a letöltést?";
 "player_search_languages" = "Nyelvek keresése";
 "player_sleep_after_video" = "Ennek a videónak a végén";
 "player_sleep_end_of_video" = "A videó vége";

@@ -126,6 +126,9 @@
     <string name="player_cancel_download_message">Az eddig letöltött rész törlődik.</string>
     <string name="player_remove_download_confirm">Eltávolítás</string>
     <string name="player_keep_download">Megtartás</string>
+    <string name="player_replace_download_title">Lecseréled a letöltést?</string>
+    <string name="player_replace_download_message">A telefonon: %1$s\nHelyette letöltés: %2$s</string>
+    <string name="player_replace_download_confirm">Csere</string>
     <string name="player_sleep_timer">Elalváskapcsoló</string>
     <string name="player_sleep_after_video">Ennek a videónak a végén</string>
     <plurals name="player_sleep_minutes_left">

@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Видалити";
 "player_remove_download_message" = "На телефоні звільниться %1$@. Відео й надалі можна дивитися онлайн.";
 "player_remove_download_title" = "Видалити завантаження?";
+"player_replace_download_confirm" = "Замінити";
+"player_replace_download_message" = "На телефоні: %1$@\nЗавантажити натомість: %2$@";
+"player_replace_download_title" = "Замінити завантаження?";
 "player_search_languages" = "Пошук мов";
 "player_sleep_after_video" = "Після цього відео";
 "player_sleep_end_of_video" = "У кінці цього відео";

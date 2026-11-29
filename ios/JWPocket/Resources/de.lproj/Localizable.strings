@@ -219,6 +219,9 @@
 "player_remove_download_confirm" = "Entfernen";
 "player_remove_download_message" = "Gibt %1$@ auf diesem Smartphone frei. Streamen ist weiterhin möglich.";
 "player_remove_download_title" = "Download entfernen?";
+"player_replace_download_confirm" = "Ersetzen";
+"player_replace_download_message" = "Auf diesem Telefon: %1$@\nStattdessen herunterladen: %2$@";
+"player_replace_download_title" = "Download ersetzen?";
 "player_search_languages" = "Sprachen suchen";
 "player_sleep_after_video" = "Nach diesem Video";
 "player_sleep_end_of_video" = "Ende dieses Videos";
