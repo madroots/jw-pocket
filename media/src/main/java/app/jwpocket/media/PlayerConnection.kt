@@ -324,13 +324,19 @@ class PlayerConnection internal constructor(
      */
     fun setSpokenLanguage(language: String?) = command { c ->
         val current = c.currentMediaItem?.let { PlayRequest.from(it) } ?: return@command
-        val wanted = language?.takeIf { it != current.language }
-        if (wanted == current.spoken) return@command
-        if (wanted != null) {
-            core.settings.recordLanguageUse(wanted)
-            core.tips.record(TipKind.VideoLanguage, wanted, current.video.id)
-        }
         val id = current.video.id
+        // Back to the library language over a download saved in another one: ask for it by name.
+        val savedIn = downloads.get(id)?.takeIf { it.isDone }?.spoken
+        val wanted = language?.takeIf { it != current.language }
+            ?: current.language.takeIf { savedIn != null && savedIn != it }
+        // The same pick again only does something when another language is heard (it failed,
+        // or a download in another language played offline).
+        val heard = _state.value.spokenLanguage ?: current.language
+        if (wanted == current.spoken && (wanted ?: current.language) == heard) return@command
+        if (wanted != null && wanted != current.language) {
+            core.settings.recordLanguageUse(wanted)
+            core.tips.record(TipKind.VideoLanguage, wanted, id)
+        }
         reload { if (it.video.id == id) it.copy(spoken = wanted) else it }
     }
 
@@ -446,9 +452,14 @@ class PlayerConnection internal constructor(
         // The language asked for comes from the item itself, which changes at once; the
         // service's extras can lag behind a switch (or never arrive when the rest of the
         // metadata is unchanged), so they only say whether the asked language failed.
-        val requested = item?.let { PlayRequest.from(it)?.spoken }
+        val request = item?.let { PlayRequest.from(it) }
+        val requested = request?.spoken?.takeIf { it != request.language }
         val spokenMissing = extras?.getString(PlayRequest.KEY_SPOKEN_MISSING)?.takeIf { it == requested }
-        val spoken = requested?.takeIf { spokenMissing == null }
+        // A download saved in another language plays in it, whatever was asked (offline it
+        // plays even when another language was picked).
+        val savedIn = extras?.getString(PlayRequest.KEY_SPOKEN_LANGUAGE)
+            ?.takeIf { extras.getBoolean(PlayRequest.KEY_FROM_DOWNLOAD) }
+        val spoken = savedIn ?: requested?.takeIf { spokenMissing == null }
         val queue = (0 until player.mediaItemCount).mapNotNull { PlayRequest.from(player.getMediaItemAt(it))?.video }
         val video = item?.let { PlayRequest.from(it)?.video }
         _state.update { old ->

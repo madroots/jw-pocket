@@ -254,9 +254,14 @@ final class PlayerEngine: NSObject {
     /// Plays the current video in another of its languages from the same moment (only this video).
     func setSpokenLanguage(_ language: String?) {
         guard let app, let current = currentRequest else { return }
-        let wanted = language == current.language ? nil : language
-        if wanted == current.spoken { return }
-        if let wanted {
+        // Back to the library language over a download saved in another one: ask for it by name.
+        let savedIn = app.downloads.get(current.video.id).flatMap { $0.isDone ? $0.spoken : nil }
+        let wanted = (language == current.language ? nil : language)
+            ?? (savedIn != nil && savedIn != current.language ? current.language : nil)
+        // The same pick again only does something when another language is heard (it failed,
+        // or a download in another language played offline).
+        if wanted == current.spoken && (wanted ?? current.language) == (spokenLanguage ?? current.language) { return }
+        if let wanted, wanted != current.language {
             app.settings.recordLanguageUse(wanted)
             app.tips.record(.videoLanguage, wanted, videoId: current.video.id)
         }
@@ -406,6 +411,12 @@ final class PlayerEngine: NSObject {
         queueIndex = index
         let req = queue[index]
         let switching = video?.id != req.video.id
+        // Speed belongs to what's playing, like the other buttons under the video: another video
+        // starts at normal speed. The Bible going on chapter after chapter keeps it.
+        if switching && speed != 1 && !(video?.isBible == true && req.video.isBible) {
+            speed = 1
+            player.defaultRate = 1
+        }
         video = req.video
         positionMs = position
         if switching { durationMs = req.video.durationMs; cue = nil; cues = [] }
@@ -446,21 +457,34 @@ final class PlayerEngine: NSObject {
         }
     }
 
+    /// Download if there is one, else the stream. Another language picked for this video plays that
+    /// version's stream, unless the download is in that language. A download saved while another
+    /// language was picked plays in that language; offline, a download plays whatever its language.
     private func resolve(_ req: PlayRequest, app: AppModel) async -> Resolved {
         // A copy loaded in this session may carry fields an older saved copy lacks.
         let fresh = await app.library.findLoaded(req.video.id) ?? req.video
         var r = Resolved(playVideo: fresh, heardLanguage: req.language)
-        if let spoken = req.spoken {
-            if let version = await app.subtitles.version(fresh, spoken) {
-                r.playVideo = version; r.heardLanguage = spoken; r.spokenLanguage = spoken; r.spokenTitle = version.title
+        let stored = app.downloads.get(fresh.id).flatMap { $0.isDone ? $0 : nil }
+        let storedLanguage = stored?.spoken ?? req.language
+        var streaming = false
+        if let asked = req.spoken, stored == nil || asked != storedLanguage {
+            if asked == req.language {
+                streaming = app.network.online // back to the library version
+            } else if let version = await app.subtitles.version(fresh, asked) {
+                r.playVideo = version; r.heardLanguage = asked; r.spokenLanguage = asked; r.spokenTitle = version.title
+                streaming = true
             } else {
-                r.spokenMissing = spoken
+                r.spokenMissing = asked
             }
         }
-        if r.spokenLanguage == nil, let local = app.downloads.localURL(fresh.id) {
+        if !streaming, let stored, let local = app.downloads.localURL(fresh.id) {
             r.url = local
             r.fromDownload = true
-            r.quality = app.downloads.get(fresh.id)?.quality
+            r.quality = stored.quality
+            if storedLanguage != req.language {
+                r.playVideo = stored.video; r.heardLanguage = storedLanguage
+                r.spokenLanguage = storedLanguage; r.spokenTitle = stored.video.title
+            }
             return r
         }
         let file = req.listening && !fresh.isAudio ? r.playVideo.smallestFile() : r.playVideo.file(req.quality)

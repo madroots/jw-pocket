@@ -16,6 +16,8 @@ struct DownloadItem: Codable, Hashable, Identifiable {
     /// File name inside the downloads folder once done.
     var fileName: String?
     var subtitleLanguage: String?
+    /// The download holds the version in this language, picked in the player; nil = the library language.
+    var spoken: String?
 
     var id: String { video.id }
     var progress: Double { totalBytes > 0 ? min(Double(bytes) / Double(totalBytes), 1) : (status == .done ? 1 : 0) }
@@ -77,14 +79,31 @@ final class DownloadsRepository: NSObject {
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
-    func download(_ video: Video, quality: String, language: String) {
+    /// `spoken`: `video` is the version in this language, picked in the player.
+    func download(_ video: Video, quality: String, language: String, spoken: String? = nil) {
         if let existing = items[video.id], existing.status != .failed { return }
         let total = video.file(quality)?.filesize ?? 0
-        items[video.id] = DownloadItem(video: video, quality: quality, language: language, status: .queued, totalBytes: total)
+        items[video.id] = DownloadItem(video: video, quality: quality, language: language, status: .queued, totalBytes: total, spoken: spoken)
         scheduleSave()
         start(video.id)
-        Task { await saveSubtitles(video, language: language) }
+        Task { await saveSubtitles(video, language: spoken ?? language) }
         app?.askNotificationPermissionOnce()
+    }
+
+    /// Downloads `video` as the player plays it: in `spoken`, the language picked in the player
+    /// for this video, when there is one (`language` is the library language). The download keeps
+    /// the video's id, so progress, favorites and the downloaded mark stay with it, but holds that
+    /// language's file, subtitles and title, and plays in it.
+    func downloadAsPlaying(_ video: Video, quality: String, language: String, spoken: String?) {
+        guard let spoken, spoken != language else { return download(video, quality: quality, language: language) }
+        Task {
+            // Already looked up for playing it, so this comes from memory.
+            guard let app, let version = await app.subtitles.version(video, spoken) else { return }
+            var copy = video
+            copy.title = version.title
+            copy.files = version.files
+            download(copy, quality: quality, language: language, spoken: spoken)
+        }
     }
 
     private func start(_ id: String) {

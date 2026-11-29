@@ -11,6 +11,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -23,6 +24,7 @@ import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
 import androidx.media3.session.SessionError
+import app.jwpocket.core.model.Video
 import app.jwpocket.core.util.withAppLanguage
 import app.jwpocket.media.download.DownloadsRepository
 import com.google.common.collect.ImmutableList
@@ -82,6 +84,21 @@ class PlaybackService : MediaLibraryService() {
                 val params = player.trackSelectionParameters
                 if ((C.TRACK_TYPE_VIDEO in params.disabledTrackTypes) == listening) return
                 player.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, listening).build()
+            }
+        })
+        player.addListener(object : Player.Listener {
+            private var lastId: String? = null
+
+            // Speed belongs to what's playing, like the other buttons under the video:
+            // another video starts at normal speed. A language or quality switch reloads
+            // the same item and keeps it; so does the Bible going on chapter after chapter.
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                val id = mediaItem?.mediaId
+                val previous = lastId
+                lastId = id
+                if (id == null || id == previous) return
+                val bibleGoesOn = previous?.startsWith(Video.BIBLE_PREFIX) == true && id.startsWith(Video.BIBLE_PREFIX)
+                if (!bibleGoesOn && player.playbackParameters.speed != 1f) player.playbackParameters = PlaybackParameters.DEFAULT
             }
         })
 
@@ -242,23 +259,37 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * Download if there is one, otherwise the stream; plus the subtitle file for the choice.
-     * Another language picked for this video plays that version's own stream instead.
+     * Another language picked for this video plays that version's own stream instead, unless
+     * the download is in that language. A download saved while another language was picked
+     * plays in that language; offline, a download plays whatever its language.
      */
     private suspend fun resolve(request: PlayRequest, item: MediaItem): MediaItem {
         val video = request.video
         val downloads = graph.media.downloads
         val online = graph.core.network.online.value
-        val wanted = request.spoken?.takeIf { it != request.language }
-        val version = if (wanted != null && online) withTimeoutOrNull(8_000) { graph.core.subtitles.version(video, wanted) } else null
-        val playing = version ?: video
-        val language = if (version != null) wanted!! else request.language
-        val download = if (version == null) downloads.get(video.id)?.takeIf { it.isDone } else null
+        val asked = request.spoken
+        val stored = downloads.get(video.id)?.takeIf { it.isDone }
+        val storedLanguage = stored?.spoken ?: request.language
+        val fromStore = stored?.takeIf { asked == null || asked == storedLanguage }
+        val version = when {
+            fromStore != null || asked == null -> null
+            asked == request.language -> video.takeIf { online } // back to the library version
+            online -> withTimeoutOrNull(8_000) { graph.core.subtitles.version(video, asked) }
+            else -> null
+        }
+        val download = fromStore ?: stored?.takeIf { version == null }
+        val playing = version ?: download?.video ?: video
+        val language = when {
+            version != null -> asked!!
+            download != null -> storedLanguage
+            else -> request.language
+        }
 
         val quality: String?
         val uri: Uri
         if (download != null) {
             quality = download.quality
-            uri = (video.file(download.quality)?.progressiveDownloadURL ?: "").toUri()
+            uri = (playing.file(download.quality)?.progressiveDownloadURL ?: "").toUri()
         } else {
             val file = if (request.listening) playing.smallestFile() else playing.file(request.quality)
             quality = file?.label
@@ -273,7 +304,7 @@ class PlaybackService : MediaLibraryService() {
         }
         // A saved copy beats the network: works offline and starts faster.
         val saved = wantedSubtitles?.let { downloads.savedSubtitle(video.id, it) }
-            ?: if (!online && request.subtitleChoice != app.jwpocket.core.data.Settings.SUBTITLES_OFF) downloads.savedSubtitle(video.id, request.language) else null
+            ?: if (!online && request.subtitleChoice != app.jwpocket.core.data.Settings.SUBTITLES_OFF) downloads.savedSubtitle(video.id, language) else null
         val subtitleUri: Uri? = saved?.let { Uri.fromFile(it) } ?: resolved?.url?.toUri()
         val subtitleLanguage = when {
             saved != null -> saved.nameWithoutExtension
@@ -289,11 +320,11 @@ class PlaybackService : MediaLibraryService() {
             putString(PlayRequest.KEY_SUBTITLE_LANGUAGE, subtitleLanguage)
             putBoolean(PlayRequest.KEY_SUBTITLE_MISSING, resolved?.missing == true)
             putBoolean(PlayRequest.KEY_FROM_DOWNLOAD, download != null)
-            if (version != null) {
+            if (language != request.language) {
                 putString(PlayRequest.KEY_SPOKEN_LANGUAGE, language)
-                putString(PlayRequest.KEY_SPOKEN_TITLE, version.title)
+                putString(PlayRequest.KEY_SPOKEN_TITLE, playing.title)
             }
-            if (wanted != null && version == null) putString(PlayRequest.KEY_SPOKEN_MISSING, wanted)
+            if (asked != null && asked != language) putString(PlayRequest.KEY_SPOKEN_MISSING, asked)
         }
         return item.buildUpon()
             .setUri(uri)
@@ -301,7 +332,7 @@ class PlaybackService : MediaLibraryService() {
             // Only a finished download is read by its key; a stream must never
             // read the bytes of a download of another quality still in progress.
             .setCustomCacheKey(if (download != null) DownloadsRepository.cacheKey(video.id) else null)
-            .setMediaMetadata(video.copy(title = version?.title ?: video.title).metadata(extras))
+            .setMediaMetadata(video.copy(title = playing.title).metadata(extras))
             .setSubtitleConfigurations(
                 listOfNotNull(subtitleUri?.let {
                     MediaItem.SubtitleConfiguration.Builder(it)

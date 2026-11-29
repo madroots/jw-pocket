@@ -377,7 +377,7 @@ internal fun PlayerActions(state: PlaybackState, onSheet: (Sheet) -> Unit, modif
         when {
             download == null -> Pill(Icons.Rounded.Download, stringResource(R.string.common_download)) {
                 val quality = video.audioQuality ?: settings.downloadQuality ?: state.quality ?: video.file(null)?.label
-                if (quality != null) pocket.media.downloads.download(video, quality, settings.languageCode)
+                if (quality != null) pocket.media.downloads.downloadAsPlaying(video, quality, settings.languageCode, state.spokenLanguage)
             }
             download.status == DownloadStatus.Done -> Pill(Icons.Rounded.CheckCircle,
                 if (audio) stringResource(R.string.common_downloaded) else stringResource(R.string.player_pill_downloaded, download.quality), highlighted = true) { confirmRemove = true }

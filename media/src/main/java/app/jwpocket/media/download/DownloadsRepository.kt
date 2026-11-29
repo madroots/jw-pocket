@@ -41,6 +41,8 @@ internal data class DownloadMeta(
     val quality: String,
     val language: String,
     val savedAt: Long,
+    /** Language picked in the player for this video when it was downloaded; null = [language]. */
+    val spoken: String? = null,
 )
 
 enum class DownloadStatus { Queued, Downloading, Waiting, Paused, Done, Failed }
@@ -56,6 +58,8 @@ data class DownloadItem(
     val bytes: Long,
     val totalBytes: Long,
     val savedAt: Long,
+    /** The download holds the version in this language, picked in the player; null = the library language. */
+    val spoken: String? = null,
 ) {
     val isDone: Boolean get() = status == DownloadStatus.Done
     val isActive: Boolean get() = status == DownloadStatus.Queued || status == DownloadStatus.Downloading || status == DownloadStatus.Waiting
@@ -130,19 +134,37 @@ class DownloadsRepository internal constructor(
     /**
      * Starts downloading [video] in [quality]. Its subtitles (own language, and
      * the preferred subtitle language) are saved too, for watching offline.
+     * [spoken]: [video] is the version in this language, picked in the player.
      */
-    fun download(video: Video, quality: String, language: String) {
+    fun download(video: Video, quality: String, language: String, spoken: String? = null) {
         val file = video.file(quality) ?: return
         val url = file.progressiveDownloadURL ?: return
-        val meta = DownloadMeta(video.toJson(), file.label ?: quality, language, System.currentTimeMillis())
+        val meta = DownloadMeta(video.toJson(), file.label ?: quality, language, System.currentTimeMillis(), spoken)
         val request = DownloadRequest.Builder(video.id, android.net.Uri.parse(url))
             .setMimeType(file.mimetype ?: MimeTypes.VIDEO_MP4)
             .setCustomCacheKey(cacheKey(video.id))
             .setData(PocketJson.encodeToString(DownloadMeta.serializer(), meta).toByteArray())
             .build()
         DownloadService.sendAddDownload(context, PocketDownloadService::class.java, request, false)
-        _items.value = _items.value + (video.id to DownloadItem(video, meta.quality, language, DownloadStatus.Queued, 0f, 0, file.filesize ?: 0, meta.savedAt))
-        scope.launch { saveSubtitles(video, language) }
+        // A video downloaded again (another quality or language) must not show the old details.
+        metaCache[video.id] = meta
+        _items.value = _items.value + (video.id to DownloadItem(video, meta.quality, language, DownloadStatus.Queued, 0f, 0, file.filesize ?: 0, meta.savedAt, spoken))
+        scope.launch { saveSubtitles(video, spoken ?: language) }
+    }
+
+    /**
+     * Downloads [video] as the player plays it: in [spoken], the language picked in the
+     * player for this video, when there is one ([language] is the library language). The
+     * download keeps [video]'s id, so progress, favorites and the downloaded mark stay
+     * with it, but holds that language's file, subtitles and title, and plays in it.
+     */
+    fun downloadAsPlaying(video: Video, quality: String, language: String, spoken: String?) {
+        if (spoken == null || spoken == language) return download(video, quality, language)
+        scope.launch {
+            // Already looked up for playing it, so this comes from memory.
+            val version = core.subtitles.version(video, spoken) ?: return@launch
+            download(video.copy(title = version.title, files = version.files), quality, language, spoken)
+        }
     }
 
     fun pause(videoId: String) =
@@ -154,18 +176,20 @@ class DownloadsRepository internal constructor(
     /** Retries a failed download from where it stopped. */
     fun retry(videoId: String) {
         val item = get(videoId) ?: return
-        download(item.video, item.quality, item.language)
+        download(item.video, item.quality, item.language, item.spoken)
     }
 
     fun remove(videoId: String) {
         DownloadService.sendRemoveDownload(context, PocketDownloadService::class.java, videoId, false)
         _items.value = _items.value - videoId
+        metaCache.remove(videoId)
         scope.launch(Dispatchers.IO) { File(graph.subtitleDir, safe(videoId)).deleteRecursively() }
     }
 
     fun removeAll() {
         DownloadService.sendRemoveAllDownloads(context, PocketDownloadService::class.java, false)
         _items.value = emptyMap()
+        metaCache.clear()
         scope.launch(Dispatchers.IO) { graph.subtitleDir.deleteRecursively() }
     }
 
@@ -245,7 +269,7 @@ class DownloadsRepository internal constructor(
             total > 0 -> d.bytesDownloaded.toFloat() / total
             else -> 0f
         }
-        return DownloadItem(video, meta.quality, meta.language, status, progress.coerceIn(0f, 1f), d.bytesDownloaded, total, meta.savedAt)
+        return DownloadItem(video, meta.quality, meta.language, status, progress.coerceIn(0f, 1f), d.bytesDownloaded, total, meta.savedAt, meta.spoken)
     }
 
     private fun meta(d: Download): DownloadMeta? = metaCache.getOrPut(d.request.id) {

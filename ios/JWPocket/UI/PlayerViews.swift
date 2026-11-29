@@ -467,7 +467,7 @@ struct PlayerActions: View {
                             // smallest), as a file this video really has.
                             let wanted = s.downloadQuality ?? (p.listening ? nil : p.quality)
                             if let q = video.audioQuality ?? video.file(wanted)?.label {
-                                app.downloads.download(video, quality: q, language: s.languageCode)
+                                app.downloads.downloadAsPlaying(video, quality: q, language: s.languageCode, spoken: p.spokenLanguage)
                             }
                         }
                     }
