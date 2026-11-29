@@ -4,6 +4,8 @@ Watch the jw.org video library on your **phone** and your **Android TV**, built 
 
 The successor of JW TV, rebuilt from scratch with a clean structure and a shared playback engine.
 
+**Website:** [jw-pocket.pages.dev](https://jw-pocket.pages.dev): features, screenshots and downloads for phone, Android TV and iPhone. Short links that always fetch the newest build: `jw-pocket.pages.dev/phone`, `/tv` (easy to type into a TV's Downloader app) and `/ios`.
+
 ## What's new compared to JW TV
 
 **Phone**
