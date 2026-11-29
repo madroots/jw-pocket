@@ -110,7 +110,8 @@ struct RootView: View {
         for await state in app.library.latest(app.settings.current.languageCode) {
             guard let videos = state.data, let first = videos.first else { continue }
             if let play {
-                app.player.play(first, row: videos)
+                // From the start: a resumed video stays black in the simulator's screenshots.
+                app.player.play(first, row: videos, fromStart: true)
                 app.ui.expanded = play == "full"
             }
             if details { app.ui.details = DetailsRequest(video: videos.count > 1 ? videos[1] : first, row: videos) }
