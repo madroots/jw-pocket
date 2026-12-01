@@ -3,7 +3,6 @@
     <string name="library_storage">%1$s auf diesem Smartphone · %2$s frei</string>
     <string name="library_menu_delete_all">Alle Downloads löschen</string>
     <string name="library_favorites">Favoriten</string>
-    <string name="library_clips">Clips</string>
     <string name="library_recent">Zuletzt abgespielt</string>
     <string name="library_history">Verlauf</string>
     <string name="library_on_phone">Auf diesem Smartphone</string>

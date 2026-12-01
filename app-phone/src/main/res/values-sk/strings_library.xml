@@ -3,7 +3,6 @@
     <string name="library_storage">V telefóne %1$s · voľné %2$s</string>
     <string name="library_menu_delete_all">Vymazať všetky stiahnuté</string>
     <string name="library_favorites">Obľúbené</string>
-    <string name="library_clips">Klipy</string>
     <string name="library_recent">Naposledy prehrané</string>
     <string name="library_history">História</string>
     <string name="library_on_phone">V telefóne</string>

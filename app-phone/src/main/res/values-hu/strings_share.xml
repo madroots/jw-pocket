@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_video">Videó megosztása</string>
+    <string name="share_from">Megosztás innen: %1$s</string>
+</resources>

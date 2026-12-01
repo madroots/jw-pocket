@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_video">Compartilhar vídeo</string>
+    <string name="share_from">Compartilhar a partir de %1$s</string>
+</resources>

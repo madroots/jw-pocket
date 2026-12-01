@@ -3,7 +3,6 @@
     <string name="library_storage">%1$s на телефоні · вільно %2$s</string>
     <string name="library_menu_delete_all">Видалити всі завантаження</string>
     <string name="library_favorites">Обране</string>
-    <string name="library_clips">Кліпи</string>
     <string name="library_recent">Нещодавно відтворені</string>
     <string name="library_history">Історія</string>
     <string name="library_on_phone">На телефоні</string>

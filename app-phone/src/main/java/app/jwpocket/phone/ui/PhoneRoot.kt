@@ -95,7 +95,6 @@ import app.jwpocket.phone.ui.screens.CategoryScreen
 import app.jwpocket.phone.ui.screens.HomeScreen
 import app.jwpocket.phone.ui.screens.LanguageScreen
 import app.jwpocket.phone.ui.screens.DownloadKind
-import app.jwpocket.phone.ui.screens.LibraryClipsScreen
 import app.jwpocket.phone.ui.screens.LibraryDownloadsScreen
 import app.jwpocket.phone.ui.screens.LibraryFavoritesScreen
 import app.jwpocket.phone.ui.screens.LibraryHistoryScreen
@@ -319,7 +318,6 @@ private fun titleFor(route: String, args: android.os.Bundle?): String = when {
     route == "subtitles" -> stringResource(R.string.nav_subtitle_language)
     route == "bible-language" -> stringResource(R.string.bible_language_title)
     route == "library/favorites" -> stringResource(R.string.library_favorites)
-    route == "library/clips" -> stringResource(R.string.library_clips)
     route == "library/history" -> stringResource(R.string.library_history)
     route.startsWith("library/downloads/") -> DownloadKind.from(args?.getString("kind"))?.let { stringResource(it.label) }.orEmpty()
     route.startsWith("category/") -> categoryTitle(args?.getString("key").orEmpty())
@@ -364,7 +362,6 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
                 onBrowse = openBrowse,
                 onOpenDownloads = { kind -> nav.navigate("library/downloads/${kind.name}") },
                 onOpenFavorites = { nav.navigate("library/favorites") },
-                onOpenClips = { nav.navigate("library/clips") },
                 onOpenHistory = { nav.navigate("library/history") },
             )
         }
@@ -376,7 +373,6 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
             )
         }
         composable("library/favorites") { LibraryFavoritesScreen(padding, onBrowse = openBrowse) }
-        composable("library/clips") { LibraryClipsScreen(padding) }
         composable("library/history") { LibraryHistoryScreen(padding, onBrowse = openBrowse) }
         composable("settings") {
             SettingsScreen(

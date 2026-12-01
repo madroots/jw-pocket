@@ -175,8 +175,6 @@ struct FullPlayerView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
     @State var sheet: PlayerSheet? = nil
-    @State var moment = false
-    @State var savedClip: Clip? = nil
     @State var drag: CGFloat = 0
 
     var body: some View {
@@ -195,13 +193,6 @@ struct FullPlayerView: View {
         }
         .background((app.ui.fullscreen ? Color.black : c.background).ignoresSafeArea())
         .sheet(item: $sheet) { s in sheetView(s).environment(\.pocket, c) }
-        .fullScreenCover(isPresented: $moment) {
-            if let video = p.video {
-                ClipEditorView(video: video) { clip in moment = false; savedClip = clip } onClose: { moment = false }
-                    .environment(\.pocket, c)
-            }
-        }
-        .sheet(item: $savedClip) { clip in ClipShareSheet(clip: clip, justSaved: true).environment(\.pocket, c) }
         .statusBarHidden(app.ui.fullscreen)
         .persistentSystemOverlays(app.ui.fullscreen ? .hidden : .automatic)
     }
@@ -260,11 +251,11 @@ struct FullPlayerView: View {
                 })
 
             if video.isBible {
-                BiblePlayerBody(video: video, onSheet: { sheet = $0 }, onMoment: { moment = true })
+                BiblePlayerBody(video: video, onSheet: { sheet = $0 })
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        NowPlayingInfo(onSheet: { sheet = $0 }, onMoment: { moment = true })
+                        NowPlayingInfo(onSheet: { sheet = $0 })
                         if p.queue.count > 1 {
                             HStack(spacing: 8) {
                                 Image(systemName: "list.bullet").foregroundStyle(c.textSecondary)
@@ -344,7 +335,6 @@ struct FullPlayerView: View {
 /// Title, seek bar, big transport buttons and the action pills.
 private struct NowPlayingInfo: View {
     let onSheet: (PlayerSheet) -> Void
-    let onMoment: () -> Void
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
 
@@ -369,7 +359,7 @@ private struct NowPlayingInfo: View {
                     Text(t("player_subtitles_missing", app.languages.name(asked))).font(.pBodySmall).foregroundStyle(c.textSecondary).padding(.bottom, 8)
                 }
                 LanguageTipCard().padding(.bottom, 12)
-                PlayerActions(onSheet: onSheet, onMoment: onMoment)
+                PlayerActions(onSheet: onSheet)
                 if let error = p.error, !error.isEmpty {
                     Text(error).font(.pBody).foregroundStyle(c.error).padding(.top, 12)
                 }
@@ -427,10 +417,9 @@ struct TransportRow: View {
 }
 
 /// The row of action pills: language, subtitles, quality, Listen, download, favorite, speed,
-/// sleep timer, share. Audio has no picture: no subtitles, quality, Listen or "share a moment".
+/// sleep timer, share. Audio has no picture: no subtitles, quality or Listen.
 struct PlayerActions: View {
     let onSheet: (PlayerSheet) -> Void
-    let onMoment: () -> Void
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
     @State var confirmRemove = false
@@ -483,22 +472,7 @@ struct PlayerActions: View {
                     }
                     Pill(icon: "gauge.with.dots.needle.67percent", label: p.speed == 1 ? t("player_speed") : "\(p.speed.formatted())×", highlighted: p.speed != 1) { onSheet(.speed) }
                     Pill(icon: "moon.zzz", label: sleepLabel(p.sleepAt), highlighted: p.sleepAt != nil) { onSheet(.sleep) }
-                    if shareUrl != nil || !audio {
-                        Menu {
-                            if let shareUrl {
-                                ShareLink(item: shareUrl, message: Text(video.title)) { Label(t("share_video"), systemImage: "link") }
-                            }
-                            if !audio { Button(action: onMoment) { Label(t("share_moment"), systemImage: "scissors") } }
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "square.and.arrow.up").font(.system(size: 15, weight: .medium))
-                                Text(t("common_share")).font(.pLabelLarge)
-                            }
-                            .foregroundStyle(c.textPrimary)
-                            .padding(.horizontal, 14).padding(.vertical, 9)
-                            .background(c.surfaceHigh, in: Capsule())
-                        }
-                    }
+                    if let shareUrl { ShareMenu(video: video, url: shareUrl, languageCode: s.languageCode) }
                 }
             }
             .alert(t(download?.isDone == true ? "player_remove_download_title" : "player_cancel_download_title"), isPresented: $confirmRemove) {
@@ -522,6 +496,35 @@ struct PlayerActions: View {
         guard let at else { return t("player_sleep_timer") }
         if at < 0 { return t("player_sleep_after_video") }
         return tp("player_sleep_minutes_left", max(Int((at - nowMs()) / 60_000), 1))
+    }
+}
+
+/// The share pill: the jw.org link to the video, and to where it is now ("Share from 3:50").
+/// Its own view, so the position ticking redraws only this pill.
+private struct ShareMenu: View {
+    let video: Video
+    let url: URL
+    let languageCode: String
+    @Environment(AppModel.self) private var app
+    @Environment(\.pocket) private var c
+
+    var body: some View {
+        let p = app.player
+        let fromMs = p.ended ? 0 : p.positionMs
+        Menu {
+            ShareLink(item: url, message: Text(video.title)) { Label(t("share_video"), systemImage: "link") }
+            if fromMs >= 1_000, let from = video.shareUrl(languageCode, fromMs: fromMs).flatMap(URL.init(string:)) {
+                ShareLink(item: from, message: Text(video.title)) { Label(t("share_from", formatClock(fromMs)), systemImage: "clock") }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "square.and.arrow.up").font(.system(size: 15, weight: .medium))
+                Text(t("common_share")).font(.pLabelLarge)
+            }
+            .foregroundStyle(c.textPrimary)
+            .padding(.horizontal, 14).padding(.vertical, 9)
+            .background(c.surfaceHigh, in: Capsule())
+        }
     }
 }
 
@@ -663,7 +666,6 @@ struct VideoOverlay: View {
 struct BiblePlayerBody: View {
     let video: Video
     let onSheet: (PlayerSheet) -> Void
-    let onMoment: () -> Void
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
     @State var chapter: BibleChapter? = nil
@@ -731,7 +733,7 @@ struct BiblePlayerBody: View {
                              backIcon: "backward.fill", forwardIcon: "forward.fill",
                              onBack: { if let chapter, let to = previousVerse(chapter, p.positionMs) { p.seek(to: to) } },
                              onForward: { if let chapter, let n = chapter.nextVerse(verse), let to = chapter.startOf(n) { p.seek(to: to) } })
-                PlayerActions(onSheet: onSheet, onMoment: onMoment).padding(.top, 8)
+                PlayerActions(onSheet: onSheet).padding(.top, 8)
             }
             .padding(.horizontal, 20).padding(.bottom, 16)
         }

@@ -6,7 +6,6 @@
     <!-- Item of the Library's ⋮ menu. -->
     <string name="library_menu_delete_all">Delete all downloads</string>
     <string name="library_favorites">Favorites</string>
-    <string name="library_clips">Clips</string>
     <string name="library_recent">Recently played</string>
     <!-- Link from "Recently played" to the full list. -->
     <string name="library_history">History</string>

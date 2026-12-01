@@ -12,7 +12,6 @@ enum Route: Hashable {
     case bibleLanguage
     case downloads(DownloadKind)
     case favorites
-    case clips
     case history
 }
 
@@ -158,7 +157,6 @@ struct TabRoot: View {
             case .bibleLanguage: BibleLanguageView()
             case .downloads(let kind): LibraryDownloadsView(kind: kind)
             case .favorites: LibraryFavoritesView()
-            case .clips: LibraryClipsView()
             case .history: LibraryHistoryView()
             }
         }

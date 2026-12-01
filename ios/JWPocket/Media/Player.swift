@@ -71,8 +71,6 @@ final class PlayerEngine: NSObject {
     var currentRequest: PlayRequest? { queue.indices.contains(queueIndex) ? queue[queueIndex] : nil }
     var subtitleChoice: String? { currentRequest?.subtitleChoice }
     var listening: Bool { (currentRequest?.listening ?? false) && !fromDownload }
-    /// The subtitle lines of what's playing (for "Share a moment").
-    var currentCues: [Cue] { cues }
 
     // MARK: Inner workings
 
