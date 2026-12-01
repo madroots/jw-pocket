@@ -3,6 +3,7 @@ package app.jwpocket.tv.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
@@ -56,6 +57,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -297,9 +299,13 @@ private fun Sidebar(dests: List<Dest>, current: Dest, activeDownloads: Int, onSe
     ) {
         LazyColumn(Modifier.fillMaxHeight().padding(vertical = 24.dp)) {
             item {
-                Row(Modifier.padding(start = 26.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("JW", color = Tv.Accent, fontWeight = FontWeight.Black, fontSize = 20.sp)
-                    if (focused) Text(" Pocket", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                // The logo over the icons; the name joins it while the sidebar is open.
+                Row(Modifier.padding(start = 25.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(painterResource(app.jwpocket.brand.R.drawable.pocket_logo), null, Modifier.size(32.dp))
+                    if (focused) {
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1)
+                    }
                 }
             }
             items(dests, key = { it.id }) { d ->
