@@ -7,8 +7,10 @@ import app.jwpocket.media.PocketGraphOwner
 import app.jwpocket.phone.notify.NewVideoCheck
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import java.io.File
 
 class PocketPhoneApp : Application(), PocketGraphOwner, ImageLoaderFactory {
 
@@ -21,6 +23,11 @@ class PocketPhoneApp : Application(), PocketGraphOwner, ImageLoaderFactory {
         super.onCreate()
         core.languages.load(core.settings.current.languageCode)
         media.downloads // restore the download list early
+        // Clips ("Share a moment") are gone: free the space earlier versions used for them.
+        core.appScope.launch(Dispatchers.IO) {
+            File(filesDir, "clips").deleteRecursively()
+            File(cacheDir, "shared").deleteRecursively()
+        }
         // The daily new-video check follows the two notification switches, now and whenever they change.
         core.appScope.launch {
             core.settings.settings

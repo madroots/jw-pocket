@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_video">Поделиться видео</string>
+    <string name="share_from">Поделиться с %1$s</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Share menu in the player: the jw.org link, from the start or from where it's playing ("Share from 3:50") -->
+    <string name="share_video">Share video</string>
+    <string name="share_from">Share from %1$s</string>
+</resources>

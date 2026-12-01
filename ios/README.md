@@ -55,7 +55,6 @@ a sideloading tool (Sideloadly, AltStore) signs it with your Apple ID to install
 | `JWPocket/Core` | Models, the jw.org API client and its offline cache, library, search, Bible (with an EPUB reader for the verse text), settings, progress, favorites, languages and language tips. |
 | `JWPocket/Media` | The player (queue, Up next, series order, subtitles in any language, the video's other languages, quality, speed, sleep timer, Listen mode, lock screen controls, picture-in-picture) and background downloads. |
 | `JWPocket/Notify` | New JW Broadcasting / Governing Body update notifications (background refresh). |
-| `JWPocket/Clips` | "Share a moment" clips. |
 | `JWPocket/UI` | Every screen. |
 
 ## What works differently on iPhone (on purpose)

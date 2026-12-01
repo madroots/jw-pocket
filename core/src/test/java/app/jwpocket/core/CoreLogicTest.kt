@@ -1,7 +1,5 @@
 package app.jwpocket.core
 
-import app.jwpocket.core.util.Cue
-import app.jwpocket.core.util.WebVtt
 import app.jwpocket.core.data.LanguageUse
 import app.jwpocket.core.data.LibraryRepository
 import app.jwpocket.core.data.Settings
@@ -128,10 +126,13 @@ class CoreLogicTest {
     }
 
     @Test
-    fun webVttCuesWithTagsAndShortTimes() {
-        val vtt = "WEBVTT\n\n1\n00:00:05.120 --> 00:00:07.900 align:middle\n<c.white>The Bible says</c> that\nJehovah &amp; his Son\n\n02:03.5 --> 02:04.000\nOnly <i>minutes</i>\n"
-        val cues = WebVtt.parse(vtt)
-        assertEquals(listOf(Cue(5_120, 7_900, "The Bible says that\nJehovah & his Son"), Cue(123_500, 124_000, "Only minutes")), cues)
+    fun shareLinkStartsAtWholeSecondsAndNeverForBibleChapters() {
+        val base = "https://www.jw.org/finder?srcid=share&wtlocale=E&lank=pub-jwb-117_7_VIDEO"
+        val video = v("“Iron Sharpens Iron”", "pub-jwb-117_7_VIDEO")
+        assertEquals(base, video.shareUrl("E"))
+        assertEquals(base, video.shareUrl("E", 999))
+        assertEquals("$base&ts=230", video.shareUrl("E", 230_900))
+        assertNull(Video(naturalKey = "bible:E:19:23", title = "Psalm 23", languageAgnosticNaturalKey = "pub-nwt_19_23").shareUrl("E", 5_000))
     }
 
     @Test

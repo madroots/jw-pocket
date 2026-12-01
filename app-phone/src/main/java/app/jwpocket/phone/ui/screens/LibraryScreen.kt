@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -76,8 +75,6 @@ import app.jwpocket.media.download.StorageInfo
 import app.jwpocket.phone.R
 import app.jwpocket.phone.ui.LocalPocket
 import app.jwpocket.phone.ui.LocalVideoActions
-import app.jwpocket.phone.ui.clips.ClipsList
-import app.jwpocket.phone.ui.clips.ClipsRow
 import app.jwpocket.phone.ui.components.DownloadBadge
 import app.jwpocket.phone.ui.components.EmptyState
 import app.jwpocket.phone.ui.components.SectionHeader
@@ -111,21 +108,19 @@ private const val ROW_LIMIT = 20
 /** Pending downloads listed on the overview before "N more". */
 private const val PENDING_LIMIT = 3
 
-/** Library overview: storage, pending downloads, favorites, what's on this phone, clips and recently played. */
+/** Library overview: storage, pending downloads, favorites, what's on this phone and recently played. */
 @Composable
 fun LibraryScreen(
     contentPadding: PaddingValues,
     onBrowse: () -> Unit,
     onOpenDownloads: (DownloadKind) -> Unit,
     onOpenFavorites: () -> Unit,
-    onOpenClips: () -> Unit,
     onOpenHistory: () -> Unit,
 ) {
     val pocket = LocalPocket.current
     val downloads = pocket.media.downloads
     val all by downloads.items.collectAsState()
     val favorites by pocket.core.favorites.favorites.collectAsState()
-    val clips by pocket.clips.clips.collectAsState()
     val history by remember { pocket.core.progress.history }.collectAsState(emptyList())
     var storage by remember { mutableStateOf<StorageInfo?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
@@ -160,10 +155,6 @@ fun LibraryScreen(
                 item(key = "kind_${kind.name}") { KindLine(kind, list, onClick = { onOpenDownloads(kind) }) }
             }
         }
-        if (clips.isNotEmpty()) item(key = "clips") {
-            RowHeader(Icons.Rounded.ContentCut, stringResource(R.string.library_clips), stringResource(R.string.common_see_all), onOpenClips)
-            ClipsRow(clips.take(ROW_LIMIT))
-        }
         if (history.isNotEmpty()) item(key = "recent") {
             RowHeader(Icons.Rounded.History, stringResource(R.string.library_recent), stringResource(R.string.library_history), onOpenHistory)
             val row = history.take(ROW_LIMIT).map { it.video }
@@ -171,7 +162,7 @@ fun LibraryScreen(
                 items(row, key = { it.id }) { VideoCard(it, row) }
             }
         }
-        if (items.isEmpty() && favorites.isEmpty() && clips.isEmpty() && history.isEmpty()) item(key = "empty") {
+        if (items.isEmpty() && favorites.isEmpty() && history.isEmpty()) item(key = "empty") {
             EmptyState(Icons.Rounded.FavoriteBorder, stringResource(R.string.library_empty_title), stringResource(R.string.library_empty_body)) {
                 TextButton(onClick = onBrowse) { Text(stringResource(R.string.library_find_videos), color = Pocket.Accent) }
             }
@@ -488,12 +479,6 @@ fun LibraryFavoritesScreen(contentPadding: PaddingValues, onBrowse: () -> Unit) 
         }
         items(favorites, key = { it.id }) { VideoListItem(it, favorites) }
     }
-}
-
-/** Library › Clips. */
-@Composable
-fun LibraryClipsScreen(contentPadding: PaddingValues) {
-    ClipsList(pagePadding(contentPadding))
 }
 
 /** Library › Recently played › History, which can be cleared. */

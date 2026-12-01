@@ -30,7 +30,7 @@ enum DownloadKind: String, CaseIterable, Hashable {
     }
 }
 
-/// Library overview: storage, pending downloads, favorites, what's on this phone, clips and recently played.
+/// Library overview: storage, pending downloads, favorites, what's on this phone and recently played.
 struct LibraryView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
@@ -42,7 +42,6 @@ struct LibraryView: View {
         let pending = items.filter { !$0.isDone }
         let kinds = Dictionary(grouping: items) { DownloadKind.of($0.video) }
         let favorites = app.favorites.favorites
-        let clips = app.clips.clips
         let history = app.progress.history
         let total = items.reduce(Int64(0)) { $0 + $1.bytes }
 
@@ -63,15 +62,11 @@ struct LibraryView: View {
                         if let list = kinds[kind] { KindLine(kind: kind, items: list) { push(.downloads(kind)) } }
                     }
                 }
-                if !clips.isEmpty {
-                    SectionHeader(title: t("library_clips"), onSeeAll: { push(.clips) }, icon: "scissors")
-                    ClipsRow(clips: Array(clips.prefix(rowLimit)))
-                }
                 if !history.isEmpty {
                     VideoRow(title: t("library_recent"), videos: history.prefix(rowLimit).map(\.video), onSeeAll: { push(.history) },
                              icon: "clock.arrow.circlepath", seeAllText: t("library_history"))
                 }
-                if items.isEmpty && favorites.isEmpty && clips.isEmpty && history.isEmpty {
+                if items.isEmpty && favorites.isEmpty && history.isEmpty {
                     EmptyState(icon: "heart", title: t("library_empty_title"), message: t("library_empty_body")) {
                         Button(t("library_find_videos")) { app.ui.open(.browse) }.foregroundStyle(c.accent)
                     }

@@ -3,7 +3,6 @@
     <string name="library_storage">%1$s neste celular · %2$s livres</string>
     <string name="library_menu_delete_all">Excluir todos os downloads</string>
     <string name="library_favorites">Favoritos</string>
-    <string name="library_clips">Clipes</string>
     <string name="library_recent">Reproduzidos recentemente</string>
     <string name="library_history">Histórico</string>
     <string name="library_on_phone">Neste celular</string>

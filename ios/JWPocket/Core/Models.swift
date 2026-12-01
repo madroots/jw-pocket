@@ -128,10 +128,12 @@ struct Video: Codable, Hashable, Identifiable {
     var isBible: Bool { naturalKey?.hasPrefix(Video.biblePrefix) == true }
     var audioQuality: String? { isAudio ? (files?.first?.label ?? Video.audioQuality) : nil }
 
-    /// jw.org link to this video, for sharing (none for Bible chapters).
-    func shareUrl(_ languageCode: String) -> String? {
+    /// jw.org link to this video, for sharing (none for Bible chapters). From `fromMs` on
+    /// (whole seconds), jw.org's player starts there instead of at the beginning.
+    func shareUrl(_ languageCode: String, fromMs: Int64 = 0) -> String? {
         guard !isBible, let key = languageAgnosticNaturalKey else { return nil }
-        return "https://www.jw.org/finder?srcid=share&wtlocale=\(languageCode)&lank=\(key)"
+        let base = "https://www.jw.org/finder?srcid=share&wtlocale=\(languageCode)&lank=\(key)"
+        return fromMs >= 1_000 ? base + "&ts=\(fromMs / 1_000)" : base
     }
 
     static func == (a: Video, b: Video) -> Bool { a.id == b.id && a.title == b.title }

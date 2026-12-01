@@ -75,7 +75,6 @@ final class AppModel {
     let favorites = FavoritesStore()
     let downloads = DownloadsRepository()
     let player = PlayerEngine()
-    let clips = ClipStore()
     let tips: LanguageTips
     let network = NetworkMonitor()
     let ui = UIState()
@@ -92,6 +91,12 @@ final class AppModel {
         player.app = self
         languages.load(settings.current.languageCode)
         if settings.firstRun { matchDeviceLanguage() }
+        // Clips ("Share a moment") are gone: free the space earlier versions used for them.
+        Task.detached(priority: .background) {
+            let files = FileManager.default
+            try? files.removeItem(at: files.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("clips"))
+            try? files.removeItem(at: files.temporaryDirectory.appendingPathComponent("shared", isDirectory: true))
+        }
     }
 
     /// A folder in Application Support for what can be downloaded again (API copies, Bible

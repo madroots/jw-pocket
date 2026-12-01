@@ -96,9 +96,14 @@ data class Video(
     /** The label to download this in when no video quality applies (audio has a single file). */
     val audioQuality: String? get() = if (isAudio) files?.firstOrNull()?.label ?: AUDIO_QUALITY else null
 
-    /** jw.org link to this video, for sharing (none for Bible chapters, which have no such page). */
-    fun shareUrl(languageCode: String): String? =
-        languageAgnosticNaturalKey?.takeIf { !isBible }?.let { "https://www.jw.org/finder?srcid=share&wtlocale=$languageCode&lank=$it" }
+    /**
+     * jw.org link to this video, for sharing (none for Bible chapters, which have no such page).
+     * From [fromMs] on (whole seconds), jw.org's player starts there instead of at the beginning.
+     */
+    fun shareUrl(languageCode: String, fromMs: Long = 0): String? =
+        languageAgnosticNaturalKey?.takeIf { !isBible }?.let {
+            "https://www.jw.org/finder?srcid=share&wtlocale=$languageCode&lank=$it" + if (fromMs >= 1_000) "&ts=${fromMs / 1_000}" else ""
+        }
 
     companion object {
         /** Natural keys of Bible chapters: "bible:<language>:<book>:<chapter>". */

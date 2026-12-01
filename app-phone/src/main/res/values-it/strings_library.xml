@@ -3,7 +3,6 @@
     <string name="library_storage">%1$s su questo telefono · %2$s liberi</string>
     <string name="library_menu_delete_all">Elimina tutti i download</string>
     <string name="library_favorites">Preferiti</string>
-    <string name="library_clips">Clip</string>
     <string name="library_recent">Riprodotti di recente</string>
     <string name="library_history">Cronologia</string>
     <string name="library_on_phone">Su questo telefono</string>

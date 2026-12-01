@@ -3,7 +3,6 @@
     <string name="library_storage">%1$s a telefonon · %2$s szabad</string>
     <string name="library_menu_delete_all">Összes letöltés törlése</string>
     <string name="library_favorites">Kedvencek</string>
-    <string name="library_clips">Klipek</string>
     <string name="library_recent">Nemrég lejátszott</string>
     <string name="library_history">Előzmények</string>
     <string name="library_on_phone">A telefonon</string>

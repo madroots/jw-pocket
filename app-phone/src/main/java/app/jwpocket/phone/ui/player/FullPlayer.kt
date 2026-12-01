@@ -54,7 +54,7 @@ import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Speed
@@ -74,6 +74,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.mutableStateOf
@@ -104,13 +105,10 @@ import app.jwpocket.phone.ui.LocalPocket
 import app.jwpocket.phone.ui.components.Thumbnail
 import app.jwpocket.phone.ui.rememberMarks
 import app.jwpocket.phone.ui.theme.Pocket
-import app.jwpocket.phone.clips.Clip
-import app.jwpocket.phone.ui.clips.ClipShareDialog
-import app.jwpocket.phone.ui.clips.ClipEditor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-internal enum class Sheet { Language, Subtitles, Quality, Speed, Sleep, Moment }
+internal enum class Sheet { Language, Subtitles, Quality, Speed, Sleep }
 
 /**
  * The full player. Portrait: video on top, then controls, actions and Up
@@ -132,7 +130,6 @@ fun FullPlayer(
     val cue by connection.cues.collectAsState()
     val languages by pocket.core.languages.languages.collectAsState()
     var sheet by remember { mutableStateOf<Sheet?>(null) }
-    var savedClip by remember { mutableStateOf<Clip?>(null) }
     val drag = remember { Animatable(0f) }
     val dragScope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -142,12 +139,6 @@ fun FullPlayer(
     val fromDownload = state.fromDownload && marks.download?.status == DownloadStatus.Done
 
     BackHandler { if (landscape) onToggleFullscreen() else onCollapse() }
-
-    // "Share a moment" takes the whole screen; the player comes back when it closes.
-    if (sheet == Sheet.Moment) {
-        ClipEditor(state, video, onClose = { sheet = null }, onCreated = { sheet = null; savedClip = it })
-        return
-    }
 
     if (landscape) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -274,10 +265,8 @@ fun FullPlayer(
         )
         Sheet.Speed -> SpeedSheet(state.speed, onPick = { connection.setSpeed(it); sheet = null }, onDismiss = { sheet = null })
         Sheet.Sleep -> SleepSheet(state.sleepAt != null, onPick = { connection.setSleepTimer(it); sheet = null }, onDismiss = { sheet = null })
-        Sheet.Moment -> Unit // full screen, above
         null -> Unit
     }
-    savedClip?.let { ClipShareDialog(it, justSaved = true, onDismiss = { savedClip = null }) }
 }
 
 /** Title, seek bar, big transport buttons and the action pills. */
@@ -341,8 +330,8 @@ private fun NowPlayingInfo(state: PlaybackState, onSheet: (Sheet) -> Unit) {
 
 /**
  * The row of action pills: subtitles, quality, Listen, download, favorite,
- * speed, sleep timer, share. Audio has no picture: no subtitles, quality,
- * Listen or "share a moment" there.
+ * speed, sleep timer, share. Audio has no picture: no subtitles, quality or
+ * Listen there.
  */
 @Composable
 internal fun PlayerActions(state: PlaybackState, onSheet: (Sheet) -> Unit, modifier: Modifier = Modifier) {
@@ -397,27 +386,31 @@ internal fun PlayerActions(state: PlaybackState, onSheet: (Sheet) -> Unit, modif
         Pill(Icons.Rounded.Speed, if (state.speed == 1f) stringResource(R.string.player_speed) else "${state.speed}×", highlighted = state.speed != 1f) { onSheet(Sheet.Speed) }
         Pill(Icons.Rounded.Bedtime, sleepLabel(state.sleepAt), highlighted = state.sleepAt != null) { onSheet(Sheet.Sleep) }
         val shareUrl = video.shareUrl(settings.languageCode)
-        if (shareUrl != null || !audio) Box {
+        if (shareUrl != null) Box {
             var shareMenu by remember { mutableStateOf(false) }
-            Pill(Icons.Rounded.Share, stringResource(R.string.common_share)) { shareMenu = true }
+            // Where it was when the menu opened: the "from" item doesn't tick while the menu is open.
+            var shareFromMs by remember { mutableLongStateOf(0L) }
+            val share = { url: String ->
+                shareMenu = false
+                context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, "${video.title}\n$url")
+                }, null))
+            }
+            Pill(Icons.Rounded.Share, stringResource(R.string.common_share)) {
+                shareFromMs = if (state.ended) 0 else state.positionMs
+                shareMenu = true
+            }
             DropdownMenu(shareMenu, onDismissRequest = { shareMenu = false }, containerColor = Pocket.SurfaceHigh) {
-                shareUrl?.let { url ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.share_video)) },
-                        leadingIcon = { Icon(Icons.Rounded.Link, null) },
-                        onClick = {
-                            shareMenu = false
-                            context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, "${video.title}\n$url")
-                            }, null))
-                        },
-                    )
-                }
-                if (!audio) DropdownMenuItem(
-                    text = { Text(stringResource(R.string.share_moment)) },
-                    leadingIcon = { Icon(Icons.Rounded.ContentCut, null) },
-                    onClick = { shareMenu = false; onSheet(Sheet.Moment) },
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.share_video)) },
+                    leadingIcon = { Icon(Icons.Rounded.Link, null) },
+                    onClick = { share(shareUrl) },
+                )
+                if (shareFromMs >= 1_000) DropdownMenuItem(
+                    text = { Text(stringResource(R.string.share_from, formatClock(shareFromMs))) },
+                    leadingIcon = { Icon(Icons.Rounded.Schedule, null) },
+                    onClick = { video.shareUrl(settings.languageCode, shareFromMs)?.let(share) },
                 )
             }
         }
