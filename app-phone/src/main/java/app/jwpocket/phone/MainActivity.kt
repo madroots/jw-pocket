@@ -26,6 +26,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -107,6 +108,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setFullscreen(false)
         graph.media.player.warmUp()
+        // The screen stays on while a video plays with its picture; sound only (songs, the Bible,
+        // Listen) lets it switch off as usual.
+        lifecycleScope.launch {
+            graph.media.player.state.map { it.playingOrLoading && it.video?.isAudio == false && !it.listening }.distinctUntilChanged().collect { on ->
+                if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
         // The last thing played waits in the mini player, paused, as it was left.
         if (savedInstanceState == null) graph.media.player.restoreLastSession()
         handle(intent, opensDetails = savedInstanceState == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0)

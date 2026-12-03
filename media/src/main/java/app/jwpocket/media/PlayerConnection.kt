@@ -86,6 +86,12 @@ data class PlaybackState(
     val progress: Float get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
     /** Title in the language heard. */
     val title: String? get() = spokenTitle ?: video?.title
+    /**
+     * Playing, or about to (loading, between one video and the next): the screen stays on.
+     * Not [isPlaying], which drops for a moment between videos; a screen whose timeout has
+     * long passed would switch off (or start the screensaver) right then.
+     */
+    val playingOrLoading: Boolean get() = video != null && playWhenReady && !ended && error == null
 }
 
 /**
