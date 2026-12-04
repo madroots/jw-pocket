@@ -226,7 +226,9 @@ def phone(apk, out):
     adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); settle()
     tap("Minimize"); settle(3); capture("home-mini-player", out, results)
     tap("Bible"); wait_for("Genesis", timeout=60); tap("Genesis"); settle(3)
-    tap("Play chapter 1"); wait_for("Next chapter"); settle(5)
+    tap("Play chapter 1"); wait_for("Next chapter")
+    # The words arrive with the Bible's EPUB (downloaded at first use): wait, so both runs show them.
+    wait_for("In the beginning God created the heavens and the earth.", timeout=90); settle(3)
     adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); settle(2)
     capture("bible-player", out, results)
     with open(os.path.join(out, "layout.json"), "w") as f:
