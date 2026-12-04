@@ -84,6 +84,7 @@ import app.jwpocket.core.util.formatTimeLeft
 import app.jwpocket.phone.R
 import app.jwpocket.phone.ui.LocalPocket
 import app.jwpocket.phone.ui.LocalVideoActions
+import app.jwpocket.phone.ui.isLargeScreen
 import app.jwpocket.phone.ui.components.EmptyState
 import app.jwpocket.phone.ui.theme.Pocket
 
@@ -125,7 +126,8 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
     val showGreek = greek ?: ((next?.first?.book ?: 1) > 39)
 
     LazyVerticalGrid(
-        columns = GridCells.Fixed(3),
+        // Phones: three books a row. Large screens: as many as fit.
+        columns = if (isLargeScreen()) GridCells.Adaptive(180.dp) else GridCells.Fixed(3),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -297,7 +299,7 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
     val allDownloaded = book.chapters.all { downloads[it.id] != null }
 
     LazyVerticalGrid(
-        columns = GridCells.Fixed(6),
+        columns = if (isLargeScreen()) GridCells.Adaptive(76.dp) else GridCells.Fixed(6),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = contentPadding.calculateTopPadding() + 4.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

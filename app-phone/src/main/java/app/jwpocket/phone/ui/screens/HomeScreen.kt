@@ -56,6 +56,7 @@ import app.jwpocket.core.presentation.HomeViewModel
 import app.jwpocket.phone.R
 import app.jwpocket.phone.ui.LocalPocket
 import app.jwpocket.phone.ui.LocalVideoActions
+import app.jwpocket.phone.ui.isLargeScreen
 import app.jwpocket.phone.ui.components.ContinueCard
 import app.jwpocket.phone.ui.components.PlaceholderRow
 import app.jwpocket.phone.ui.components.SectionHeader
@@ -101,7 +102,7 @@ fun HomeScreen(
             val hero = latest.dataOrNull?.firstOrNull()
             if (hero != null) item(key = "hero") { Hero(hero, latest.dataOrNull.orEmpty()) }
             else if (latest is Load.Loading) item(key = "hero_ph") {
-                Box(Modifier.padding(16.dp).fillMaxWidth().aspectRatio(16f / 10f).clip(RoundedCornerShape(16.dp)).background(Pocket.Surface))
+                Box(Modifier.padding(16.dp).fillMaxWidth().heroHeight().clip(RoundedCornerShape(16.dp)).background(Pocket.Surface))
             }
 
             if (continueWatching.isNotEmpty()) item(key = "continue") {
@@ -141,6 +142,15 @@ fun HomeScreen(
     }
 }
 
+/**
+ * Phones: 16:10 across the screen. Large screens: a fixed height, so a tablet held sideways
+ * still shows the Play button and the first rows below it.
+ */
+@Composable
+private fun Modifier.heroHeight(): Modifier = if (isLargeScreen()) height(HERO_LARGE_HEIGHT) else aspectRatio(16f / 10f)
+
+private val HERO_LARGE_HEIGHT = 380.dp
+
 @Composable
 private fun Hero(video: Video, row: List<Video>) {
     val actions = LocalVideoActions.current
@@ -148,7 +158,7 @@ private fun Hero(video: Video, row: List<Video>) {
         Modifier
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .fillMaxWidth()
-            .aspectRatio(16f / 10f)
+            .heroHeight()
             .clip(RoundedCornerShape(16.dp))
             .background(Pocket.Surface)
             .clickable { actions.open(video, row) }

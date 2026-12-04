@@ -222,6 +222,13 @@ def phone(apk, out):
     screenshot(os.path.join(out, "player-fullscreen.png"))
     adb("shell", "input", "keyevent", "KEYCODE_BACK"); settle(4)
     assert orientation_now(out) == "portrait", "phone: leaving full screen didn't turn back upright"
+    # The mini player above the tabs, then the Bible player.
+    adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); settle()
+    tap("Minimize"); settle(3); capture("home-mini-player", out, results)
+    tap("Bible"); wait_for("Genesis", timeout=60); tap("Genesis"); settle(3)
+    tap("Play chapter 1"); wait_for("Next chapter"); settle(5)
+    adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); settle(2)
+    capture("bible-player", out, results)
     with open(os.path.join(out, "layout.json"), "w") as f:
         json.dump(results, f, indent=1, ensure_ascii=False)
     print(f"phone: {len(results)} screens captured")
@@ -262,27 +269,58 @@ def assert_fills_screen(out, where):
     print(f"  ok  {where}: fills the {w}x{h} screen")
 
 
+def on_screen(label, out):
+    """[label] is laid out and its middle is inside the screen (not below the fold)."""
+    w, h = screenshot(os.path.join(out, "_now.png"))
+    n = find(label)
+    if n is None:
+        return False
+    x1, y1, x2, y2 = bounds(n)
+    return 0 <= (x1 + x2) // 2 <= w and 0 <= (y1 + y2) // 2 <= h
+
+
 def tablet(apk, out):
     os.makedirs(out, exist_ok=True)
     turn("landscape", out)
-    fresh_start(apk, ready="Home")  # (in landscape, Home's rows may start below the fold)
+    fresh_start(apk, ready="Home")
     checks = 0
     for target in ("landscape", "portrait"):
         turn(target, out)
         assert_fills_screen(out, f"Home, {target}"); checks += 1
+        tap("Home"); settle(3)
+        # The tabs run down a rail on the left; Home's Play button and its first row show.
+        w, _ = screenshot(os.path.join(out, "_now.png"))
+        home, library = bounds(wait_for("Home")), bounds(wait_for("Library"))
+        assert home[2] < w * 0.15 and library[2] < w * 0.15 and library[1] > home[3], f"{target}: the tabs aren't in a rail on the left"
+        print(f"  ok  {target}: tabs in a rail on the left"); checks += 1
+        assert on_screen("Play", out) and on_screen("Latest", out), f"{target}: Home's Play button or Latest row is off-screen"
+        print(f"  ok  {target}: Home's Play button and Latest row on screen"); checks += 1
         for tab in ("Home", "Browse", "Bible", "Library"):
             tap(tab); settle(4)
             screenshot(os.path.join(out, f"{target}-{tab.lower()}.png"))
-    # The player: turning the tablet doesn't decide full screen; the button does.
+        tap("Home"); settle(); tap("Settings"); settle(3)
+        screenshot(os.path.join(out, f"{target}-settings.png"))
+        adb("shell", "input", "keyevent", "KEYCODE_BACK"); settle()
+
+    # The player, sideways: picture and controls on the left, Up next on the right, all on screen.
+    turn("landscape", out)
+    open_player()
+    adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); settle(2)
+    if find("Full screen") is None:  # the picture's controls hid while it played: tap to show them
+        x, y = video_area()
+        adb("shell", "input", "tap", str(x), str(y)); settle(1)
+    for label in ("Minimize", "Up next", "Full screen", "Next"):
+        assert on_screen(label, out), f"landscape player: '{label}' is off-screen"
+    print("  ok  landscape player: controls, full-screen button and Up next on screen"); checks += 1
+    adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PLAY"); settle(2)
+    screenshot(os.path.join(out, "landscape-player.png"))
+
+    # Turning the tablet doesn't decide full screen; the button does.
     # (The normal player's top bar has "Minimize"; the full-screen one doesn't.)
     turn("portrait", out)
-    open_player()
+    assert find("Minimize") is not None, "turning the tablet put the player in full screen"
+    print("  ok  player, turned upright: still the normal player"); checks += 1
     screenshot(os.path.join(out, "portrait-player.png"))
-    turn("landscape", out)
-    assert find("Minimize") is not None, "turning the tablet sideways put the player in full screen"
-    print("  ok  player, turned sideways: still the normal player"); checks += 1
-    screenshot(os.path.join(out, "landscape-player.png"))
-    turn("portrait", out)
     press_fullscreen()
     assert find("Minimize") is None, "the full-screen button didn't fill the screen"
     assert orientation_now(out) == "portrait", "full screen turned the tablet"
@@ -298,6 +336,17 @@ def tablet(apk, out):
     state = re.findall(r"state=PlaybackState \{state=(\w+)", adb("shell", "dumpsys", "media_session"))
     assert state and state[0] in ("PLAYING", "BUFFERING"), f"playback stopped while turning: {state[:1]}"
     print("  ok  playback carried on through every turn"); checks += 1
+
+    # The Bible player, sideways: controls beside the words, all on screen.
+    tap("Minimize"); settle(2)
+    tap("Bible"); wait_for("Genesis", timeout=60); tap("Genesis"); settle(3)
+    tap("Play chapter 1"); settle(6)
+    for label in ("Next chapter", "Previous verse"):
+        assert on_screen(label, out), f"landscape Bible player: '{label}' is off-screen"
+    print("  ok  landscape Bible player: controls on screen"); checks += 1
+    screenshot(os.path.join(out, "landscape-bible-player.png"))
+    turn("portrait", out)
+    screenshot(os.path.join(out, "portrait-bible-player.png"))
     print(f"tablet: {checks} checks passed")
 
 
