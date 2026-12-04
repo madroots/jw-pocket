@@ -91,7 +91,15 @@ def fresh_start(apk, ready="Latest"):
     adb("install", "-r", "-g", apk, check=True)  # -g: notification permission, so no system dialog
     adb("shell", "pm", "clear", PKG)
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
-    adb("shell", "am", "start", "-W", "-n", ACTIVITY)
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")  # close anything the launcher had open
+    for _ in range(3):
+        adb("shell", "am", "start", "-W", "-n", ACTIVITY)
+        time.sleep(3)
+        if nodes(dump()):
+            break
+    else:
+        print(adb("logcat", "-d", "-b", "crash")[-3000:])
+        raise AssertionError("the app didn't start")
     # The system's one-time "Viewing full screen" hint would swallow the next Back press.
     adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     # First start: the theme picker, then (debug builds report 1.0.0) the update dialog, which
@@ -162,10 +170,22 @@ def video_area():
     return (bounds(find("Minimize", root))[0] + 200, (top + title) // 2)
 
 
-def show_overlay():
-    x, y = video_area()
-    adb("shell", "input", "tap", str(x), str(y))
-    time.sleep(0.8)
+def press_fullscreen():
+    """The full-screen button sits on the picture's controls, which hide after a few seconds of
+    playback: pause, make sure they show, press it, play on."""
+    adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE")
+    time.sleep(1.5)
+    button = find("Full screen")
+    if button is None:
+        x, y = video_area()
+        adb("shell", "input", "tap", str(x), str(y))
+        time.sleep(1)
+        button = find("Full screen")
+    assert button is not None, "no full-screen button on the player"
+    tap_node(button)
+    settle(3)
+    adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PLAY")
+    settle(2)
 
 
 # --- phone ---------------------------------------------------------------
@@ -189,7 +209,7 @@ def phone(apk, out):
     adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); settle()
     capture("player", out, results)
     # Phones: full screen turns the video sideways; leaving it turns back upright.
-    show_overlay(); tap("Full screen"); settle(4)
+    press_fullscreen()
     assert orientation_now(out) == "landscape", "phone: full screen didn't turn the video sideways"
     screenshot(os.path.join(out, "player-fullscreen.png"))
     adb("shell", "input", "keyevent", "KEYCODE_BACK"); settle(4)
@@ -255,7 +275,7 @@ def tablet(apk, out):
     print("  ok  player, turned sideways: still the normal player"); checks += 1
     screenshot(os.path.join(out, "landscape-player.png"))
     turn("portrait", out)
-    show_overlay(); tap("Full screen"); settle(3)
+    press_fullscreen()
     assert find("Minimize") is None, "the full-screen button didn't fill the screen"
     assert orientation_now(out) == "portrait", "full screen turned the tablet"
     print("  ok  full-screen button: video fills the screen, orientation kept"); checks += 1
