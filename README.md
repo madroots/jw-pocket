@@ -48,7 +48,7 @@
 |---|---|
 | `core` | API client, cache, database, settings and screen logic shared by both Android apps. |
 | `media` | Playback engine (Media3 session service) and downloads. |
-| `app-phone` · `app-tv` | Phone and TV screens (Jetpack Compose). |
+| `app-phone` · `app-tv` | Phone/tablet and TV screens (Jetpack Compose). Tablet differences sit behind `isLargeScreen()` (shorter side ≥ 600 dp); phones keep the phone layout. |
 | `brand` | Launcher icon and launch animation. |
 | `baselineprofile` | Startup/scroll journeys that make the shipped baseline profile, and benchmarks. |
 | `ios` | The native iPhone app (SwiftUI), built on a cloud Mac; see [`ios/README.md`](ios/README.md). |
@@ -58,6 +58,9 @@
 
 - Build: `./gradlew :app-phone:assembleRelease :app-tv:assembleRelease`
 - Tests: `./gradlew :core:testDebugUnitTest`
+- Layout checks (every PR touching the phone app): the phone app before and after must lay out every screen
+  identically on a phone emulator, and tablet rules are asserted on a tablet emulator (`ci/ui_check.py`,
+  screenshots kept with the run). Locally: `python3 ci/ui_check.py phone|tablet <apk> <out>` with an emulator running.
 - Baseline profile (emulator running, commit the result in `app-phone/src/release/generated/baselineProfiles/`):
   `./gradlew :app-phone:generateReleaseBaselineProfile -PreleaseVersionName=9.9.9`
 - Benchmarks: `./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.jwpocket.baselineprofile.JourneyBenchmarks -Pandroid.testInstrumentationRunnerArguments.compilation=profile -PreleaseVersionName=9.9.9`
