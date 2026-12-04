@@ -92,13 +92,21 @@ def fresh_start(apk, ready="Latest"):
     adb("shell", "pm", "clear", PKG)
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
     adb("shell", "input", "keyevent", "KEYCODE_HOME")  # close anything the launcher had open
-    for _ in range(3):
-        adb("shell", "am", "start", "-W", "-n", ACTIVITY)
-        time.sleep(3)
-        if nodes(dump()):
+    started = False
+    for _ in range(4):
+        print(adb("shell", "am", "start", "-W", "-n", ACTIVITY).strip().splitlines()[:3])
+        end = time.time() + 20
+        while time.time() < end and not started:
+            started = bool(nodes(dump()))
+            time.sleep(1)
+        if started:
             break
-    else:
-        print(adb("logcat", "-d", "-b", "crash")[-3000:])
+    if not started:
+        os.makedirs("shots", exist_ok=True)
+        screenshot("shots/app-did-not-start.png")
+        print("on screen:", [n.get("package") + ":" + (n.get("text") or n.get("content-desc") or "") for n in dump().iter("node")][:30])
+        print(adb("shell", "dumpsys", "activity", "activities")[:1500])
+        print(adb("logcat", "-d", "-t", "300")[-6000:])
         raise AssertionError("the app didn't start")
     # The system's one-time "Viewing full screen" hint would swallow the next Back press.
     adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
