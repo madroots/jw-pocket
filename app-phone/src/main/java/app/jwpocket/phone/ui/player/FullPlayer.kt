@@ -21,12 +21,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -88,6 +90,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -99,9 +102,11 @@ import app.jwpocket.core.util.formatBytes
 import app.jwpocket.core.util.formatClock
 import app.jwpocket.core.util.formatDuration
 import app.jwpocket.media.PlaybackState
+import app.jwpocket.media.PlayerConnection
 import app.jwpocket.media.download.DownloadStatus
 import app.jwpocket.phone.R
 import app.jwpocket.phone.ui.LocalPocket
+import app.jwpocket.phone.ui.isLargeScreen
 import app.jwpocket.phone.ui.components.Thumbnail
 import app.jwpocket.phone.ui.rememberMarks
 import app.jwpocket.phone.ui.theme.Pocket
@@ -111,14 +116,14 @@ import kotlinx.coroutines.launch
 internal enum class Sheet { Language, Subtitles, Quality, Speed, Sleep }
 
 /**
- * The full player. Portrait: video on top, then controls, actions and Up
- * next. Landscape: the video fills the screen. Back or a swipe down shrinks
+ * The full player. Normally: video on top, then controls, actions and Up
+ * next. [fullscreen]: the video fills the screen. Back or a swipe down shrinks
  * it to the mini player; playback carries on.
  */
 @Composable
 fun FullPlayer(
     state: PlaybackState,
-    landscape: Boolean,
+    fullscreen: Boolean,
     onCollapse: () -> Unit,
     onPictureInPicture: () -> Unit,
     onToggleFullscreen: () -> Unit,
@@ -138,9 +143,9 @@ fun FullPlayer(
     // A download removed while it plays keeps playing, streamed.
     val fromDownload = state.fromDownload && marks.download?.status == DownloadStatus.Done
 
-    BackHandler { if (landscape) onToggleFullscreen() else onCollapse() }
+    BackHandler { if (fullscreen) onToggleFullscreen() else onCollapse() }
 
-    if (landscape) {
+    if (fullscreen) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             VideoSurface(controller, Modifier.fillMaxSize(), settings.subtitleScale * 1.25f)
             if (state.listening) ListenVisual(video, state.playWhenReady && !state.ended, cue, Modifier.fillMaxSize(), subtitleScale = settings.subtitleScale * 1.25f)
@@ -148,6 +153,53 @@ fun FullPlayer(
                 onFullscreen = onToggleFullscreen, onSubtitles = { sheet = Sheet.Subtitles }, onQuality = { sheet = Sheet.Quality })
         }
     } else {
+        // Swipe down on the grab bar or the video to minimize.
+        val dragToMinimize = Modifier.pointerInput(Unit) {
+            detectVerticalDragGestures(
+                onDragEnd = {
+                    // Far enough: shrink from where the finger left it (the exit
+                    // slide carries on from here); otherwise glide back up.
+                    if (drag.value > with(density) { 120.dp.toPx() }) onCollapse()
+                    else dragScope.launch { drag.animateTo(0f) }
+                },
+                onDragCancel = { dragScope.launch { drag.animateTo(0f) } },
+            ) { _, delta -> dragScope.launch { drag.snapTo(drag.value + delta) } }
+        }
+        val topBar = @Composable {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onCollapse) { Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.player_minimize), modifier = Modifier.size(30.dp)) }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(R.string.player_now_playing), style = MaterialTheme.typography.labelSmall, color = Pocket.TextSecondary)
+                    Text(
+                        when {
+                            video.isBible -> stringResource(R.string.bible_translation)
+                            fromDownload -> stringResource(R.string.player_from_downloads)
+                            video.isAudio -> stringResource(R.string.player_streaming)
+                            else -> state.quality ?: stringResource(R.string.player_streaming)
+                        },
+                        style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary,
+                    )
+                }
+                if (!video.isAudio) IconButton(onClick = onPictureInPicture) { Icon(Icons.Rounded.PictureInPictureAlt, stringResource(R.string.player_picture_in_picture)) }
+                else Spacer(Modifier.size(48.dp))
+            }
+        }
+        val picture = @Composable {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
+                if (!video.isAudio) VideoSurface(controller, Modifier.fillMaxSize(), settings.subtitleScale)
+                // Audio has no picture: the sound bars over its cover stand in for it.
+                if (state.listening || video.isAudio) ListenVisual(video, state.playWhenReady && !state.ended, cue, Modifier.fillMaxSize(), subtitleScale = settings.subtitleScale)
+                if (!video.isAudio) VideoOverlay(state, fullscreen = false, title = null, onCollapse = onCollapse,
+                    onFullscreen = onToggleFullscreen, onSubtitles = { sheet = Sheet.Subtitles }, onQuality = { sheet = Sheet.Quality })
+            }
+        }
+        // A large screen held sideways: the picture and controls on the left, Up next on the right,
+        // instead of a picture as wide as the screen with everything else below the fold.
+        val configuration = LocalConfiguration.current
+        val twoPanes = isLargeScreen() && configuration.screenWidthDp > configuration.screenHeightDp
         Column(
             Modifier
                 .fillMaxSize()
@@ -155,83 +207,34 @@ fun FullPlayer(
                 .background(Pocket.Background)
                 .statusBarsPadding()
         ) {
+            if (twoPanes) {
+                Box(dragToMinimize) { topBar() }
+                Row(Modifier.weight(1f).navigationBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    if (video.isBible) {
+                        BiblePlayerBody(state, video, onSheet = { sheet = it }, modifier = Modifier.weight(1f), twoPanes = true)
+                    } else {
+                        LazyColumn(Modifier.weight(0.6f)) {
+                            item { Box(dragToMinimize.clip(RoundedCornerShape(12.dp))) { picture() } }
+                            item { NowPlayingInfo(state, onSheet = { sheet = it }) }
+                        }
+                        LazyColumn(Modifier.weight(0.4f)) {
+                            upNext(state, settings.autoplayNext, connection)
+                            item { Spacer(Modifier.height(24.dp)) }
+                        }
+                    }
+                }
+                return@Column
+            }
             // Grab bar and video: swipe down anywhere on them to minimize.
-            Column(
-                Modifier.pointerInput(Unit) {
-                    detectVerticalDragGestures(
-                        onDragEnd = {
-                            // Far enough: shrink from where the finger left it (the exit
-                            // slide carries on from here); otherwise glide back up.
-                            if (drag.value > with(density) { 120.dp.toPx() }) onCollapse()
-                            else dragScope.launch { drag.animateTo(0f) }
-                        },
-                        onDragCancel = { dragScope.launch { drag.animateTo(0f) } },
-                    ) { _, delta -> dragScope.launch { drag.snapTo(drag.value + delta) } }
-                }
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onCollapse) { Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.player_minimize), modifier = Modifier.size(30.dp)) }
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.player_now_playing), style = MaterialTheme.typography.labelSmall, color = Pocket.TextSecondary)
-                        Text(
-                            when {
-                                video.isBible -> stringResource(R.string.bible_translation)
-                                fromDownload -> stringResource(R.string.player_from_downloads)
-                                video.isAudio -> stringResource(R.string.player_streaming)
-                                else -> state.quality ?: stringResource(R.string.player_streaming)
-                            },
-                            style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary,
-                        )
-                    }
-                    if (!video.isAudio) IconButton(onClick = onPictureInPicture) { Icon(Icons.Rounded.PictureInPictureAlt, stringResource(R.string.player_picture_in_picture)) }
-                    else Spacer(Modifier.size(48.dp))
-                }
-
-                if (!video.isBible) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
-                        if (!video.isAudio) VideoSurface(controller, Modifier.fillMaxSize(), settings.subtitleScale)
-                        // Audio has no picture: the sound bars over its cover stand in for it.
-                        if (state.listening || video.isAudio) ListenVisual(video, state.playWhenReady && !state.ended, cue, Modifier.fillMaxSize(), subtitleScale = settings.subtitleScale)
-                        if (!video.isAudio) VideoOverlay(state, fullscreen = false, title = null, onCollapse = onCollapse,
-                            onFullscreen = onToggleFullscreen, onSubtitles = { sheet = Sheet.Subtitles }, onQuality = { sheet = Sheet.Quality })
-                    }
-                }
+            Column(dragToMinimize) {
+                topBar()
+                if (!video.isBible) picture()
             }
 
             if (video.isBible) BiblePlayerBody(state, video, onSheet = { sheet = it }, modifier = Modifier.weight(1f))
             else LazyColumn(Modifier.weight(1f)) {
                 item { NowPlayingInfo(state, onSheet = { sheet = it }) }
-                if (state.queue.size > 1) {
-                    item {
-                        Row(Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.AutoMirrored.Rounded.PlaylistPlay, null, tint = Pocket.TextSecondary)
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(if (settings.autoplayNext) R.string.player_up_next else R.string.player_in_this_list), style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                    itemsIndexed(state.queue, key = { _, v -> v.id }) { index, v ->
-                        val current = index == state.queueIndex
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { connection.playQueueItem(index) }
-                                .background(if (current) Pocket.Surface else Color.Transparent)
-                                .padding(horizontal = 20.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Thumbnail(v, Modifier.width(112.dp), corner = 8.dp)
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(v.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium,
-                                    color = if (current) Pocket.Accent else MaterialTheme.colorScheme.onSurface)
-                                Text(formatDuration(v.duration), style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary)
-                            }
-                        }
-                    }
-                }
+                upNext(state, settings.autoplayNext, connection)
                 item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars).height(24.dp)) }
             }
         }
@@ -266,6 +269,37 @@ fun FullPlayer(
         Sheet.Speed -> SpeedSheet(state.speed, onPick = { connection.setSpeed(it); sheet = null }, onDismiss = { sheet = null })
         Sheet.Sleep -> SleepSheet(state.sleepAt != null, onPick = { connection.setSleepTimer(it); sheet = null }, onDismiss = { sheet = null })
         null -> Unit
+    }
+}
+
+/** "Up next" (or "In this list") and the queue; tapping one plays it. */
+private fun LazyListScope.upNext(state: PlaybackState, autoplayNext: Boolean, connection: PlayerConnection) {
+    if (state.queue.size <= 1) return
+    item {
+        Row(Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.AutoMirrored.Rounded.PlaylistPlay, null, tint = Pocket.TextSecondary)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (autoplayNext) R.string.player_up_next else R.string.player_in_this_list), style = MaterialTheme.typography.titleMedium)
+        }
+    }
+    itemsIndexed(state.queue, key = { _, v -> v.id }) { index, v ->
+        val current = index == state.queueIndex
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable { connection.playQueueItem(index) }
+                .background(if (current) Pocket.Surface else Color.Transparent)
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Thumbnail(v, Modifier.width(112.dp), corner = 8.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(v.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium,
+                    color = if (current) Pocket.Accent else MaterialTheme.colorScheme.onSurface)
+                Text(formatDuration(v.duration), style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary)
+            }
+        }
     }
 }
 

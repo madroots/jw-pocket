@@ -17,7 +17,9 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -110,6 +112,8 @@ import app.jwpocket.phone.ui.theme.Pocket
 class PhoneUiState {
     var expanded by mutableStateOf(false)
     var inPictureInPicture by mutableStateOf(false)
+    /** The video fills the screen (the full-screen button). On phones this goes with turning the phone sideways. */
+    var fullscreen by mutableStateOf(false)
     /** A video whose details a tapped notification asked for; cleared once shown. */
     var openDetails by mutableStateOf<Video?>(null)
 }
@@ -141,6 +145,10 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
     var details by remember { mutableStateOf<Pair<Video, List<Video>>?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    // Phones stay upright and turn sideways only for full screen, so there landscape *is* full screen.
+    // A tablet turns freely: full screen is the button's choice, in either orientation.
+    val fullscreen = if (isLargeScreen()) ui.fullscreen else landscape
+    val setFullscreen = { on: Boolean -> ui.fullscreen = on; onToggleFullscreen(on) }
     val context = LocalContext.current
 
     val progressState = pocket.core.progress.states.collectAsState()
@@ -175,9 +183,9 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
         ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    // Full-screen video in landscape: hide the system bars.
+    // Full-screen video: hide the system bars.
     val view = LocalView.current
-    val immersive = ui.expanded && landscape && playback.active
+    val immersive = ui.expanded && fullscreen && playback.active
     DisposableEffect(immersive) {
         val window = (view.context as? Activity)?.window
         if (window != null) {
@@ -202,53 +210,68 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
     // Text and icons default to light colours everywhere, also on the full player layer.
     CompositionLocalProvider(LocalMarks provides marks, LocalVideoActions provides actions, LocalContentColor provides Pocket.TextPrimary) {
         Box(Modifier.fillMaxSize()) {
-            Scaffold(
-                contentWindowInsets = WindowInsets(0),
-                containerColor = Pocket.Background,
-                topBar = {
-                    if (route != null && route !in OWN_HEADER) {
-                        TopAppBar(
-                            title = { Text(titleFor(route, entry?.arguments), maxLines = 1) },
-                            navigationIcon = {
-                                if (route != "browse") IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.nav_back)) }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(containerColor = Pocket.Background),
+            // Phones: tabs along the bottom. Large screens: a rail down the left, so the content keeps its height.
+            val large = isLargeScreen()
+            val openTab = { t: Tab ->
+                tab = t
+                // The tab's spring gets its first frame before the new screen is built.
+                scope.launch {
+                    withFrameNanos { }
+                    nav.navigate(t.route) {
+                        popUpTo(nav.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            }
+            Row(Modifier.fillMaxSize()) {
+                if (large) PocketTabRail {
+                    val activeDownloads = marks.downloads.value.values.count { it.isActive }
+                    Tab.entries.forEach { t ->
+                        PocketRailTab(
+                            selected = tab == t, icon = t.outlined, selectedIcon = t.icon, label = stringResource(t.label),
+                            badge = if (t == Tab.Library) activeDownloads else 0, onClick = { openTab(t) },
                         )
                     }
-                },
-                bottomBar = {
-                    Column {
-                        // Only one picture can show the video: the mini player steps aside while the full one is open.
-                        if (playback.active && !ui.expanded) MiniPlayerWithState(onExpand = { ui.expanded = true })
-                        PocketTabBar {
-                            val activeDownloads = marks.downloads.value.values.count { it.isActive }
-                            Tab.entries.forEach { t ->
-                                PocketTab(
-                                    selected = tab == t,
-                                    icon = t.outlined,
-                                    selectedIcon = t.icon,
-                                    label = stringResource(t.label),
-                                    badge = if (t == Tab.Library) activeDownloads else 0,
-                                    onClick = {
-                                        tab = t
-                                        // The tab's spring gets its first frame before the new screen is built.
-                                        scope.launch {
-                                            withFrameNanos { }
-                                            nav.navigate(t.route) {
-                                                popUpTo(nav.graph.startDestinationId) { saveState = true }
-                                                launchSingleTop = true
-                                                restoreState = true
-                                            }
-                                        }
-                                    },
-                                )
+                }
+                Scaffold(
+                    modifier = Modifier.weight(1f),
+                    contentWindowInsets = WindowInsets(0),
+                    containerColor = Pocket.Background,
+                    topBar = {
+                        if (route != null && route !in OWN_HEADER) {
+                            TopAppBar(
+                                title = { Text(titleFor(route, entry?.arguments), maxLines = 1) },
+                                navigationIcon = {
+                                    if (route != "browse") IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.nav_back)) }
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(containerColor = Pocket.Background),
+                            )
+                        }
+                    },
+                    bottomBar = {
+                        Column(if (large) Modifier.navigationBarsPadding() else Modifier) {
+                            // Only one picture can show the video: the mini player steps aside while the full one is open.
+                            if (playback.active && !ui.expanded) MiniPlayerWithState(onExpand = { ui.expanded = true })
+                            if (!large) PocketTabBar {
+                                val activeDownloads = marks.downloads.value.values.count { it.isActive }
+                                Tab.entries.forEach { t ->
+                                    PocketTab(
+                                        selected = tab == t,
+                                        icon = t.outlined,
+                                        selectedIcon = t.icon,
+                                        label = stringResource(t.label),
+                                        badge = if (t == Tab.Library) activeDownloads else 0,
+                                        onClick = { openTab(t) },
+                                    )
+                                }
                             }
                         }
-                    }
-                },
-                snackbarHost = { SnackbarHost(snackbar) },
-            ) { padding ->
-                PocketNavHost(nav, padding, onTab = { tab = it })
+                    },
+                    snackbarHost = { SnackbarHost(snackbar) },
+                ) { padding ->
+                    PocketNavHost(nav, padding, onTab = { tab = it })
+                }
             }
 
             AnimatedVisibility(
@@ -260,10 +283,10 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
                 val state by connection.state.collectAsState()
                 FullPlayer(
                     state = state,
-                    landscape = landscape,
-                    onCollapse = { ui.expanded = false; onToggleFullscreen(false) },
+                    fullscreen = fullscreen,
+                    onCollapse = { ui.expanded = false; setFullscreen(false) },
                     onPictureInPicture = onPictureInPicture,
-                    onToggleFullscreen = { onToggleFullscreen(!landscape) },
+                    onToggleFullscreen = { setFullscreen(!fullscreen) },
                 )
             }
         }
@@ -375,17 +398,19 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
         composable("library/favorites") { LibraryFavoritesScreen(padding, onBrowse = openBrowse) }
         composable("library/history") { LibraryHistoryScreen(padding, onBrowse = openBrowse) }
         composable("settings") {
-            SettingsScreen(
-                padding,
-                onOpenLanguage = { nav.navigate("language") },
-                onOpenSubtitles = { nav.navigate("subtitles") },
-                onOpenBibleLanguage = { nav.navigate("bible-language") },
-                onOpenDownloads = openLibrary,
-            )
+            ReadableWidth {
+                SettingsScreen(
+                    padding,
+                    onOpenLanguage = { nav.navigate("language") },
+                    onOpenSubtitles = { nav.navigate("subtitles") },
+                    onOpenBibleLanguage = { nav.navigate("bible-language") },
+                    onOpenDownloads = openLibrary,
+                )
+            }
         }
-        composable("language") { LanguageScreen(padding) { nav.popBackStack() } }
-        composable("subtitles") { SubtitleLanguageScreen(padding) { nav.popBackStack() } }
-        composable("bible-language") { BibleLanguageScreen(padding) { nav.popBackStack() } }
+        composable("language") { ReadableWidth { LanguageScreen(padding) { nav.popBackStack() } } }
+        composable("subtitles") { ReadableWidth { SubtitleLanguageScreen(padding) { nav.popBackStack() } } }
+        composable("bible-language") { ReadableWidth { BibleLanguageScreen(padding) { nav.popBackStack() } } }
         composable("category/{key}") { e ->
             val key = e.arguments?.getString("key").orEmpty()
             CategoryScreen(key, padding) { section -> nav.navigate("section/$key/$section") }

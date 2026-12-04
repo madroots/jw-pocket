@@ -23,6 +23,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
@@ -52,6 +53,7 @@ import app.jwpocket.phone.notify.NewVideoNotifier
 import app.jwpocket.phone.ui.LocalPocket
 import app.jwpocket.phone.ui.PhoneRoot
 import app.jwpocket.phone.ui.PhoneUiState
+import app.jwpocket.phone.ui.isLargeScreen
 import app.jwpocket.phone.ui.Pocket
 import app.jwpocket.phone.ui.player.VideoSurface
 import app.jwpocket.phone.ui.theme.Pocket as PocketColors
@@ -268,12 +270,25 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * The app stays upright; only the full-screen button turns the video
+     * Phones stay upright; only the full-screen button turns the video
      * sideways (turning the phone alone doesn't), and leaving full screen
-     * turns it back.
+     * turns it back. Large screens (tablets, unfolded foldables) turn with
+     * the device, as their users expect; a lock there only letterboxes the app.
      */
-    private fun setFullscreen(on: Boolean) {
-        requestedOrientation = if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    private fun setFullscreen(on: Boolean) = applyOrientation(on, resources.configuration)
+
+    private fun applyOrientation(fullscreen: Boolean, config: Configuration) {
+        requestedOrientation = when {
+            config.isLargeScreen() -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            fullscreen -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+    }
+
+    /** A foldable folded or unfolded (the activity handles size changes itself): phone or tablet rules again. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyOrientation(ui.fullscreen, newConfig)
     }
 }
 
