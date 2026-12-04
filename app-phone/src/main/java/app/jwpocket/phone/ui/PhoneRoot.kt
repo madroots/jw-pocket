@@ -110,6 +110,8 @@ import app.jwpocket.phone.ui.theme.Pocket
 class PhoneUiState {
     var expanded by mutableStateOf(false)
     var inPictureInPicture by mutableStateOf(false)
+    /** The video fills the screen (the full-screen button). On phones this goes with turning the phone sideways. */
+    var fullscreen by mutableStateOf(false)
     /** A video whose details a tapped notification asked for; cleared once shown. */
     var openDetails by mutableStateOf<Video?>(null)
 }
@@ -141,6 +143,10 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
     var details by remember { mutableStateOf<Pair<Video, List<Video>>?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    // Phones stay upright and turn sideways only for full screen, so there landscape *is* full screen.
+    // A tablet turns freely: full screen is the button's choice, in either orientation.
+    val fullscreen = if (isLargeScreen()) ui.fullscreen else landscape
+    val setFullscreen = { on: Boolean -> ui.fullscreen = on; onToggleFullscreen(on) }
     val context = LocalContext.current
 
     val progressState = pocket.core.progress.states.collectAsState()
@@ -175,9 +181,9 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
         ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    // Full-screen video in landscape: hide the system bars.
+    // Full-screen video: hide the system bars.
     val view = LocalView.current
-    val immersive = ui.expanded && landscape && playback.active
+    val immersive = ui.expanded && fullscreen && playback.active
     DisposableEffect(immersive) {
         val window = (view.context as? Activity)?.window
         if (window != null) {
@@ -260,10 +266,10 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
                 val state by connection.state.collectAsState()
                 FullPlayer(
                     state = state,
-                    landscape = landscape,
-                    onCollapse = { ui.expanded = false; onToggleFullscreen(false) },
+                    fullscreen = fullscreen,
+                    onCollapse = { ui.expanded = false; setFullscreen(false) },
                     onPictureInPicture = onPictureInPicture,
-                    onToggleFullscreen = { onToggleFullscreen(!landscape) },
+                    onToggleFullscreen = { setFullscreen(!fullscreen) },
                 )
             }
         }
