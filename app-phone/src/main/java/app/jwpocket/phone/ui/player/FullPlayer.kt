@@ -111,14 +111,14 @@ import kotlinx.coroutines.launch
 internal enum class Sheet { Language, Subtitles, Quality, Speed, Sleep }
 
 /**
- * The full player. Portrait: video on top, then controls, actions and Up
- * next. Landscape: the video fills the screen. Back or a swipe down shrinks
+ * The full player. Normally: video on top, then controls, actions and Up
+ * next. [fullscreen]: the video fills the screen. Back or a swipe down shrinks
  * it to the mini player; playback carries on.
  */
 @Composable
 fun FullPlayer(
     state: PlaybackState,
-    landscape: Boolean,
+    fullscreen: Boolean,
     onCollapse: () -> Unit,
     onPictureInPicture: () -> Unit,
     onToggleFullscreen: () -> Unit,
@@ -138,9 +138,9 @@ fun FullPlayer(
     // A download removed while it plays keeps playing, streamed.
     val fromDownload = state.fromDownload && marks.download?.status == DownloadStatus.Done
 
-    BackHandler { if (landscape) onToggleFullscreen() else onCollapse() }
+    BackHandler { if (fullscreen) onToggleFullscreen() else onCollapse() }
 
-    if (landscape) {
+    if (fullscreen) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             VideoSurface(controller, Modifier.fillMaxSize(), settings.subtitleScale * 1.25f)
             if (state.listening) ListenVisual(video, state.playWhenReady && !state.ended, cue, Modifier.fillMaxSize(), subtitleScale = settings.subtitleScale * 1.25f)

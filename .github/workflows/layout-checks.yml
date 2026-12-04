@@ -1,0 +1,106 @@
+# Independent checks for layout work (the tablet layout first): on every pull request into
+# main or tablet that touches the phone app.
+#  - unit tests and both apps build;
+#  - phone: the app before (the PR's base) and after, on the same phone emulator: every
+#    screen must lay out exactly as before (ci/ui_check.py compare);
+#  - tablet: large-screen rules as assertions, portrait and landscape (ci/ui_check.py tablet).
+# Screenshots of every screen are kept with the run (artifacts) for a human look.
+name: Layout checks
+
+on:
+  pull_request:
+    branches: [main, tablet]
+    paths: ["app-phone/**", "media/**", "core/**", "brand/**", "ci/**", ".github/workflows/layout-checks.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: layout-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests, phone and TV builds (this change)
+        run: ./gradlew --no-daemon :core:testDebugUnitTest :app-phone:assembleDebug :app-tv:assembleDebug
+      - name: Phone build before this change (the base)
+        run: |
+          BASE=${{ github.event.pull_request.base.sha || 'origin/main' }}
+          git worktree add ../base "$BASE"
+          (cd ../base && ./gradlew --no-daemon :app-phone:assembleDebug)
+          mkdir -p apks
+          cp ../base/app-phone/build/outputs/apk/debug/app-phone-debug.apk apks/phone-base.apk
+          cp app-phone/build/outputs/apk/debug/app-phone-debug.apk apks/phone-pr.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: apks/
+
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Same layout on a phone, before and after
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            python3 ci/ui_check.py phone apks/phone-base.apk shots/phone-base
+            python3 ci/ui_check.py phone apks/phone-pr.apk shots/phone-pr
+            python3 ci/ui_check.py compare shots/phone-base shots/phone-pr
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-screens
+          path: shots/
+
+  tablet:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Large-screen rules on a tablet
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: python3 ci/ui_check.py tablet apks/phone-pr.apk shots/tablet
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tablet-screens
+          path: shots/
