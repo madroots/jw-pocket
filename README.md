@@ -32,13 +32,13 @@
 - **Streaming-app comforts**: Up next, series in order, speed, sleep timer, quality, voice search, new-video alerts.
 - **Four colour themes**, **14 languages**, and the whole app is about 4 MB.
 
-**Android TV** gets a calm, remote-friendly version with voice search from the remote, and **Android Auto** plays the Bible, music, audio dramas and your downloads in the car.
+**Tablets** get their own layout: tabs in a rail, and sideways the player with Up next beside it. **Android TV** gets a calm, remote-friendly version with voice search from the remote, and **Android Auto** plays the Bible, music, audio dramas and your downloads in the car.
 
 ## Install
 
 | | Requires | How |
 |---|---|---|
-| **Android phone** | Android 6.0+ | [Download the APK](https://github.com/madroots/jw-pocket/releases/latest/download/jw-pocket-phone.apk) on the phone and allow the install. Updates arrive in the app. |
+| **Android phone & tablet** | Android 6.0+ | [Download the APK](https://github.com/madroots/jw-pocket/releases/latest/download/jw-pocket-phone.apk) on the device and allow the install. Updates arrive in the app. |
 | **Android TV** | Android TV / Google TV | In the free *Downloader* app, type `jw-pocket.pages.dev/tv`. |
 | **iPhone** | iOS 17+ | Not in the App Store yet: install [the app file](https://github.com/madroots/jw-pocket/releases/download/ios-latest/JWPocket-unsigned.ipa) with [SideStore](https://docs.sidestore.io) and a free Apple Account. |
 
