@@ -4,11 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,9 +72,11 @@ import kotlinx.coroutines.launch
  * verse (like subtitles), tap a verse to jump to it, and the buttons step a
  * verse or a chapter back and forward. The words come from the Bible's EPUB,
  * downloaded once (by itself on Wi-Fi, after asking on mobile data).
+ * [twoPanes] (a large screen held sideways): the title and controls on the
+ * left, the words on the right.
  */
 @Composable
-internal fun BiblePlayerBody(state: PlaybackState, video: Video, onSheet: (Sheet) -> Unit, modifier: Modifier = Modifier) {
+internal fun BiblePlayerBody(state: PlaybackState, video: Video, onSheet: (Sheet) -> Unit, modifier: Modifier = Modifier, twoPanes: Boolean = false) {
     val pocket = LocalPocket.current
     val bible = pocket.core.bible
     val connection = pocket.media.player
@@ -96,7 +100,7 @@ internal fun BiblePlayerBody(state: PlaybackState, video: Video, onSheet: (Sheet
     val verse = c?.verseAt(state.positionMs) ?: 1
     val book = language?.let { bible.loadedBooks(it) }?.firstOrNull { it.number == c?.book }
 
-    Column(modifier.fillMaxSize()) {
+    val header = @Composable {
         Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(video.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             if (c != null && book != null) {
@@ -121,39 +125,41 @@ internal fun BiblePlayerBody(state: PlaybackState, video: Video, onSheet: (Sheet
                 }
             }
         }
+    }
 
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            val text = verses
-            when {
-                c != null && text != null -> VerseList(c, text, verse) { v -> c.startOf(v)?.let(connection::seekTo) }
-                else -> Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.bible_verse).uppercase(), style = MaterialTheme.typography.labelMedium, color = Pocket.TextSecondary)
-                    Text("$verse", fontSize = 64.sp, fontWeight = FontWeight.Light)
-                    Spacer(Modifier.height(16.dp))
-                    when {
-                        language == null -> Unit
-                        downloading == language -> Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(color = Pocket.Accent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.bible_text_loading), style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary)
-                        }
-                        !bible.hasText(language) -> {
-                            val size by produceState<Long?>(null, language) { value = bible.textSize(language) }
-                            Text(
-                                stringResource(R.string.bible_text_get),
-                                style = MaterialTheme.typography.labelLarge, color = Pocket.Accent,
-                                modifier = Modifier.clip(RoundedCornerShape(50)).background(Pocket.AccentSoft)
-                                    .clickable { scope.launch { textFailed = !bible.downloadText(language); textVersion++ } }
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                            )
-                            size?.let { Text(stringResource(R.string.bible_text_size, formatBytes(it)), style = MaterialTheme.typography.bodySmall, color = Pocket.TextMuted, modifier = Modifier.padding(top = 6.dp)) }
-                            if (textFailed) Text(stringResource(R.string.bible_text_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp), textAlign = TextAlign.Center)
-                        }
+    val words: @Composable BoxScope.() -> Unit = {
+        val text = verses
+        when {
+            c != null && text != null -> VerseList(c, text, verse) { v -> c.startOf(v)?.let(connection::seekTo) }
+            else -> Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.bible_verse).uppercase(), style = MaterialTheme.typography.labelMedium, color = Pocket.TextSecondary)
+                Text("$verse", fontSize = 64.sp, fontWeight = FontWeight.Light)
+                Spacer(Modifier.height(16.dp))
+                when {
+                    language == null -> Unit
+                    downloading == language -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(color = Pocket.Accent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.bible_text_loading), style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary)
+                    }
+                    !bible.hasText(language) -> {
+                        val size by produceState<Long?>(null, language) { value = bible.textSize(language) }
+                        Text(
+                            stringResource(R.string.bible_text_get),
+                            style = MaterialTheme.typography.labelLarge, color = Pocket.Accent,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(Pocket.AccentSoft)
+                                .clickable { scope.launch { textFailed = !bible.downloadText(language); textVersion++ } }
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                        )
+                        size?.let { Text(stringResource(R.string.bible_text_size, formatBytes(it)), style = MaterialTheme.typography.bodySmall, color = Pocket.TextMuted, modifier = Modifier.padding(top = 6.dp)) }
+                        if (textFailed) Text(stringResource(R.string.bible_text_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp), textAlign = TextAlign.Center)
                     }
                 }
             }
         }
+    }
 
+    val controls = @Composable {
         Column(Modifier.padding(horizontal = 20.dp)) {
             SeekBar(state, onSeek = connection::seekTo)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -184,6 +190,23 @@ internal fun BiblePlayerBody(state: PlaybackState, video: Video, onSheet: (Sheet
             PlayerActions(state, onSheet)
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars).height(16.dp))
         }
+    }
+
+    if (twoPanes) {
+        Row(modifier.fillMaxSize()) {
+            Column(Modifier.weight(0.45f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                header()
+                Spacer(Modifier.height(24.dp))
+                controls()
+            }
+            Box(Modifier.weight(0.55f).fillMaxHeight()) { words() }
+        }
+        return
+    }
+    Column(modifier.fillMaxSize()) {
+        header()
+        Box(Modifier.weight(1f).fillMaxWidth()) { words() }
+        controls()
     }
 }
 

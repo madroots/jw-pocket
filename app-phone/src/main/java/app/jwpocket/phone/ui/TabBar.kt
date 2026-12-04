@@ -12,14 +12,18 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -68,6 +72,27 @@ internal fun PocketTabBar(content: @Composable RowScope.() -> Unit) {
     )
 }
 
+/** Large screens: the tabs in a rail down the left side; fill it with [PocketRailTab]s. */
+@Composable
+internal fun PocketTabRail(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxHeight().width(96.dp).background(Pocket.Surface).systemBarsPadding().displayCutoutPadding(),
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        content = content,
+    )
+}
+
+/** One tab of the bottom bar. */
+@Composable
+internal fun RowScope.PocketTab(selected: Boolean, icon: ImageVector, selectedIcon: ImageVector, label: String, badge: Int = 0, onClick: () -> Unit) =
+    TabItem(selected, icon, selectedIcon, label, badge, onClick, Modifier.weight(1f).fillMaxHeight())
+
+/** One tab of the rail. */
+@Composable
+internal fun ColumnScope.PocketRailTab(selected: Boolean, icon: ImageVector, selectedIcon: ImageVector, label: String, badge: Int = 0, onClick: () -> Unit) =
+    TabItem(selected, icon, selectedIcon, label, badge, onClick, Modifier.fillMaxWidth().height(76.dp))
+
 /**
  * One tab. The tab you're on is red, its icon filled and a little bigger.
  * Pressing squashes the icon; letting go makes it jelly: it puffs up, wobbles
@@ -75,13 +100,14 @@ internal fun PocketTabBar(content: @Composable RowScope.() -> Unit) {
  * sweeps across it. Tuned in mockups/jelly-playground.html.
  */
 @Composable
-internal fun RowScope.PocketTab(
+private fun TabItem(
     selected: Boolean,
     icon: ImageVector,
     selectedIcon: ImageVector,
     label: String,
-    badge: Int = 0,
+    badge: Int,
     onClick: () -> Unit,
+    modifier: Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val jelly = remember { Jelly() }
@@ -105,9 +131,7 @@ internal fun RowScope.PocketTab(
     val tint by animateColorAsState(if (selected) Pocket.Accent else Pocket.TextMuted, tween(SELECT_MS), label = "tint")
 
     Column(
-        Modifier
-            .weight(1f)
-            .fillMaxHeight()
+        modifier
             .selectable(selected, interactionSource = interaction, indication = null, role = Role.Tab, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
