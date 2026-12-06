@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// F-Droid builds (gradle -Pfdroid): see app-phone/build.gradle.kts.
+val fdroid = providers.gradleProperty("fdroid").isPresent
+
 android {
     namespace = "app.jwpocket.tv"
     compileSdk = 35
@@ -12,9 +15,10 @@ android {
         applicationId = "app.jwpocket.tv"
         minSdk = 23
         targetSdk = 35
-        versionCode = providers.gradleProperty("releaseVersionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("releaseVersionName").orNull ?: "1.0.0"
-        buildConfigField("String", "UPDATE_REPO", "\"madroots/jw-pocket\"")
+        // One version for both apps and every build: gradle.properties.
+        versionCode = providers.gradleProperty("appVersionCode").get().toInt()
+        versionName = providers.gradleProperty("appVersionName").get()
+        buildConfigField("String", "UPDATE_REPO", if (fdroid) "null" else "\"madroots/jw-pocket\"")
         buildConfigField("String", "UPDATE_APK", "\"jw-pocket-tv.apk\"")
     }
 
@@ -23,8 +27,12 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            if (!fdroid) signingConfig = signingConfigs.getByName("debug")
         }
+    }
+    if (fdroid) sourceSets {
+        getByName("debug").manifest.srcFile(rootProject.file("fdroid/AndroidManifest.xml"))
+        getByName("release").manifest.srcFile(rootProject.file("fdroid/AndroidManifest.xml"))
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -1,0 +1,15 @@
+<p>Pokojné pozeranie z pohodlia gauča, navrhnuté pre diaľkový ovládač.</p>
+<p><b>Zadarmo · Otvorený kód · Bez reklám</b></p>
+<ul>
+<li>Preskakovanie aj titulky jednoducho cez ovládač</li>
+<li>Hľadaj hlasom cez mikrofón na ovládači</li>
+<li>Stiahnuté, obľúbené a história na jedno kliknutie</li>
+</ul>
+<ul>
+<li><b>Nič nezačínaš odznova</b> – Pri každom videu, piesni aj kapitole si pamätá presné miesto – aj keď aplikáciu zavrieš.</li>
+<li><b>Pozeraj v jazyku, ktorý ti vyhovuje</b> – Zvuk v jednom jazyku, titulky v inom – takú kombináciu v žiadnej inej aplikácii nenájdeš.</li>
+<li><b>Všetko na známom mieste</b> – Ďalšie video automaticky, rýchlosť, časovač vypnutia aj kvalita – presne ako v streamovacích aplikáciách, ktoré už používaš.</li>
+</ul>
+<p><b>Počúvaj Bibliu verš po verši</b></p>
+<p>Nahlas čítaný <i>Preklad nového sveta</i> a text na obrazovke, ktorý drží krok s čítaním.</p>
+<p>Osobný, nekomerčný projekt. Nie je nijako spojený s Jehovovými svedkami, nie je nimi schválený ani s nimi inak nesúvisí. Všetky médiá patria svojim vlastníkom a pochádzajú z verejnej videoslužby jw.org.</p>

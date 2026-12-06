@@ -16,4 +16,5 @@
     <string name="update_up_to_date">JW Pocket je aktuální (%1$s).</string>
     <string name="update_check_failed">Aktualizace se nepodařilo zkontrolovat.</string>
     <string name="update_download_failed">Aktualizaci se nepodařilo stáhnout. Zkus to znovu.</string>
+    <string name="update_from_fdroid">Aktualizace přicházejí přes F-Droid.</string>
 </resources>

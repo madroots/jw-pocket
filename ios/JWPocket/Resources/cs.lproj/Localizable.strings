@@ -298,6 +298,7 @@
 "update_checking" = "Hledají se aktualizace…";
 "update_download_failed" = "Aktualizaci se nepodařilo stáhnout. Zkus to znovu.";
 "update_downloading" = "Stahuje se aktualizace";
+"update_from_fdroid" = "Aktualizace přicházejí přes F-Droid.";
 "update_install" = "Aktualizovat";
 "update_later" = "Později";
 "update_up_to_date" = "JW Pocket je aktuální (%1$@).";

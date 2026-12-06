@@ -298,6 +298,7 @@
 "update_checking" = "Frissítések keresése…";
 "update_download_failed" = "Nem sikerült letölteni a frissítést. Próbáld újra.";
 "update_downloading" = "Frissítés letöltése";
+"update_from_fdroid" = "A frissítések az F-Droidon keresztül érkeznek.";
 "update_install" = "Frissítés";
 "update_later" = "Később";
 "update_up_to_date" = "A JW Pocket naprakész (%1$@).";

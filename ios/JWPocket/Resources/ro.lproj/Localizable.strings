@@ -298,6 +298,7 @@
 "update_checking" = "Se caută actualizări…";
 "update_download_failed" = "Descărcarea actualizării nu a reușit. Încercați din nou.";
 "update_downloading" = "Se descarcă actualizarea";
+"update_from_fdroid" = "Actualizările vin prin F-Droid.";
 "update_install" = "Actualizează";
 "update_later" = "Mai târziu";
 "update_up_to_date" = "JW Pocket este actualizat (%1$@).";

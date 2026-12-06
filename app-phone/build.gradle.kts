@@ -5,6 +5,11 @@ plugins {
     alias(libs.plugins.androidx.baselineprofile)
 }
 
+// F-Droid builds (gradle -Pfdroid): the same app, but F-Droid installs the updates. The GitHub
+// update check (UPDATE_REPO = null), the install permission and the APK file provider are left
+// out (fdroid/AndroidManifest.xml), and the release APK comes out unsigned for F-Droid.
+val fdroid = providers.gradleProperty("fdroid").isPresent
+
 android {
     namespace = "app.jwpocket.phone"
     compileSdk = 35
@@ -13,10 +18,10 @@ android {
         applicationId = "app.jwpocket"
         minSdk = 23
         targetSdk = 35
-        // Release builds take both from the git tag (see .github/workflows/release.yml).
-        versionCode = providers.gradleProperty("releaseVersionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("releaseVersionName").orNull ?: "1.0.0"
-        buildConfigField("String", "UPDATE_REPO", "\"madroots/jw-pocket\"")
+        // One version for both apps and every build: gradle.properties.
+        versionCode = providers.gradleProperty("appVersionCode").get().toInt()
+        versionName = providers.gradleProperty("appVersionName").get()
+        buildConfigField("String", "UPDATE_REPO", if (fdroid) "null" else "\"madroots/jw-pocket\"")
         buildConfigField("String", "UPDATE_APK", "\"jw-pocket-phone.apk\"")
     }
 
@@ -26,8 +31,12 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // CI replaces the debug keystore with the release key (see the workflow).
-            signingConfig = signingConfigs.getByName("debug")
+            if (!fdroid) signingConfig = signingConfigs.getByName("debug")
         }
+    }
+    if (fdroid) sourceSets {
+        getByName("debug").manifest.srcFile(rootProject.file("fdroid/AndroidManifest.xml"))
+        getByName("release").manifest.srcFile(rootProject.file("fdroid/AndroidManifest.xml"))
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

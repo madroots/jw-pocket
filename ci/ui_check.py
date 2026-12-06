@@ -19,8 +19,9 @@ import xml.etree.ElementTree as ET
 
 PKG = "app.jwpocket"
 ACTIVITY = f"{PKG}/{PKG}.phone.MainActivity"
-# Clock-like text (positions, durations, "4 min left") moves between runs; the layout must not.
-MOVING = re.compile(r"\d+:\d\d|\d+ min|\d+(\.\d+)? (MB|GB)")
+# Clock-like text (positions, durations, "4 min left") and the app version (Settings) move between
+# runs; the layout must not.
+MOVING = re.compile(r"\d+:\d\d|\d+ min|\d+(\.\d+)? (MB|GB)|\d+\.\d+\.\d+")
 
 
 def adb(*args, check=False):
@@ -110,8 +111,8 @@ def fresh_start(apk, ready="Latest"):
         raise AssertionError("the app didn't start")
     # The system's one-time "Viewing full screen" hint would swallow the next Back press.
     adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
-    # First start: the theme picker, then (debug builds report 1.0.0) the update dialog, which
-    # comes once GitHub answers.
+    # First start: the theme picker, then the update dialog if GitHub has a newer release than
+    # this build's version (gradle.properties).
     tap("Continue", timeout=60)
     end = time.time() + 15
     while time.time() < end:

@@ -298,6 +298,7 @@
 "update_checking" = "Sprawdzanie aktualizacji…";
 "update_download_failed" = "Nie udało się pobrać aktualizacji. Spróbuj ponownie.";
 "update_downloading" = "Pobieranie aktualizacji";
+"update_from_fdroid" = "Aktualizacje przychodzą przez F-Droid.";
 "update_install" = "Aktualizuj";
 "update_later" = "Później";
 "update_up_to_date" = "Masz najnowszą wersję JW Pocket (%1$@).";

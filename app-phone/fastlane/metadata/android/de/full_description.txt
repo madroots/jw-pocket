@@ -1,0 +1,23 @@
+<p>JW Pocket ist eine Streaming-App, keine Studien-App: Videos, Musik und die Bibel zum Anhören, während der Text mitläuft.</p>
+<p><b>Kostenlos · Open Source · Werbefrei</b></p>
+<p><b>Alles, was eine Streaming-App können muss</b></p>
+<ul>
+<li><b>Macht weiter, wo du aufgehört hast</b> – Bei jedem Video, Lied und Bibelkapitel geht es genau an der richtigen Stelle weiter – auch wenn du die App zwischendurch schließt.</li>
+<li><b>Spielt im Hintergrund weiter</b> – Smartphone sperren oder App wechseln – und einfach weiterhören. Videos laufen in einem kleinen schwebenden Fenster weiter.</li>
+<li><b>Deine Sprache, deine Untertitel</b> – Ton in einer Sprache, Untertitel in einer anderen – diese Kombination findest du in keiner anderen App.</li>
+<li><b>Bedienung wie gewohnt</b> – „Als Nächstes“ mit Autoplay, Wiedergabetempo, Sleep-Timer und Qualität – genau wie in den Streaming-Apps, die du schon kennst.</li>
+<li><b>Daten sparen</b> – Videos nur anhören statt ansehen – und mobile Daten sparen</li>
+<li><b>Federleicht</b> – die ganze App hat rund 4 MB und läuft überall flüssig</li>
+</ul>
+<p><b>Die Bibel hören – Vers für Vers</b></p>
+<p>Die <i>Neue-Welt-Übersetzung</i> zum Anhören – der Text auf dem Bildschirm läuft mit.</p>
+<ul>
+<li>Genau dort weiterhören, wo du aufgehört hast</li>
+<li>Den gelesenen Vers sehen und per Fingertipp zu jedem Vers springen</li>
+<li>Sehen, welche Kapitel du schon gehört hast</li>
+<li>Ganze Bücher herunterladen und offline hören</li>
+</ul>
+<p><b>Auch im Auto dabei</b></p>
+<p>Hör dir während der Fahrt sicher die Bibel, Musik und Hörspiele an.</p>
+<p><b>Außerdem dabei</b>: Musik und Hörspiele, Sprachsuche, Hinweis bei neuen Videos, Favoriten und Verlauf</p>
+<p>Ein privates, nicht kommerzielles Projekt. Es ist Jehovas Zeugen nicht angeschlossen, wird nicht von ihnen gebilligt und steht in keiner Verbindung zu ihnen. Alle Medien gehören ihren Eigentümern und stammen aus dem öffentlichen Videoangebot von jw.org.</p>

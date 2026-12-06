@@ -1,11 +1,16 @@
 # Publishing a GitHub release (web UI or `gh release create vX.Y.Z --generate-notes`)
 # tests and builds both apps and attaches the APKs the apps update from:
-#   jw-pocket-phone.apk  (phone)
-#   jw-pocket-tv.apk     (Android TV)
+#   jw-pocket-phone.apk         (phone)
+#   jw-pocket-tv.apk            (Android TV)
+# and the same apps as F-Droid builds them (gradle -Pfdroid: F-Droid installs the updates),
+# signed with our key so F-Droid can check its own build against them:
+#   jw-pocket-phone-fdroid.apk
+#   jw-pocket-tv-fdroid.apk
 #
-# The tag is the version: vMAJOR.MINOR.PATCH -> versionName MAJOR.MINOR.PATCH,
-# versionCode MAJOR*10000 + MINOR*100 + PATCH, so each tag must be higher than
-# the last. Pre-releases build too but are never offered to installed apps.
+# The version lives in gradle.properties (appVersionName/appVersionCode): bump it, and add the
+# F-Droid changelogs (tools/fdroid_changelogs.py notes.json), in the commit the tag points at.
+# The tag must be v<appVersionName>, each one higher than the last. Pre-releases build too but
+# are never offered to installed apps.
 #
 # Signing: put a base64 keystore in the RELEASE_KEYSTORE_B64 secret (an Android
 # debug-style keystore: alias androiddebugkey, passwords "android"). Keep the
@@ -34,13 +39,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Version from tag
+      - name: Version from gradle.properties
         run: |
-          if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]{1,2})\.([0-9]{1,2})$ ]]; then
-            echo "::error::Tag '$TAG' must look like v1.2.3 (minor and patch < 100)"; exit 1
+          VERSION_NAME=$(sed -n 's/^appVersionName=//p' gradle.properties)
+          VERSION_CODE=$(sed -n 's/^appVersionCode=//p' gradle.properties)
+          if [[ "$TAG" != "v$VERSION_NAME" ]]; then
+            echo "::error::Tag '$TAG' doesn't match appVersionName=$VERSION_NAME in gradle.properties; bump it in the tagged commit"; exit 1
           fi
-          echo "VERSION_NAME=${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=$(( 10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]} ))" >> "$GITHUB_ENV"
+          for app in app-phone app-tv; do
+            [[ -f "$app/fastlane/metadata/android/en-US/changelogs/$VERSION_CODE.txt" ]] ||
+              echo "::warning::$app has no F-Droid changelog for $VERSION_CODE (tools/fdroid_changelogs.py)"
+          done
 
       - uses: actions/setup-java@v4
         with:
@@ -63,14 +72,23 @@ jobs:
           echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
 
       - name: Test and build
-        run: |
-          ./gradlew --no-daemon \
-            -PreleaseVersionCode="$VERSION_CODE" -PreleaseVersionName="$VERSION_NAME" \
-            :core:testDebugUnitTest :app-phone:assembleRelease :app-tv:assembleRelease
+        run: ./gradlew --no-daemon :core:testDebugUnitTest :app-phone:assembleRelease :app-tv:assembleRelease
 
-      - name: Attach APKs
+      - name: Collect APKs
         run: |
           mkdir -p dist
           cp app-phone/build/outputs/apk/release/app-phone-release.apk dist/jw-pocket-phone.apk
           cp app-tv/build/outputs/apk/release/app-tv-release.apk dist/jw-pocket-tv.apk
-          gh release upload "$TAG" dist/jw-pocket-phone.apk dist/jw-pocket-tv.apk --clobber
+
+      - name: F-Droid builds
+        run: |
+          ./gradlew --no-daemon -Pfdroid :app-phone:assembleRelease :app-tv:assembleRelease
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          for app in phone tv; do
+            "$APKSIGNER" sign --ks "$ANDROID_USER_HOME/debug.keystore" --ks-pass pass:android \
+              --ks-key-alias androiddebugkey --key-pass pass:android \
+              --out "dist/jw-pocket-$app-fdroid.apk" "app-$app/build/outputs/apk/release/app-$app-release-unsigned.apk"
+          done
+
+      - name: Attach APKs
+        run: gh release upload "$TAG" dist/*.apk --clobber

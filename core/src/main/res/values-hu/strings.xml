@@ -12,4 +12,5 @@
     <string name="update_up_to_date">A JW Pocket naprakész (%1$s).</string>
     <string name="update_check_failed">Nem sikerült frissítéseket keresni.</string>
     <string name="update_download_failed">Nem sikerült letölteni a frissítést. Próbáld újra.</string>
+    <string name="update_from_fdroid">A frissítések az F-Droidon keresztül érkeznek.</string>
 </resources>
