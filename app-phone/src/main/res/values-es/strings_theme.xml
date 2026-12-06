@@ -10,5 +10,6 @@
     <string name="theme_charcoal">Carbón</string>
     <string name="theme_navy">Azul marino a rayas</string>
     <string name="theme_tweed">Tweed</string>
+    <string name="theme_oxford">Azul Oxford</string>
     <string name="theme_linen">Lino</string>
 </resources>

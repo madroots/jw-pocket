@@ -128,7 +128,7 @@ private fun TabItem(
         }
     }
     val grow by animateFloatAsState(if (selected) ACTIVE_SCALE else 1f, tween(SELECT_MS), label = "grow")
-    val tint by animateColorAsState(if (selected) Pocket.Accent else Pocket.TextMuted, tween(SELECT_MS), label = "tint")
+    val tint by animateColorAsState(if (selected) Pocket.TabActive else Pocket.TabIdle, tween(SELECT_MS), label = "tint")
 
     Column(
         modifier

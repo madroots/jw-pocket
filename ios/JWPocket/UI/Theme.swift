@@ -8,7 +8,7 @@ extension Color {
 
 /// One colour theme, picked in Settings (or when the app first starts). Same colours as Android.
 enum PocketPalette: String, CaseIterable, Identifiable {
-    case charcoal, navy, tweed, linen
+    case charcoal, navy, tweed, oxford, linen
     var id: String { rawValue }
 
     var label: String { t("theme_" + rawValue) }
@@ -20,6 +20,7 @@ enum PocketPalette: String, CaseIterable, Identifiable {
         case .charcoal: return (0x0B0C10, 0x15171D, 0x1E2129, 0x282C36, 0xFF3D5A, 0xFFFFFF, 0x3DDC97, 0xF4F5F7, 0xA3A8B4, 0x6E7380, 0x3A3F4B, 0x262A33, 0xFF6B6B)
         case .navy: return (0x0A1020, 0x111A2E, 0x18233B, 0x223150, 0xE0AE4C, 0x1B1406, 0x5BD6A2, 0xF1F4FA, 0xA6B0C4, 0x6B7894, 0x34436A, 0x1E2A45, 0xFF7A7A)
         case .tweed: return (0x13110E, 0x1C1915, 0x26221C, 0x312B23, 0xE5824A, 0x1D0F06, 0x7FCB8A, 0xF6F0E7, 0xB7AC9C, 0x7E7465, 0x4A4134, 0x2E2820, 0xFF7B6B)
+        case .oxford: return (0x0B1426, 0x0E1A31, 0x12213E, 0x1A2E54, 0x5A82C4, 0xFFFFFF, 0x5BD6A2, 0xE9EFFB, 0x9CADCB, 0x6F82A5, 0x2C4170, 0x172848, 0xFF7A7A)
         case .linen: return (0xF5F2EC, 0xECE7DE, 0xE4DED2, 0xD8D0C1, 0x24457E, 0xFFFFFF, 0x2E8B57, 0x1B1E25, 0x565C68, 0x8B909A, 0xB9B1A2, 0xD6CFC1, 0xC62828)
         }
     }
@@ -40,6 +41,10 @@ enum PocketPalette: String, CaseIterable, Identifiable {
     var outline: Color { Color(hex: hexes.outline) }
     var outlineVariant: Color { Color(hex: hexes.outlineV) }
     var error: Color { Color(hex: hexes.error) }
+    /// Tab bar icons and labels that are not selected.
+    var tabIdle: Color { self == .oxford ? Color(hex: 0x9DAECD) : textMuted }
+    /// The selected tab's icon and label.
+    var tabActive: Color { self == .oxford ? .white : accent }
     var scrim: Color { Color.black.opacity(0.8) }
 
     static func of(_ key: String?) -> PocketPalette { PocketPalette(rawValue: key ?? "") ?? .charcoal }

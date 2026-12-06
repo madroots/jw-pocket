@@ -38,7 +38,7 @@ struct Settings: Codable, Equatable {
     var notifyBroadcasting: Bool = true
     var notifyNews: Bool = true
     var listenSaver: ListenSaver = .mobileData
-    /// "charcoal", "navy", "tweed", "linen"; nil = not picked yet (the app asks once).
+    /// "charcoal", "navy", "tweed", "oxford", "linen"; nil = not picked yet (the app asks once).
     var theme: String? = nil
 
     /// The two languages picked most (more recent first on a tie), English until two are used.

@@ -30,7 +30,7 @@
 - **Just listen** to save mobile data: videos play as sound only in the smallest quality.
 - **Works offline**: download videos, music and Bible books.
 - **Streaming-app comforts**: Up next, series in order, speed, sleep timer, quality, voice search, new-video alerts.
-- **Four colour themes**, **14 languages**, and the whole app is about 4 MB.
+- **Five colour themes**, **14 languages**, and the whole app is about 4 MB.
 
 **Tablets** get their own layout: tabs in a rail, and sideways the player with Up next beside it. **Android TV** gets a calm, remote-friendly version with voice search from the remote, and **Android Auto** plays the Bible, music, audio dramas and your downloads in the car.
 

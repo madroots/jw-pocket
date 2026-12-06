@@ -38,7 +38,7 @@ data class Settings(
     val notifyNews: Boolean = true,
     /** When only the sound plays (background, the car), stream the smallest quality. */
     val listenSaver: ListenSaver = ListenSaver.MobileData,
-    /** Phone colour theme ("charcoal", "navy", "tweed", "linen"); null = not picked yet (the app asks once). */
+    /** Phone colour theme ("charcoal", "navy", "tweed", "oxford", "linen"); null = not picked yet (the app asks once). */
     val theme: String? = null,
 ) {
     /** The two languages picked most (the more recent first on a tie), always at the top of language lists; English until two are used. */

@@ -1,6 +1,8 @@
 package app.jwpocket.phone.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +54,8 @@ fun ThemePickerDialog(onPicked: (PocketPalette) -> Unit) {
     Dialog(onDismissRequest = { onPicked(shown) }, properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false)) {
         BackHandler { onPicked(shown) }
         Column(
-            Modifier.padding(20.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Pocket.SurfaceHigh).padding(20.dp),
+            Modifier.padding(20.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Pocket.SurfaceHigh)
+                .verticalScroll(rememberScrollState()).padding(20.dp),
         ) {
             Text(stringResource(R.string.theme_pick_title), style = MaterialTheme.typography.headlineSmall, color = Pocket.TextPrimary)
             Spacer(Modifier.height(4.dp))
@@ -63,6 +66,8 @@ fun ThemePickerDialog(onPicked: (PocketPalette) -> Unit) {
                     pair.forEach { p ->
                         ThemeCard(p, selected = p == shown, modifier = Modifier.weight(1f)) { preview(p) }
                     }
+                    // An odd last card keeps half the width, like the others.
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
             Spacer(Modifier.height(4.dp))

@@ -10,5 +10,6 @@
     <string name="theme_charcoal">Anthrazit</string>
     <string name="theme_navy">Marine Nadelstreifen</string>
     <string name="theme_tweed">Tweed</string>
+    <string name="theme_oxford">Oxfordblau</string>
     <string name="theme_linen">Leinen</string>
 </resources>

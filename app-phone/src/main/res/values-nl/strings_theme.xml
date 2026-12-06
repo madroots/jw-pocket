@@ -10,5 +10,6 @@
     <string name="theme_charcoal">Antraciet</string>
     <string name="theme_navy">Marine krijtstreep</string>
     <string name="theme_tweed">Tweed</string>
+    <string name="theme_oxford">Oxfordblauw</string>
     <string name="theme_linen">Linnen</string>
 </resources>
