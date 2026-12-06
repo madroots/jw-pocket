@@ -196,7 +196,7 @@ struct BottomBar: View {
     }
 }
 
-/// The bottom tab bar. The tab you're on is in the accent colour, its icon filled and a little
+/// The bottom tab bar. The tab you're on is in the theme's active tab colour, its icon filled and a little
 /// bigger; a tap makes it bounce with a drop of colour splashing out (the Android "jelly").
 struct PocketTabBar: View {
     @Environment(AppModel.self) private var app
@@ -245,7 +245,7 @@ private struct TabButton: View {
                         .font(.system(size: 20, weight: selected ? .semibold : .regular))
                         .symbolEffect(.bounce, value: taps)
                         .scaleEffect(selected ? 1.18 : 1)
-                        .foregroundStyle(selected ? c.accent : c.textMuted)
+                        .foregroundStyle(selected ? c.tabActive : c.tabIdle)
                         .overlay(alignment: .topTrailing) {
                             if badge > 0 {
                                 Text("\(badge)").font(.system(size: 10, weight: .bold)).foregroundStyle(c.onAccent)
@@ -256,7 +256,7 @@ private struct TabButton: View {
                 }
                 .frame(width: 60, height: 30)
                 Text(tab.label).font(.system(size: 11, weight: selected ? .bold : .medium))
-                    .foregroundStyle(selected ? c.accent : c.textMuted).lineLimit(1).minimumScaleFactor(0.8)
+                    .foregroundStyle(selected ? c.tabActive : c.tabIdle).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())

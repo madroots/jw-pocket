@@ -36,6 +36,10 @@ enum class PocketPalette(
     val outline: Color,
     val outlineVariant: Color,
     val error: Color,
+    /** Tab bar icons and labels that are not selected. */
+    val tabIdle: Color = textMuted,
+    /** The selected tab's icon and label. */
+    val tabActive: Color = accent,
 ) {
     /** Near-black with the red accent: the original look. */
     Charcoal(
@@ -62,6 +66,16 @@ enum class PocketPalette(
         accent = Color(0xFFE5824A), onAccent = Color(0xFF1D0F06), success = Color(0xFF7FCB8A),
         textPrimary = Color(0xFFF6F0E7), textSecondary = Color(0xFFB7AC9C), textMuted = Color(0xFF7E7465),
         outline = Color(0xFF4A4134), outlineVariant = Color(0xFF2E2820), error = Color(0xFFFF7B6B),
+    ),
+
+    /** Night navy with the website's blue, like an Oxford shirt. */
+    Oxford(
+        "oxford", R.string.theme_oxford, light = false,
+        background = Color(0xFF0B1426), surface = Color(0xFF0E1A31), surfaceHigh = Color(0xFF12213E), surfaceHighest = Color(0xFF1A2E54),
+        accent = Color(0xFF5A82C4), onAccent = Color.White, success = Color(0xFF5BD6A2),
+        textPrimary = Color(0xFFE9EFFB), textSecondary = Color(0xFF9CADCB), textMuted = Color(0xFF6F82A5),
+        outline = Color(0xFF2C4170), outlineVariant = Color(0xFF172848), error = Color(0xFFFF7A7A),
+        tabIdle = Color(0xFF9DAECD), tabActive = Color.White,
     ),
 
     /** Light: cream and stone with a navy accent. */
@@ -92,6 +106,10 @@ object Pocket {
     val SurfaceHighest: Color get() = palette.surfaceHighest
     val Accent: Color get() = palette.accent
     val AccentSoft: Color get() = palette.accent.copy(alpha = 0.2f)
+    /** Tab bar icons and labels that are not selected. */
+    val TabIdle: Color get() = palette.tabIdle
+    /** The selected tab's icon and label. */
+    val TabActive: Color get() = palette.tabActive
     /** Text and icons on [Accent]. */
     val OnAccent: Color get() = palette.onAccent
     /** The accent over a darkened picture: a light theme's dark accent would vanish there. */

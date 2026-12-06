@@ -11,5 +11,6 @@
     <string name="theme_charcoal">Charcoal</string>
     <string name="theme_navy">Navy pinstripe</string>
     <string name="theme_tweed">Tweed</string>
+    <string name="theme_oxford">Oxford blue</string>
     <string name="theme_linen">Linen</string>
 </resources>

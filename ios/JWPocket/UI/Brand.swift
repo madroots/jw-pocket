@@ -10,7 +10,7 @@ struct ThemePickerView: View {
         let c = shown
         ZStack {
             Color.black.opacity(0.55).ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 0) {
+            let card = VStack(alignment: .leading, spacing: 0) {
                 Text(t("theme_pick_title")).font(.pHeadlineSmall).foregroundStyle(c.textPrimary)
                 Text(t("theme_pick_body")).font(.pBody).foregroundStyle(c.textSecondary).padding(.top, 4).padding(.bottom, 16)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -32,6 +32,11 @@ struct ThemePickerView: View {
             }
             .padding(20)
             .background(c.surfaceHigh, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            // Five themes don't fit a small iPhone's height: then the card scrolls.
+            ViewThatFits(in: .vertical) {
+                card
+                ScrollView { card }.scrollBounceBehavior(.basedOnSize)
+            }
             .padding(20)
         }
         .onAppear { shown = app.palette }
