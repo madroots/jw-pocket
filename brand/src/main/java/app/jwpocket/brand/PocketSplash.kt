@@ -15,9 +15,9 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
 
 /**
- * The launch sequence: the system splash (the icon on the suit color), then
+ * The launch sequence: the system splash (the icon's mark on navy), then
  * [Overlay] takes over from the exact spot the system drew the icon and plays
- * the pop-out animation over the app, which is already composed underneath.
+ * the book animation over the app, which is already composed underneath.
  *
  * The overlay starts with the activity's first frame, so it also plays where
  * the system shows no splash (Android TV); when the system splash does exit,
@@ -40,7 +40,7 @@ class PocketSplash private constructor(play: Boolean, private val onDone: () -> 
     fun Overlay() {
         if (!playing) return
         key(run) {
-            PopOutSplash(
+            BookSplash(
                 icon = icon,
                 onFirstFrame = { leaving?.remove(); leaving = null },
                 onFinished = ::finish,

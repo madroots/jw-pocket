@@ -37,12 +37,15 @@ so new Swift files need no project edits.
 - Debug builds take `-shotTheme <theme> -shotTab <tab>` (and `-shotRoute settings`) to open a page
   for the workflow's screenshots.
 
-## Regenerate the translations and the icon
+## Regenerate the translations; the icon
 
 The translations come straight from the Android app's `strings.xml` files (run from this `ios/` folder):
 
     python3 -I tools/convert_strings.py .. JWPocket/Resources
-    python3 -I tools/make_icon.py JWPocket/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+
+The app icon (`AppIcon.appiconset`: default, dark and tinted) comes as finished files from the icon
+package (C6 "Flat", built from one VectorCraft master); replace the files, don't edit them. The splash
+draws the same mark in code (`PocketMark` in `UI/Brand.swift`).
 
 No Mac? The **iOS** GitHub workflow builds the app on a cloud Mac at every change in `ios/`: once for the
 simulator (does it compile?) and once unsigned for iPhones. The unsigned `.ipa` is kept with the run;

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- System splash background: the middle of the icon's suit-fabric gradient. PopOutSplash.kt starts from it. -->
-    <color name="brand_splash_background">#FF1D2234</color>
+    <!-- System splash background: the icon's navy, so the splash and the launcher icon match. BookSplash.kt starts from it. -->
+    <color name="brand_splash_background">#FF1F2B4D</color>
 </resources>

@@ -77,93 +77,91 @@ private struct ThemeCard: View {
     }
 }
 
-/// The launcher icon drawn in SwiftUI: a phone in a navy pinstripe suit's breast pocket.
-struct PocketIcon: View {
-    /// 0 = in the pocket, 1 = popped out and flying at you.
-    var pop: CGFloat = 0
+/// The app icon's mark drawn in SwiftUI: an open book under a brass play button
+/// (the paths of the icon's 1024-unit master, `ios.svg`). [press] scales the play button.
+struct PocketMark: View, Animatable {
+    var press: CGFloat = 1
+    var lift: CGFloat = 0
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(press, lift) }
+        set { press = newValue.first; lift = newValue.second }
+    }
 
     var body: some View {
-        GeometryReader { g in
-            let u = min(g.size.width, g.size.height) / 108
-            ZStack(alignment: .topLeading) {
-                LinearGradient(colors: [Color(hex: 0x283048), Color(hex: 0x121521)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                // Pinstripes
-                Path { p in for i in stride(from: 3.0, to: 108, by: 7) { p.move(to: CGPoint(x: i * u, y: 0)); p.addLine(to: CGPoint(x: i * u, y: 108 * u)) } }
-                    .stroke(Color.white.opacity(0.07), lineWidth: 0.6 * u)
-                // Lapel
-                Path { p in p.move(to: .zero); p.addLine(to: CGPoint(x: 22 * u, y: 0)); p.addLine(to: CGPoint(x: 0, y: 58 * u)); p.closeSubpath() }
-                    .fill(LinearGradient(colors: [Color(hex: 0x323B57), Color(hex: 0x232A3F)], startPoint: .leading, endPoint: .trailing))
-                // Phone, hidden below the pocket mouth until it pops out.
-                phone(u)
-                    .rotationEffect(.degrees(Double(-8 * (1 - pop))), anchor: UnitPoint(x: 0.5, y: 49.5 / 108))
-                    .offset(y: -pop * 30 * u)
-                    .scaleEffect(1 + pop * 1.6, anchor: UnitPoint(x: 0.5, y: 0.45))
-                    .mask(alignment: .topLeading) {
-                        Path { p in
-                            p.move(to: .zero); p.addLine(to: CGPoint(x: 108 * u, y: 0))
-                            p.addLine(to: CGPoint(x: 108 * u, y: (57.81 + pop * 60) * u)); p.addLine(to: CGPoint(x: 0, y: (68.19 + pop * 60) * u)); p.closeSubpath()
-                        }
-                    }
-                // Pocket welt
-                welt(u).opacity(Double(1 - pop))
-            }
-            .frame(width: 108 * u, height: 108 * u)
-        }
-        .aspectRatio(1, contentMode: .fit)
-    }
-
-    private func phone(_ u: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 5 * u).fill(Color(hex: 0x0B0C10)).frame(width: 28 * u, height: 46 * u).offset(x: 40 * u, y: 26.5 * u)
-            RoundedRectangle(cornerRadius: 3.4 * u).fill(Color(hex: 0xFF3D5A)).frame(width: 24 * u, height: 42 * u).offset(x: 42 * u, y: 28.5 * u)
-            Image(systemName: "play.fill").font(.system(size: 9 * u)).foregroundStyle(.white).offset(x: 51.3 * u, y: 38.6 * u)
-            Capsule().fill(Color(hex: 0x0B0C10)).frame(width: 8 * u, height: 1.6 * u).offset(x: 50 * u, y: 30.5 * u)
-        }
-        .frame(width: 108 * u, height: 108 * u, alignment: .topLeading)
-    }
-
-    private func welt(_ u: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
-            quad(u, [(28.6, 68.1), (80.6, 63.1), (81.4, 71.3), (29.4, 76.3)]).fill(Color.black.opacity(0.35))
-            quad(u, [(28, 65.5), (80, 60.5), (80.8, 68.7), (28.8, 73.7)]).fill(Color(hex: 0x2F3852))
-            quad(u, [(28, 65.5), (80, 60.5), (80.15, 62.1), (28.15, 67.1)]).fill(Color.white.opacity(0.18))
-            Path { p in p.move(to: CGPoint(x: 30.5 * u, y: 67.7 * u)); p.addLine(to: CGPoint(x: 76.5 * u, y: 63.25 * u)) }
-                .stroke(Color.white.opacity(0.45), style: StrokeStyle(lineWidth: 0.8 * u, lineCap: .round, dash: [1.87 * u, 1.53 * u]))
+        Canvas { ctx, size in
+            let u = min(size.width, size.height) / 1024
+            ctx.translateBy(x: (size.width - 1024 * u) / 2, y: (size.height - 1024 * u) / 2)
+            ctx.scaleBy(x: u, y: u)
+            var pages = ctx
+            pages.translateBy(x: 0, y: lift)
+            pages.fill(Self.page(spine: 502.72, outer: 240.56), with: .color(Color(hex: 0xFFF8EA)))
+            pages.fill(Self.page(spine: 521.28, outer: 783.44), with: .color(Color(hex: 0xF1E6D2)))
+            var play = ctx
+            play.translateBy(x: 512, y: 361.2)
+            play.scaleBy(x: press, y: press)
+            play.translateBy(x: -512, y: -361.2)
+            play.fill(Path(ellipseIn: CGRect(x: 375.12, y: 224.32, width: 273.76, height: 273.76)), with: .color(Color(hex: 0xF2B850)))
+            play.fill(Self.triangle, with: .color(Color(hex: 0x1F2B4D)))
         }
     }
 
-    private func quad(_ u: CGFloat, _ pts: [(CGFloat, CGFloat)]) -> Path {
-        Path { p in
-            p.move(to: CGPoint(x: pts[0].0 * u, y: pts[0].1 * u))
-            for q in pts.dropFirst() { p.addLine(to: CGPoint(x: q.0 * u, y: q.1 * u)) }
-            p.closeSubpath()
-        }
+    /// One page: from the spine out to [outer], the top and bottom edges curving up towards the spine.
+    private static func page(spine: CGFloat, outer: CGFloat) -> Path {
+        // The left page's control points, mirrored for the right one.
+        let d: (CGFloat) -> CGFloat = { x in spine + (x - 502.72) * (outer < spine ? 1 : -1) }
+        var p = Path()
+        p.move(to: CGPoint(x: spine, y: 574.64))
+        p.addCurve(to: CGPoint(x: outer, y: 530.56), control1: CGPoint(x: d(433.12), y: 523.6), control2: CGPoint(x: d(326.4), y: 509.68))
+        p.addLine(to: CGPoint(x: outer, y: 757.92))
+        p.addCurve(to: CGPoint(x: spine, y: 802), control1: CGPoint(x: d(326.4), y: 737.04), control2: CGPoint(x: d(433.12), y: 748.64))
+        p.closeSubpath()
+        return p
     }
+
+    private static let triangle: Path = {
+        var p = Path()
+        p.move(to: CGPoint(x: 484.05, y: 304.13))
+        p.addLine(to: CGPoint(x: 572.58, y: 353.31))
+        p.addCurve(to: CGPoint(x: 572.58, y: 369.09), control1: CGPoint(x: 581.38, y: 358.2), control2: CGPoint(x: 581.38, y: 364.2))
+        p.addLine(to: CGPoint(x: 484.05, y: 418.27))
+        p.addCurve(to: CGPoint(x: 469.85, y: 409.92), control1: CGPoint(x: 475.24, y: 423.16), control2: CGPoint(x: 469.85, y: 419.99))
+        p.addLine(to: CGPoint(x: 469.85, y: 312.48))
+        p.addCurve(to: CGPoint(x: 484.05, y: 304.13), control1: CGPoint(x: 469.85, y: 302.41), control2: CGPoint(x: 475.24, y: 299.24))
+        p.closeSubpath()
+        return p
+    }()
 }
 
-/// The launch animation: the phone pops out of the pocket and flies at you until its screen
-/// becomes the app. Skipped when Reduce Motion is on.
+/// The launch animation: on the icon's navy, the play button presses in and pops, the pages
+/// lift, then the mark grows and fades into the app. Skipped when Reduce Motion is on.
 struct SplashView: View {
     let onDone: () -> Void
-    @State var pop: CGFloat = 0
+    @State var press: CGFloat = 1
+    @State var lift: CGFloat = 0
+    @State var grow: CGFloat = 1
     @State var fade = 1.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
-            Color(hex: 0x121521).ignoresSafeArea()
-            PocketIcon(pop: pop).frame(width: 180, height: 180).clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-                .scaleEffect(1 + pop * 3)
+            Color(hex: 0x1F2B4D).ignoresSafeArea()
+            PocketMark(press: press, lift: lift).frame(width: 200, height: 200).scaleEffect(grow)
         }
         .opacity(fade)
         .allowsHitTesting(fade > 0.5)
         .task {
             if reduceMotion { onDone(); return }
-            try? await Task.sleep(nanoseconds: 250_000_000)
-            withAnimation(.easeIn(duration: 0.55)) { pop = 1 }
-            try? await Task.sleep(nanoseconds: 400_000_000)
-            withAnimation(.easeOut(duration: 0.25)) { fade = 0 }
-            try? await Task.sleep(nanoseconds: 260_000_000)
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            withAnimation(.easeInOut(duration: 0.1)) { press = 0.86 }
+            withAnimation(.easeInOut(duration: 0.32)) { lift = -20 }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.45)) { press = 1 }
+            try? await Task.sleep(nanoseconds: 220_000_000)
+            withAnimation(.easeInOut(duration: 0.3)) { lift = 0 }
+            withAnimation(.easeIn(duration: 0.4)) { grow = 1.6 }
+            withAnimation(.easeOut(duration: 0.35)) { fade = 0 }
+            try? await Task.sleep(nanoseconds: 380_000_000)
             onDone()
         }
     }
