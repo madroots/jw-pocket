@@ -6,7 +6,7 @@
         <item name="android:colorAccent">#FFFF3D5A</item>
     </style>
 
-    <!-- Launch: the system splash (icon on the suit color), then MainActivity plays the pop-out animation. -->
+    <!-- Launch: the system splash (the icon's mark on navy), then MainActivity plays the book animation. -->
     <style name="Theme.JwPocketTv.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/brand_splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>

@@ -1,33 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="JW Pocket">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#283048"/>
-      <stop offset="1" stop-color="#121521"/>
-    </linearGradient>
-    <linearGradient id="lapel" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#323B57"/>
-      <stop offset="1" stop-color="#232A3F"/>
-    </linearGradient>
-    <clipPath id="pocket"><path d="M0,68.19L108,57.81L108,0L0,0Z"/></clipPath>
-    <clipPath id="round"><rect width="108" height="108" rx="24"/></clipPath>
-  </defs>
-  <g clip-path="url(#round)">
-    <rect width="108" height="108" fill="url(#bg)"/>
-    <path stroke="#ffffff" stroke-opacity=".07" stroke-width=".6" d="M3,0V108M10,0V108M17,0V108M24,0V108M31,0V108M38,0V108M45,0V108M52,0V108M59,0V108M66,0V108M73,0V108M80,0V108M87,0V108M94,0V108M101,0V108"/>
-    <path d="M0,0L22,0L0,58Z" fill="url(#lapel)"/>
-    <path d="M22,0L0,58" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
-    <g clip-path="url(#pocket)">
-      <g transform="rotate(-8 54 49.5)">
-        <path fill="#0B0C10" d="M45,26.5H63A5,5 0,0 1 68,31.5V67.5A5,5 0,0 1 63,72.5H45A5,5 0,0 1 40,67.5V31.5A5,5 0,0 1 45,26.5Z"/>
-        <path fill="#FF3D5A" d="M45.4,28.5H62.6A3.4,3.4 0,0 1 66,31.9V67.1A3.4,3.4 0,0 1 62.6,70.5H45.4A3.4,3.4 0,0 1 42,67.1V31.9A3.4,3.4 0,0 1 45.4,28.5Z"/>
-        <path fill="#fff" d="M51.27,39.80Q51.27,38.00 52.84,38.89L59.39,42.61Q60.95,43.50 59.39,44.39L52.84,48.11Q51.27,49.00 51.27,47.20Z"/>
-        <path fill="#0B0C10" d="M50.8,30.5H57.2A0.8,0.8 0,0 1 58,31.3V31.3A0.8,0.8 0,0 1 57.2,32.1H50.8A0.8,0.8 0,0 1 50,31.3V31.3A0.8,0.8 0,0 1 50.8,30.5Z"/>
-      </g>
-    </g>
-    <path fill="#000" fill-opacity=".35" d="M28.6,68.1L80.6,63.1L81.4,71.3L29.4,76.3Z"/>
-    <path fill="#2F3852" d="M28,65.5L80,60.5L80.8,68.7L28.8,73.7Z"/>
-    <path fill="#fff" fill-opacity=".18" d="M28,65.5L80,60.5L80.15,62.1L28.15,67.1Z"/>
-    <path fill="#000" fill-opacity=".45" d="M28,65.1L80,60.1L80,61.5L28,66.5Z"/>
-    <path fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8" stroke-linecap="round" d="M30.50,67.70L32.37,67.52M33.89,67.37L35.76,67.19M37.29,67.04L39.15,66.86M40.68,66.71L42.54,66.53M44.07,66.39L45.94,66.20M47.46,66.06L49.33,65.88M50.86,65.73L52.72,65.55M54.25,65.40L56.12,65.22M57.64,65.07L59.51,64.89M61.04,64.74L62.90,64.56M64.43,64.41L66.29,64.23M67.82,64.09L69.69,63.91M71.21,63.76L73.08,63.58M74.61,63.43L76.47,63.25"/>
+  <defs><clipPath id="r"><rect width="108" height="108" rx="24.00"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <path fill="#1f2b4d" d="M0 0 L108 0 L108 108 L0 108 Z"/>
+    <path fill="#fff8ea" d="M53.021 60.607 C45.681 55.223 34.425 53.755 25.372 55.957 L25.372 79.937 C34.425 77.735 45.681 78.958 53.021 84.586 Z"/>
+    <path fill="#f1e6d2" d="M54.979 60.607 C62.319 55.223 73.575 53.755 82.628 55.957 L82.628 79.937 C73.575 77.735 62.319 78.958 54.979 84.586 Z"/>
+    <path fill="#f2b850" d="M68.437 38.095 C68.437 46.069 61.973 52.532 54 52.532 C46.027 52.532 39.563 46.069 39.563 38.095 C39.563 30.122 46.027 23.659 54 23.659 C61.973 23.659 68.437 30.122 68.437 38.095 Z"/>
+    <path fill="#1f2b4d" d="M51.052 32.076 L60.389 37.263 C61.317 37.779 61.317 38.412 60.389 38.927 L51.052 44.114 C50.123 44.63 49.554 44.296 49.554 43.234 L49.554 32.957 C49.554 31.895 50.123 31.56 51.052 32.076 Z"/>
   </g>
 </svg>

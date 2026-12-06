@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- JW Pocket C6 brand colours. brand_splash_background = the icon background, so the
+         system splash and the launcher icon match. -->
+    <color name="jwp_navy">#FF1F2B4D</color>
+    <color name="jwp_brass">#FFF2B850</color>
+    <color name="jwp_page">#FFFFF8EA</color>
+    <color name="jwp_page_shade">#FFF1E6D2</color>
+    <color name="ic_launcher_background">#FF1F2B4D</color>
+</resources>

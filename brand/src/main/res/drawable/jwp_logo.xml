@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full square logo (navy tile with the mark), for in-app use; clip it yourself. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FF1F2B4D"
+        android:pathData="M0 0 L108 0 L108 108 L0 108 Z" />
+    <path android:fillColor="#FFFFF8EA"
+        android:pathData="M53.021 60.607 C45.681 55.223 34.425 53.755 25.372 55.957 L25.372 79.937 C34.425 77.735 45.681 78.958 53.021 84.586 Z" />
+    <path android:fillColor="#FFF1E6D2"
+        android:pathData="M54.979 60.607 C62.319 55.223 73.575 53.755 82.628 55.957 L82.628 79.937 C73.575 77.735 62.319 78.958 54.979 84.586 Z" />
+    <path android:fillColor="#FFF2B850"
+        android:pathData="M68.437 38.095 C68.437 46.069 61.973 52.532 54 52.532 C46.027 52.532 39.563 46.069 39.563 38.095 C39.563 30.122 46.027 23.659 54 23.659 C61.973 23.659 68.437 30.122 68.437 38.095 Z" />
+    <path android:fillColor="#FF1F2B4D"
+        android:pathData="M51.052 32.076 L60.389 37.263 C61.317 37.779 61.317 38.412 60.389 38.927 L51.052 44.114 C50.123 44.63 49.554 44.296 49.554 43.234 L49.554 32.957 C49.554 31.895 50.123 31.56 51.052 32.076 Z" />
+</vector>

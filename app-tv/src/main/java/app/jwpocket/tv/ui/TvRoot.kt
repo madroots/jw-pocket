@@ -51,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -301,7 +302,7 @@ private fun Sidebar(dests: List<Dest>, current: Dest, activeDownloads: Int, onSe
             item {
                 // The logo over the icons; the name joins it while the sidebar is open.
                 Row(Modifier.padding(start = 25.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(app.jwpocket.brand.R.drawable.pocket_logo), null, Modifier.size(32.dp))
+                    Image(painterResource(app.jwpocket.brand.R.drawable.jwp_logo), null, Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)))
                     if (focused) {
                         Spacer(Modifier.width(12.dp))
                         Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1)

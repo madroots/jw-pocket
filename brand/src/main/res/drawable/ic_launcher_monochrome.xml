@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed (monochrome) icon: phone outline with its play button, in the pocket. -->
+<!-- Themed (monochrome) icon, Android 13+: book and play button, the triangle cut out. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group>
-        <clip-path android:pathData="M0,66.79L108,56.41L108,0L0,0Z" />
-        <group android:pivotX="54" android:pivotY="49.5" android:rotation="-8">
-            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M45,26.5H63A5,5 0,0 1 68,31.5V67.5A5,5 0,0 1 63,72.5H45A5,5 0,0 1 40,67.5V31.5A5,5 0,0 1 45,26.5ZM45.4,28.5H62.6A3.4,3.4 0,0 1 66,31.9V67.1A3.4,3.4 0,0 1 62.6,70.5H45.4A3.4,3.4 0,0 1 42,67.1V31.9A3.4,3.4 0,0 1 45.4,28.5Z" />
-            <path android:fillColor="#FFFFFFFF" android:pathData="M51.27,39.80Q51.27,38.00 52.84,38.89L59.39,42.61Q60.95,43.50 59.39,44.39L52.84,48.11Q51.27,49.00 51.27,47.20Z" />
-        </group>
-    </group>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M28,65.5L80,60.5L80.8,68.7L28.8,73.7Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M54 59.695 C47.672 55.055 37.969 53.789 30.164 55.688 L30.164 76.359 C37.969 74.461 47.672 75.516 54 80.367 Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M54 59.695 C60.328 55.055 70.031 53.789 77.836 55.688 L77.836 76.359 C70.031 74.461 60.328 75.516 54 80.367 Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M41.555 40.289 C41.555 33.416 47.127 27.844 54 27.844 C60.873 27.844 66.445 33.416 66.445 40.289 C66.445 47.162 60.873 52.734 54 52.734 C47.127 52.734 41.555 47.162 41.555 40.289 Z M50.167 35.859 L50.167 44.719 C50.167 45.634 50.658 45.923 51.458 45.478 L59.509 41.006 C60.308 40.561 60.308 40.017 59.509 39.572 L51.458 35.1 C50.658 34.655 50.167 34.944 50.167 35.859 Z" />
 </vector>
