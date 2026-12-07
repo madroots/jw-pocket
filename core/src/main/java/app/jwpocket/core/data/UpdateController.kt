@@ -25,7 +25,8 @@ data class UpdateUiState(
 
 /** The self-update flow both apps share: check, offer, download, install. */
 class UpdateController(
-    private val updates: UpdateRepository,
+    /** Null in F-Droid builds: F-Droid installs the updates, so the app never checks GitHub. */
+    private val updates: UpdateRepository?,
     private val installer: UpdateInstaller,
     private val text: AppText,
     private val scope: CoroutineScope,
@@ -37,6 +38,10 @@ class UpdateController(
     val state: StateFlow<UpdateUiState> = _state.asStateFlow()
 
     fun check(manual: Boolean = false) {
+        if (updates == null) {
+            if (manual && !installer.openStorePage()) _state.update { it.copy(message = text.get(R.string.update_from_fdroid)) }
+            return
+        }
         scope.launch {
             if (manual) _state.update { it.copy(message = text.get(R.string.update_checking)) }
             updates.check(currentVersion, appLanguage())

@@ -39,11 +39,11 @@ import java.util.concurrent.TimeUnit
  * Everything the apps share, created once per process. Plain constructor
  * wiring: no reflection, nothing to slow down start-up.
  *
- * @param updateRepo GitHub "owner/name" the app updates itself from.
+ * @param updateRepo GitHub "owner/name" the app updates itself from; null in F-Droid builds, which F-Droid updates.
  * @param updateApk  release asset name of this app's APK.
  * @param versionName the running app's version, to compare with releases.
  */
-class CoreGraph(context: Context, updateRepo: String, updateApk: String, versionName: String) {
+class CoreGraph(context: Context, updateRepo: String?, updateApk: String, versionName: String) {
 
     private val appContext = context.applicationContext
 
@@ -69,7 +69,7 @@ class CoreGraph(context: Context, updateRepo: String, updateApk: String, version
     val progress by lazy { ProgressRepository(database.progress(), appScope) }
     val favorites by lazy { FavoritesRepository(database.favorites(), appScope) }
     val updates = UpdateController(
-        UpdateRepository(api, updateRepo, updateApk), UpdateInstaller(appContext, http), text, appScope, versionName,
+        updateRepo?.let { UpdateRepository(api, it, updateApk) }, UpdateInstaller(appContext, http), text, appScope, versionName,
         appLanguage = { AppLanguage.effective(settings.current.appLanguage) },
     )
     val network = NetworkMonitor(appContext)

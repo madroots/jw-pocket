@@ -13,4 +13,5 @@
     <string name="update_up_to_date">Você já tem a versão mais recente do JW Pocket (%1$s).</string>
     <string name="update_check_failed">Não foi possível verificar se há atualizações.</string>
     <string name="update_download_failed">Falha ao baixar a atualização. Tente novamente.</string>
+    <string name="update_from_fdroid">As atualizações chegam pelo F-Droid.</string>
 </resources>

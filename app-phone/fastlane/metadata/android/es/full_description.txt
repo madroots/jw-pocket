@@ -1,0 +1,23 @@
+<p>JW Pocket es una app para ver y escuchar, no para estudiar: la videoteca, la música y la Biblia leída en voz alta, con cada versículo en pantalla a medida que se lee.</p>
+<p><b>Gratis · Código abierto · Sin anuncios</b></p>
+<p><b>Todo lo que esperas de una app de streaming</b></p>
+<ul>
+<li><b>Siempre sabe por dónde ibas</b> – Cada video, canción y capítulo continúa donde lo dejaste, incluso después de cerrar la app.</li>
+<li><b>Sigue sonando en segundo plano</b> – Bloquea el teléfono o cambia de app sin dejar de escuchar. Los videos se reducen a una ventana flotante.</li>
+<li><b>Elige el idioma que prefieras</b> – Escucha un video en un idioma con subtítulos en otro: una combinación que no encontrarás en ninguna otra app.</li>
+<li><b>Los controles que ya conoces</b> – “A continuación”, velocidad, temporizador y calidad: igual que en las apps de streaming que ya usas.</li>
+<li><b>Ahorra datos</b> – escucha los videos en vez de verlos y gasta menos datos</li>
+<li><b>Ligera y rápida</b> – toda la app pesa unos 4 MB y va fluida en cualquier equipo</li>
+</ul>
+<p><b>Escucha la Biblia versículo a versículo</b></p>
+<p>La <i>Traducción del Nuevo Mundo</i> leída en voz alta, mientras el texto en pantalla sigue la lectura.</p>
+<ul>
+<li>Retoma la lectura donde la dejaste</li>
+<li>El versículo que se lee aparece resaltado; toca cualquiera para saltar a él</li>
+<li>Lleva la cuenta de los capítulos que has escuchado</li>
+<li>Descarga libros completos para escucharlos sin conexión</li>
+</ul>
+<p><b>Contigo en cada viaje</b></p>
+<p>Escucha la Biblia, música y obras teatrales en audio con seguridad mientras conduces.</p>
+<p><b>También incluye</b>: Música y obras teatrales en audio, Búsqueda por voz, Avisos de videos nuevos, Favoritos e historial</p>
+<p>Proyecto personal sin fines comerciales. No está afiliado a los testigos de Jehová, ni cuenta con su respaldo, ni tiene relación alguna con ellos. Todo el contenido pertenece a sus propietarios y procede del servicio público de videos de jw.org.</p>

@@ -298,6 +298,7 @@
 "update_checking" = "Zoeken naar updates…";
 "update_download_failed" = "Downloaden van update mislukt. Probeer het opnieuw.";
 "update_downloading" = "Update wordt gedownload";
+"update_from_fdroid" = "Updates komen via F-Droid.";
 "update_install" = "Updaten";
 "update_later" = "Later";
 "update_up_to_date" = "JW Pocket is up-to-date (%1$@).";

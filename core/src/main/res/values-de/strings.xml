@@ -14,4 +14,5 @@
     <string name="update_up_to_date">JW Pocket ist auf dem neuesten Stand (%1$s).</string>
     <string name="update_check_failed">Suche nach Updates fehlgeschlagen.</string>
     <string name="update_download_failed">Download des Updates fehlgeschlagen. Bitte erneut versuchen.</string>
+    <string name="update_from_fdroid">Updates kommen über F-Droid.</string>
 </resources>

@@ -16,3 +16,13 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew --no-daemon :core:testDebugUnitTest :app-phone:assembleDebug :app-tv:assembleDebug
+      # The F-Droid builds (see app-phone/build.gradle.kts) must build too, without the app's own installer.
+      - name: F-Droid builds
+        run: |
+          ./gradlew --no-daemon -Pfdroid :app-phone:assembleDebug :app-tv:assembleDebug
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          for apk in app-phone/build/outputs/apk/debug/app-phone-debug.apk app-tv/build/outputs/apk/debug/app-tv-debug.apk; do
+            if "$AAPT2" dump permissions "$apk" | grep -q REQUEST_INSTALL_PACKAGES; then
+              echo "::error::$apk (F-Droid build) still asks for REQUEST_INSTALL_PACKAGES"; exit 1
+            fi
+          done

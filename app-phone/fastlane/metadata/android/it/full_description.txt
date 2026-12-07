@@ -1,0 +1,23 @@
+<p>JW Pocket serve a guardare e ascoltare, non a studiare: video, musica e la Bibbia letta ad alta voce, con il testo che segue la lettura versetto per versetto.</p>
+<p><b>Gratis · Open source · Senza pubblicità</b></p>
+<p><b>Tutto quello che ti aspetti da un’app di streaming</b></p>
+<ul>
+<li><b>Riprende da dove eri rimasto</b> – Ogni video, brano e capitolo riparte dal punto giusto, anche se chiudi l’app.</li>
+<li><b>Continua anche in background</b> – Blocca il telefono o passa a un’altra app e continua ad ascoltare. I video possono continuare in una piccola finestra mobile.</li>
+<li><b>Guarda nella lingua che preferisci</b> – Ascolta un video in una lingua con i sottotitoli in un’altra: una combinazione che non trovi altrove.</li>
+<li><b>I comandi che conosci già</b> – Prossimo video in automatico, velocità, timer di spegnimento e qualità: proprio come nelle app di streaming che usi ogni giorno.</li>
+<li><b>Risparmio dati</b> – ascolta i video senza guardarli e risparmia dati mobili</li>
+<li><b>Leggerissima</b> – circa 4 MB in tutto, fluida su qualsiasi dispositivo</li>
+</ul>
+<p><b>Ascolta la Bibbia versetto per versetto</b></p>
+<p>La <i>Traduzione del Nuovo Mondo</i> letta ad alta voce, con il testo sullo schermo che segue la lettura.</p>
+<ul>
+<li>Riprendi esattamente da dove eri rimasto</li>
+<li>Il versetto in lettura è evidenziato: toccane un altro per passarci subito</li>
+<li>Vedi quali capitoli hai già ascoltato</li>
+<li>Scarica libri interi e ascoltali offline</li>
+</ul>
+<p><b>La tua compagna di viaggio</b></p>
+<p>Ascolta la Bibbia, la musica e i drammi biblici in tutta sicurezza mentre guidi.</p>
+<p><b>E in più</b>: Musica e drammi biblici, Ricerca vocale, Notifiche sui nuovi video, Preferiti e cronologia</p>
+<p>Progetto personale e non commerciale. Non è affiliato né collegato ai Testimoni di Geova, né da loro approvato. Tutti i contenuti appartengono ai rispettivi proprietari e provengono dal servizio video pubblico di jw.org.</p>

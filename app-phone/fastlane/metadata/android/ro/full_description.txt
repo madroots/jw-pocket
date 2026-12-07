@@ -1,0 +1,23 @@
+<p>JW Pocket e o aplicație de streaming, nu de studiu: îți aduce biblioteca video, muzica și Biblia audio, cu textul versetelor afișat pe măsură ce sunt citite.</p>
+<p><b>Gratuit · Open source · Fără reclame</b></p>
+<p><b>Tot ce aștepți de la o aplicație de streaming</b></p>
+<ul>
+<li><b>Continui de unde ai rămas</b> – Fiecare videoclip, cântare și capitol ține minte unde ai rămas, chiar și după ce închizi aplicația.</li>
+<li><b>Continuă redarea în fundal</b> – Blochezi telefonul sau treci în altă aplicație și asculți în continuare. Videoclipurile pot rula într-o fereastră mică, flotantă.</li>
+<li><b>Vizionează în limba preferată</b> – Ascultă un videoclip într-o limbă și citește subtitrările în alta — o combinație pe care n-o găsești în nicio altă aplicație.</li>
+<li><b>Totul e unde te aștepți să fie</b> – Lista „Urmează”, viteza de redare, temporizatorul de somn și calitatea — exact ca în aplicațiile de streaming pe care le folosești deja.</li>
+<li><b>Consum redus</b> – ascultă videoclipurile fără imagine și economisești date</li>
+<li><b>Mică și rapidă</b> – are cam 4 MB și merge fluid pe orice dispozitiv</li>
+</ul>
+<p><b>Ascultă Biblia, verset cu verset</b></p>
+<p><i>Traducerea lumii noi</i> în format audio, cu textul care se derulează pe ecran odată cu lectura.</p>
+<ul>
+<li>Continuă exact de unde ai rămas</li>
+<li>Vezi versetul citit și atinge orice verset ca să sari la el</li>
+<li>Ține evidența capitolelor ascultate din fiecare carte</li>
+<li>Descarcă cărți întregi și ascultă fără internet</li>
+</ul>
+<p><b>Te însoțește la drum</b></p>
+<p>Ascultă Biblia, muzică și drame audio în siguranță, la volan.</p>
+<p><b>Alte funcții incluse</b>: Muzică și drame audio, Căutare vocală, Alerte pentru videoclipuri noi, Favorite și istoric</p>
+<p>Proiect personal, necomercial. Nu este afiliat cu Martorii lui Iehova, nu este aprobat de aceștia și nu are nicio legătură cu ei. Toate materialele aparțin proprietarilor lor și provin din serviciul video public de pe jw.org.</p>
