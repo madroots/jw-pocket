@@ -1,0 +1,1 @@
+- Groundwork for an F-Droid version; no visible changes
