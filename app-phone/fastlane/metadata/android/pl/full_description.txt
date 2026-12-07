@@ -1,5 +1,5 @@
-<p>JW Pocket to aplikacja streamingowa, a nie narzędzie do studium: biblioteka filmów, muzyka i Biblia czytana na głos z tekstem wersetów wyświetlanym na bieżąco.</p>
-<p><b>Za darmo · Open source · Bez reklam</b></p>
+<p>JW Pocket przynosi pokarm duchowy do twojego telefonu: filmy, muzykę i słuchowiska oraz Biblię czytaną na głos, z tekstem wersetów, który podąża za czytaniem. To aplikacja do odtwarzania, a nie narzędzie do studium.</p>
+<p><b>Za darmo · Open source · Bez reklam · Bez konta</b></p>
 <p><b>Wszystko, czego oczekujesz od aplikacji streamingowej</b></p>
 <ul>
 <li><b>Zawsze od ostatniego miejsca</b> – Każdy film, każda pieśń i każdy rozdział Biblii rusza od zapamiętanego miejsca — nawet po zamknięciu aplikacji.</li>
@@ -7,17 +7,17 @@
 <li><b>Oglądaj w swoim języku</b> – Dźwięk w jednym języku, napisy w innym — takiego połączenia nie znajdziesz w żadnej innej aplikacji.</li>
 <li><b>Sterowanie, które już znasz</b> – Następne w kolejce, szybkość odtwarzania, wyłącznik czasowy i jakość — tak jak w aplikacjach streamingowych, których używasz na co dzień.</li>
 <li><b>Mniej danych</b> – słuchaj filmów zamiast je oglądać i zużywaj mniej danych</li>
+<li><b>Działa offline</b> – pobieraj filmy, muzykę i całe księgi Biblii.</li>
 <li><b>Mała i szybka</b> – cała aplikacja waży ok. 4 MB, płynna na każdym sprzęcie</li>
 </ul>
 <p><b>Słuchaj Biblii werset po wersecie</b></p>
 <p><i>Przekład Nowego Świata</i> czytany na głos, a tekst na ekranie podąża za lektorem.</p>
 <ul>
-<li>Wracaj do ostatnio słuchanego fragmentu</li>
 <li>Widzisz, który werset jest czytany — dotknij dowolnego, by do niego przejść</li>
+<li>Wracaj do ostatnio słuchanego fragmentu</li>
 <li>Wysłuchane rozdziały zaznaczone w każdej księdze</li>
-<li>Pobieraj całe księgi i słuchaj offline</li>
 </ul>
-<p><b>W drogę z JW Pocket</b></p>
-<p>Bezpiecznie słuchaj Biblii, muzyki i słuchowisk podczas jazdy.</p>
-<p><b>Ponadto</b>: Muzyka i słuchowiska, Wyszukiwanie głosowe, Powiadomienia o nowych filmach, Ulubione i historia</p>
-<p>Prywatny, niekomercyjny projekt. Nie jest powiązany ze Świadkami Jehowy, nie jest przez nich popierany ani w żaden inny sposób z nimi związany. Wszystkie materiały należą do swoich właścicieli i pochodzą z publicznego serwisu wideo jw.org.</p>
+<p><b>Na tablecie i w samochodzie</b></p>
+<p>Na tablecie aplikacja wypełnia cały ekran, a obok odtwarzacza widać, co będzie następne. Bezpiecznie słuchaj Biblii, muzyki i słuchowisk podczas jazdy.</p>
+<p><b>Ponadto</b>: wyszukiwanie głosowe, powiadomienia o nowych filmach, ulubione i historia, pięć motywów kolorystycznych, 14 języków</p>
+<p>Osobisty, niekomercyjny projekt, a nie oficjalna aplikacja. Odtwarza treści opublikowane ogólnodostępnie w internecie; wszystkie materiały należą do ich właścicieli.</p>

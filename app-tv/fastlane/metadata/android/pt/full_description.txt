@@ -1,15 +1,13 @@
-<p>Uma experiência tranquila para assistir do sofá, toda pensada para o controle remoto.</p>
-<p><b>Grátis · Código aberto · Sem anúncios</b></p>
+<p>O JW Pocket TV leva alimento espiritual para a tela grande. Uma experiência tranquila para assistir do sofá, toda pensada para o controle remoto.</p>
+<p><b>Grátis · Código aberto · Sem anúncios · Sem conta</b></p>
 <ul>
 <li>Comandos simples no controle para pular e ativar legendas</li>
 <li>Pesquise por voz direto do controle remoto</li>
 <li>Downloads, favoritos e histórico a um clique</li>
-</ul>
-<ul>
 <li><b>Retoma de onde você parou</b> – Cada vídeo, música e capítulo guarda o ponto exato, mesmo depois que você fecha o app.</li>
 <li><b>Assista no idioma que preferir</b> – Áudio em um idioma, legendas em outro — uma combinação que você não encontra em nenhum outro app.</li>
 <li><b>Controles que você já conhece</b> – Lista “A seguir”, velocidade, timer para desligar e qualidade — como nos apps de streaming que você já usa.</li>
 </ul>
 <p><b>Ouça a Bíblia, versículo por versículo</b></p>
 <p>A <i>Tradução do Novo Mundo</i> em áudio, com o texto na tela acompanhando a leitura.</p>
-<p>Projeto pessoal, sem fins comerciais. Não tem nenhuma afiliação, endosso ou vínculo com as Testemunhas de Jeová. Todo o conteúdo pertence aos respectivos proprietários e vem do serviço público de vídeos do jw.org.</p>
+<p>Um projeto pessoal e sem fins comerciais, não um app oficial. Ele reproduz conteúdo publicado abertamente na internet; todo o material pertence aos seus donos.</p>

@@ -1,15 +1,13 @@
-<p>Klidné sledování z gauče v obýváku, celé přizpůsobené dálkovému ovladači.</p>
-<p><b>Zdarma · Otevřený kód · Bez reklam</b></p>
+<p>JW Pocket TV přináší duchovní pokrm na velkou obrazovku. Klidné sledování z gauče v obýváku, celé přizpůsobené dálkovému ovladači.</p>
+<p><b>Zdarma · Otevřený kód · Bez reklam · Bez účtu</b></p>
 <ul>
 <li>Přeskakování a titulky jednoduše z ovladače</li>
 <li>Hledej hlasem přes mikrofon na ovladači</li>
 <li>Stažené, oblíbené a historie na jedno kliknutí</li>
-</ul>
-<ul>
 <li><b>Nemusíš začínat znovu</b> – U každého videa, písně i kapitoly si pamatuje, kde přehrávání skončilo – i když aplikaci zavřeš.</li>
 <li><b>Sleduj v jazyce, který ti sedí</b> – Zvuk videa v jednom jazyce a titulky v jiném – tuhle kombinaci v žádné jiné aplikaci nenajdeš.</li>
 <li><b>Ovládání, které znáš</b> – Další video na řadě, rychlost přehrávání, časovač vypnutí i volba kvality – jako ve streamovacích aplikacích, které běžně používáš.</li>
 </ul>
 <p><b>Poslouchej Bibli verš po verši</b></p>
 <p>Předčítaný <i>Překlad nového světa</i> s textem, který se na obrazovce posouvá spolu se čtením.</p>
-<p>Osobní, nekomerční projekt. Není přidružen ke svědkům Jehovovým, není jimi schválen ani s nimi nijak nesouvisí. Veškerá média patří příslušným vlastníkům a pocházejí z veřejné videoslužby jw.org.</p>
+<p>Osobní, nekomerční projekt, nejde o oficiální aplikaci. Přehrává obsah, který je volně zveřejněný na internetu; všechna média patří svým vlastníkům.</p>

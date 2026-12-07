@@ -1,5 +1,5 @@
-<p>JW Pocket is a streaming app, not a study tool: the video library, music and the Bible read aloud with the verse text following along.</p>
-<p><b>Free · Open source · No ads</b></p>
+<p>JW Pocket brings spiritual food to your phone: videos, music and audio dramas, and the Bible read aloud with the verse text following along. It's a streaming app, not a study tool.</p>
+<p><b>Free · Open source · No ads · No account</b></p>
 <p><b>Everything a streaming app should have</b></p>
 <ul>
 <li><b>Picks up where you left off</b> – Every video, song and chapter remembers its place, even after you close the app.</li>
@@ -7,17 +7,17 @@
 <li><b>Watch in your preferred language</b> – Hear a video in one language with subtitles in another — a mix you won't find in any other app.</li>
 <li><b>Playback the way you know it</b> – Up next, speed, sleep timer and quality — just like the streaming apps you already use.</li>
 <li><b>Data saver</b> – listen to videos instead of watching and save mobile data</li>
+<li><b>Works offline</b> – download videos, music and whole Bible books.</li>
 <li><b>Small &amp; fast</b> – the whole app is about 4 MB, smooth on any device</li>
 </ul>
 <p><b>Listen to the Bible, verse by verse</b></p>
 <p>The <i>New World Translation</i> read aloud, with the words on screen following along.</p>
 <ul>
-<li>Continue right where you stopped</li>
 <li>See the verse being read, and tap any verse to jump to it</li>
+<li>Continue right where you stopped</li>
 <li>Track every chapter you've heard</li>
-<li>Download whole books to listen offline</li>
 </ul>
-<p><b>Take it on the road</b></p>
-<p>Listen to the Bible, music and audio dramas safely while you drive.</p>
-<p><b>Also included</b>: Music &amp; audio dramas, Voice search, New-video alerts, Favorites &amp; history</p>
-<p>A personal, non-commercial project. Not affiliated with, endorsed by or connected to Jehovah's Witnesses. All media belongs to its owners and comes from the public jw.org video service.</p>
+<p><b>On tablets and in the car</b></p>
+<p>On tablets the app fills the screen, with Up next beside the player. Listen to the Bible, music and audio dramas safely while you drive.</p>
+<p><b>Also included</b>: voice search, new-video alerts, favorites &amp; history, five colour themes, 14 languages</p>
+<p>A personal, non-commercial project, not an official app. It plays content that is published openly online; all media belongs to its owners.</p>

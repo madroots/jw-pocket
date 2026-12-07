@@ -1,5 +1,5 @@
-<p>JW Pocket sert à regarder et à écouter, pas à étudier : la vidéothèque, la musique et la Bible lue à voix haute, avec le texte des versets qui suit la lecture.</p>
-<p><b>Gratuit · Open source · Sans publicité</b></p>
+<p>JW Pocket apporte la nourriture spirituelle sur votre téléphone : vidéos, musique et représentations théâtrales, et la Bible lue à voix haute, avec le texte des versets qui suit la lecture. C’est une application de streaming, pas un outil d’étude.</p>
+<p><b>Gratuit · Open source · Sans publicité · Sans compte</b></p>
 <p><b>Tout ce qu’on attend d’une appli de streaming</b></p>
 <ul>
 <li><b>Reprenez là où vous en étiez</b> – Vidéos, chants, chapitres de la Bible : tout reprend au bon endroit, même si vous avez fermé l’appli.</li>
@@ -7,17 +7,17 @@
 <li><b>Regardez dans la langue de votre choix</b> – Écoutez une vidéo dans une langue et lisez les sous-titres dans une autre — une combinaison introuvable dans les autres applis.</li>
 <li><b>Vous êtes en terrain connu</b> – « À suivre », vitesse de lecture, minuteur de veille, qualité vidéo — comme dans les applis de streaming que vous utilisez déjà.</li>
 <li><b>Mode éco</b> – écoutez au lieu de regarder et économisez vos données</li>
+<li><b>Fonctionne hors connexion</b> – téléchargez vidéos, musique et livres entiers de la Bible.</li>
 <li><b>Légère, rapide</b> – toute l’appli pèse à peine 4 Mo, fluide sur tout appareil</li>
 </ul>
 <p><b>Écoutez la Bible, verset par verset</b></p>
 <p>La <i>Traduction du monde nouveau</i> lue à voix haute, avec le texte qui défile à l’écran au fil de la lecture.</p>
 <ul>
-<li>Reprenez votre écoute là où vous l’avez laissée</li>
 <li>Le verset en cours est surligné ; touchez un verset pour y accéder directement</li>
+<li>Reprenez votre écoute là où vous l’avez laissée</li>
 <li>Voyez d’un coup d’œil les chapitres déjà écoutés</li>
-<li>Téléchargez des livres entiers pour écouter hors connexion</li>
 </ul>
-<p><b>Votre compagnon de route</b></p>
-<p>Écoutez la Bible, de la musique et des représentations théâtrales au volant, en toute sécurité.</p>
-<p><b>Et aussi</b>: Musique et représentations théâtrales, Recherche vocale, Alertes de nouvelles vidéos, Favoris et historique</p>
-<p>Projet personnel et non commercial. Il n’est ni affilié aux Témoins de Jéhovah, ni approuvé par eux, ni lié à eux. Tous les contenus appartiennent à leurs propriétaires respectifs et proviennent du service vidéo public de jw.org.</p>
+<p><b>Sur tablette et en voiture</b></p>
+<p>Sur tablette, l’application occupe tout l’écran, avec « À suivre » à côté du lecteur. Écoutez la Bible, de la musique et des représentations théâtrales au volant, en toute sécurité.</p>
+<p><b>Et aussi</b>: recherche vocale, alertes de nouvelles vidéos, favoris et historique, cinq thèmes de couleur, 14 langues</p>
+<p>Un projet personnel et non commercial, pas une application officielle. Elle lit des contenus publiés librement en ligne ; tous les médias appartiennent à leurs propriétaires.</p>

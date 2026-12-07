@@ -1,15 +1,13 @@
-<p>Spokojne, wygodne oglądanie z kanapy — wszystko obsłużysz pilotem.</p>
-<p><b>Za darmo · Open source · Bez reklam</b></p>
+<p>JW Pocket TV przenosi pokarm duchowy na duży ekran. Spokojne, wygodne oglądanie z kanapy — wszystko obsłużysz pilotem.</p>
+<p><b>Za darmo · Open source · Bez reklam · Bez konta</b></p>
 <ul>
 <li>Przewijanie i napisy prosto z pilota</li>
 <li>Szukaj głosem przez mikrofon w pilocie</li>
 <li>Pobrane, ulubione i historia na jedno kliknięcie</li>
-</ul>
-<ul>
 <li><b>Zawsze od ostatniego miejsca</b> – Każdy film, każda pieśń i każdy rozdział Biblii rusza od zapamiętanego miejsca — nawet po zamknięciu aplikacji.</li>
 <li><b>Oglądaj w swoim języku</b> – Dźwięk w jednym języku, napisy w innym — takiego połączenia nie znajdziesz w żadnej innej aplikacji.</li>
 <li><b>Sterowanie, które już znasz</b> – Następne w kolejce, szybkość odtwarzania, wyłącznik czasowy i jakość — tak jak w aplikacjach streamingowych, których używasz na co dzień.</li>
 </ul>
 <p><b>Słuchaj Biblii werset po wersecie</b></p>
 <p><i>Przekład Nowego Świata</i> czytany na głos, a tekst na ekranie podąża za lektorem.</p>
-<p>Prywatny, niekomercyjny projekt. Nie jest powiązany ze Świadkami Jehowy, nie jest przez nich popierany ani w żaden inny sposób z nimi związany. Wszystkie materiały należą do swoich właścicieli i pochodzą z publicznego serwisu wideo jw.org.</p>
+<p>Osobisty, niekomercyjny projekt, a nie oficjalna aplikacja. Odtwarza treści opublikowane ogólnodostępnie w internecie; wszystkie materiały należą do ich właścicieli.</p>

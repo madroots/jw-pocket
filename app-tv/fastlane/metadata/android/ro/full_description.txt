@@ -1,15 +1,13 @@
-<p>Te așezi comod pe canapea și controlezi totul din telecomandă.</p>
-<p><b>Gratuit · Open source · Fără reclame</b></p>
+<p>JW Pocket TV aduce hrana spirituală pe ecranul mare. Te așezi comod pe canapea și controlezi totul din telecomandă.</p>
+<p><b>Gratuit · Open source · Fără reclame · Fără cont</b></p>
 <ul>
 <li>Comenzi simple pe telecomandă pentru derulare și subtitrări</li>
 <li>Caută cu vocea, direct din telecomandă</li>
 <li>Descărcări, favorite și istoric la un singur clic</li>
-</ul>
-<ul>
 <li><b>Continui de unde ai rămas</b> – Fiecare videoclip, cântare și capitol ține minte unde ai rămas, chiar și după ce închizi aplicația.</li>
 <li><b>Vizionează în limba preferată</b> – Ascultă un videoclip într-o limbă și citește subtitrările în alta — o combinație pe care n-o găsești în nicio altă aplicație.</li>
 <li><b>Totul e unde te aștepți să fie</b> – Lista „Urmează”, viteza de redare, temporizatorul de somn și calitatea — exact ca în aplicațiile de streaming pe care le folosești deja.</li>
 </ul>
 <p><b>Ascultă Biblia, verset cu verset</b></p>
 <p><i>Traducerea lumii noi</i> în format audio, cu textul care se derulează pe ecran odată cu lectura.</p>
-<p>Proiect personal, necomercial. Nu este afiliat cu Martorii lui Iehova, nu este aprobat de aceștia și nu are nicio legătură cu ei. Toate materialele aparțin proprietarilor lor și provin din serviciul video public de pe jw.org.</p>
+<p>Un proiect personal, necomercial, nu o aplicație oficială. Redă conținut publicat liber pe internet; toate materialele aparțin proprietarilor lor.</p>

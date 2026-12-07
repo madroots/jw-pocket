@@ -1,5 +1,5 @@
-<p>A JW Pocket nem tanulmányozásra, hanem nézésre és hallgatásra készült: videótár, zene és a felolvasott Biblia, amelynek szövegét versről versre követheted.</p>
-<p><b>Ingyenes · Nyílt forráskódú · Reklámmentes</b></p>
+<p>A JW Pocket szellemi táplálékot hoz a telefonodra: videókat, zenét és hangjátékokat, valamint a felolvasott Bibliát, amelynél a versek szövege követi a felolvasást. Ez egy streamingalkalmazás, nem tanulmányozási eszköz.</p>
+<p><b>Ingyenes · Nyílt forráskódú · Reklámmentes · Regisztráció nélkül</b></p>
 <p><b>Minden, amit egy streamingalkalmazástól elvársz</b></p>
 <ul>
 <li><b>Ott folytatod, ahol abbahagytad</b> – Minden videónál, éneknél és fejezetnél megjegyzi, hol tartasz – akkor is, ha közben bezárod az alkalmazást.</li>
@@ -7,17 +7,17 @@
 <li><b>Hang és felirat két nyelven</b> – Hallgasd a videót az egyik nyelven, a feliratot pedig olvasd egy másikon – ilyen párosítást más alkalmazásban nem találsz.</li>
 <li><b>Minden ott van, ahol keresed</b> – Következő videó, lejátszási sebesség, elalváskapcsoló és képminőség – pont úgy, mint a megszokott streamingalkalmazásokban.</li>
 <li><b>Adatspórolás</b> – nézés helyett hallgasd a videót, és kíméld az adatkeretedet</li>
+<li><b>Offline is működik</b> – töltsd le a videókat, a zenét és a Biblia teljes könyveit.</li>
 <li><b>Kicsi és gyors</b> – az egész alkalmazás kb. 4 MB, minden eszközön gördülékeny</li>
 </ul>
 <p><b>Hallgasd a Bibliát versről versre</b></p>
 <p>Az <i>Új világ fordítás</i> felolvasva, a képernyőn pedig együtt halad vele a szöveg.</p>
 <ul>
-<li>Onnan folytatod, ahol legutóbb abbahagytad</li>
 <li>Mindig látod, melyik vers szól, és bármelyikre koppintva odaugorhatsz</li>
+<li>Onnan folytatod, ahol legutóbb abbahagytad</li>
 <li>Nyomon követheted, mely fejezeteket hallgattad már meg</li>
-<li>Tölts le teljes könyveket, és hallgasd őket offline</li>
 </ul>
-<p><b>Útközben is veled</b></p>
-<p>Vezetés közben is biztonságosan hallgathatsz Bibliát, zenét és hangjátékokat.</p>
-<p><b>További funkciók</b>: Zene és hangjátékok, Hangalapú keresés, Értesítés új videókról, Kedvencek és előzmények</p>
-<p>Személyes, nem kereskedelmi célú projekt. Semmilyen módon nem kapcsolódik Jehova Tanúihoz, és ők nem hagyták jóvá, illetve nem támogatják. Minden médiatartalom a jogtulajdonosaié, és a jw.org nyilvános videószolgáltatásából származik.</p>
+<p><b>Tableten és autóban</b></p>
+<p>Tableten az app kitölti a képernyőt, és a lejátszó mellett látod, mi következik. Vezetés közben is biztonságosan hallgathatsz Bibliát, zenét és hangjátékokat.</p>
+<p><b>További funkciók</b>: hangalapú keresés, értesítés új videókról, kedvencek és előzmények, öt színtéma, 14 nyelv</p>
+<p>Személyes, nem kereskedelmi projekt, nem hivatalos alkalmazás. Szabadon, nyilvánosan közzétett online tartalmakat játszik le; minden média a tulajdonosaié.</p>

@@ -1,5 +1,5 @@
-<p>JW Pocket není nástroj ke studiu, ale aplikace na sledování a poslech: videa, hudba a předčítaná Bible s textem, který se posouvá spolu se čtením.</p>
-<p><b>Zdarma · Otevřený kód · Bez reklam</b></p>
+<p>JW Pocket ti přinese duchovní pokrm do telefonu: videa, hudbu a audiodramatizace i předčítanou Bibli, u které text veršů drží krok se čtením. Je to aplikace na streamování, ne na studium.</p>
+<p><b>Zdarma · Otevřený kód · Bez reklam · Bez účtu</b></p>
 <p><b>Všechno, co od streamovací aplikace čekáš</b></p>
 <ul>
 <li><b>Nemusíš začínat znovu</b> – U každého videa, písně i kapitoly si pamatuje, kde přehrávání skončilo – i když aplikaci zavřeš.</li>
@@ -7,17 +7,17 @@
 <li><b>Sleduj v jazyce, který ti sedí</b> – Zvuk videa v jednom jazyce a titulky v jiném – tuhle kombinaci v žádné jiné aplikaci nenajdeš.</li>
 <li><b>Ovládání, které znáš</b> – Další video na řadě, rychlost přehrávání, časovač vypnutí i volba kvality – jako ve streamovacích aplikacích, které běžně používáš.</li>
 <li><b>Šetří data</b> – videa si jen poslechni a ušetři mobilní data</li>
+<li><b>Funguje offline</b> – stáhni si videa, hudbu i celé knihy Bible.</li>
 <li><b>Malá a svižná</b> – celá aplikace má asi 4 MB a plynule běží na každém zařízení</li>
 </ul>
 <p><b>Poslouchej Bibli verš po verši</b></p>
 <p>Předčítaný <i>Překlad nového světa</i> s textem, který se na obrazovce posouvá spolu se čtením.</p>
 <ul>
-<li>Pokračuj přesně tam, kde poslech skončil</li>
 <li>Vidíš, který verš se právě čte, a klepnutím skočíš na kterýkoli jiný</li>
+<li>Pokračuj přesně tam, kde poslech skončil</li>
 <li>Sleduj, které kapitoly už máš poslechnuté</li>
-<li>Stáhni si celé knihy a poslouchej je bez internetu</li>
 </ul>
-<p><b>S tebou i na cestách</b></p>
-<p>Poslouchej Bibli, hudbu a audiodramatizace bezpečně za jízdy.</p>
-<p><b>Další funkce</b>: Hudba a audiodramatizace, Hledání hlasem, Upozornění na nová videa, Oblíbené a historie</p>
-<p>Osobní, nekomerční projekt. Není přidružen ke svědkům Jehovovým, není jimi schválen ani s nimi nijak nesouvisí. Veškerá média patří příslušným vlastníkům a pocházejí z veřejné videoslužby jw.org.</p>
+<p><b>Na tabletu i v autě</b></p>
+<p>Na tabletu aplikace vyplní celou obrazovku a vedle přehrávače ukáže, co následuje. Poslouchej Bibli, hudbu a audiodramatizace bezpečně za jízdy.</p>
+<p><b>Další funkce</b>: hledání hlasem, upozornění na nová videa, oblíbené a historie, pět barevných motivů, 14 jazyků</p>
+<p>Osobní, nekomerční projekt, nejde o oficiální aplikaci. Přehrává obsah, který je volně zveřejněný na internetu; všechna média patří svým vlastníkům.</p>
