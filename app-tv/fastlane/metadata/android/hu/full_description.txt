@@ -1,15 +1,13 @@
-<p>Nyugodt, kényelmes tévézés a nappaliban, a távirányítóra szabva.</p>
-<p><b>Ingyenes · Nyílt forráskódú · Reklámmentes</b></p>
+<p>A JW Pocket TV a nagy képernyőre hozza a szellemi táplálékot. Nyugodt, kényelmes tévézés a nappaliban, a távirányítóra szabva.</p>
+<p><b>Ingyenes · Nyílt forráskódú · Reklámmentes · Regisztráció nélkül</b></p>
 <ul>
 <li>Egyszerű léptetés és feliratváltás a távirányítóval</li>
 <li>Hangalapú keresés a távirányító mikrofonjával</li>
 <li>Letöltések, kedvencek és előzmények egy gombnyomásra</li>
-</ul>
-<ul>
 <li><b>Ott folytatod, ahol abbahagytad</b> – Minden videónál, éneknél és fejezetnél megjegyzi, hol tartasz – akkor is, ha közben bezárod az alkalmazást.</li>
 <li><b>Hang és felirat két nyelven</b> – Hallgasd a videót az egyik nyelven, a feliratot pedig olvasd egy másikon – ilyen párosítást más alkalmazásban nem találsz.</li>
 <li><b>Minden ott van, ahol keresed</b> – Következő videó, lejátszási sebesség, elalváskapcsoló és képminőség – pont úgy, mint a megszokott streamingalkalmazásokban.</li>
 </ul>
 <p><b>Hallgasd a Bibliát versről versre</b></p>
 <p>Az <i>Új világ fordítás</i> felolvasva, a képernyőn pedig együtt halad vele a szöveg.</p>
-<p>Személyes, nem kereskedelmi célú projekt. Semmilyen módon nem kapcsolódik Jehova Tanúihoz, és ők nem hagyták jóvá, illetve nem támogatják. Minden médiatartalom a jogtulajdonosaié, és a jw.org nyilvános videószolgáltatásából származik.</p>
+<p>Személyes, nem kereskedelmi projekt, nem hivatalos alkalmazás. Szabadon, nyilvánosan közzétett online tartalmakat játszik le; minden média a tulajdonosaié.</p>

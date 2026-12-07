@@ -1,15 +1,13 @@
-<p>Une expérience tout en confort pour le salon, pensée pour la télécommande.</p>
-<p><b>Gratuit · Open source · Sans publicité</b></p>
+<p>JW Pocket TV apporte la nourriture spirituelle sur grand écran. Une expérience tout en confort pour le salon, pensée pour la télécommande.</p>
+<p><b>Gratuit · Open source · Sans publicité · Sans compte</b></p>
 <ul>
 <li>Des commandes simples pour avancer et gérer les sous-titres</li>
 <li>La recherche vocale depuis le micro de la télécommande</li>
 <li>Téléchargements, favoris et historique à portée de clic</li>
-</ul>
-<ul>
 <li><b>Reprenez là où vous en étiez</b> – Vidéos, chants, chapitres de la Bible : tout reprend au bon endroit, même si vous avez fermé l’appli.</li>
 <li><b>Regardez dans la langue de votre choix</b> – Écoutez une vidéo dans une langue et lisez les sous-titres dans une autre — une combinaison introuvable dans les autres applis.</li>
 <li><b>Vous êtes en terrain connu</b> – « À suivre », vitesse de lecture, minuteur de veille, qualité vidéo — comme dans les applis de streaming que vous utilisez déjà.</li>
 </ul>
 <p><b>Écoutez la Bible, verset par verset</b></p>
 <p>La <i>Traduction du monde nouveau</i> lue à voix haute, avec le texte qui défile à l’écran au fil de la lecture.</p>
-<p>Projet personnel et non commercial. Il n’est ni affilié aux Témoins de Jéhovah, ni approuvé par eux, ni lié à eux. Tous les contenus appartiennent à leurs propriétaires respectifs et proviennent du service vidéo public de jw.org.</p>
+<p>Un projet personnel et non commercial, pas une application officielle. Elle lit des contenus publiés librement en ligne ; tous les médias appartiennent à leurs propriétaires.</p>

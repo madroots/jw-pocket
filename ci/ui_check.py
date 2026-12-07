@@ -65,12 +65,27 @@ def find(label, root=None):
     return None
 
 
+def dismiss_anr(root):
+    """The CI emulator is slow: a system "… isn't responding" dialog (often the launcher's) can
+    cover the app. Wait it out: tap Wait, the app underneath carries on."""
+    if not any((n.get("text") or "").endswith("isn't responding") for n in root.iter("node")):
+        return False
+    for n in root.iter("node"):
+        if n.get("text") == "Wait":
+            print("dismissed:", [m.get("text") for m in root.iter("node") if m.get("text")])
+            tap_node(n)
+            return True
+    return False
+
+
 def wait_for(label, timeout=40):
     end = time.time() + timeout
     while time.time() < end:
-        n = find(label)
+        root = dump()
+        n = find(label, root)
         if n is not None:
             return n
+        dismiss_anr(root)
         time.sleep(1)
     raise AssertionError(f"'{label}' never appeared")
 
@@ -98,7 +113,10 @@ def fresh_start(apk, ready="Latest"):
         print(adb("shell", "am", "start", "-W", "-n", ACTIVITY).strip().splitlines()[:3])
         end = time.time() + 20
         while time.time() < end and not started:
-            started = bool(nodes(dump()))
+            root = dump()
+            started = bool(nodes(root))
+            if not started:
+                dismiss_anr(root)
             time.sleep(1)
         if started:
             break

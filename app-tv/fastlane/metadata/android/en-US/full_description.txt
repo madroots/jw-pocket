@@ -1,15 +1,13 @@
-<p>A calm, lean-back experience for the living room, built around your remote.</p>
-<p><b>Free · Open source · No ads</b></p>
+<p>JW Pocket TV brings spiritual food to the big screen. A calm, lean-back experience for the living room, built around your remote.</p>
+<p><b>Free · Open source · No ads · No account</b></p>
 <ul>
 <li>Simple remote controls for skipping and subtitles</li>
 <li>Search with your voice from the remote</li>
 <li>Downloads, favorites and history one click away</li>
-</ul>
-<ul>
 <li><b>Picks up where you left off</b> – Every video, song and chapter remembers its place, even after you close the app.</li>
 <li><b>Watch in your preferred language</b> – Hear a video in one language with subtitles in another — a mix you won't find in any other app.</li>
 <li><b>Playback the way you know it</b> – Up next, speed, sleep timer and quality — just like the streaming apps you already use.</li>
 </ul>
 <p><b>Listen to the Bible, verse by verse</b></p>
 <p>The <i>New World Translation</i> read aloud, with the words on screen following along.</p>
-<p>A personal, non-commercial project. Not affiliated with, endorsed by or connected to Jehovah's Witnesses. All media belongs to its owners and comes from the public jw.org video service.</p>
+<p>A personal, non-commercial project, not an official app. It plays content that is published openly online; all media belongs to its owners.</p>

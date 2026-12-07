@@ -1,15 +1,13 @@
-<p>Ruhig und übersichtlich fürs Wohnzimmer – ganz auf die Fernbedienung ausgelegt.</p>
-<p><b>Kostenlos · Open Source · Werbefrei</b></p>
+<p>JW Pocket TV bringt geistige Speise auf den großen Bildschirm. Ruhig und übersichtlich fürs Wohnzimmer – ganz auf die Fernbedienung ausgelegt.</p>
+<p><b>Kostenlos · Open Source · Werbefrei · Ohne Konto</b></p>
 <ul>
 <li>Spulen und Untertitel – ganz einfach per Fernbedienung</li>
 <li>Sprachsuche über das Mikrofon der Fernbedienung</li>
 <li>Downloads, Favoriten und Verlauf nur einen Klick entfernt</li>
-</ul>
-<ul>
 <li><b>Macht weiter, wo du aufgehört hast</b> – Bei jedem Video, Lied und Bibelkapitel geht es genau an der richtigen Stelle weiter – auch wenn du die App zwischendurch schließt.</li>
 <li><b>Deine Sprache, deine Untertitel</b> – Ton in einer Sprache, Untertitel in einer anderen – diese Kombination findest du in keiner anderen App.</li>
 <li><b>Bedienung wie gewohnt</b> – „Als Nächstes“ mit Autoplay, Wiedergabetempo, Sleep-Timer und Qualität – genau wie in den Streaming-Apps, die du schon kennst.</li>
 </ul>
 <p><b>Die Bibel hören – Vers für Vers</b></p>
 <p>Die <i>Neue-Welt-Übersetzung</i> zum Anhören – der Text auf dem Bildschirm läuft mit.</p>
-<p>Ein privates, nicht kommerzielles Projekt. Es ist Jehovas Zeugen nicht angeschlossen, wird nicht von ihnen gebilligt und steht in keiner Verbindung zu ihnen. Alle Medien gehören ihren Eigentümern und stammen aus dem öffentlichen Videoangebot von jw.org.</p>
+<p>Ein privates, nicht kommerzielles Projekt, keine offizielle App. Sie spielt Inhalte ab, die frei im Internet veröffentlicht sind; alle Medien gehören ihren Eigentümern.</p>

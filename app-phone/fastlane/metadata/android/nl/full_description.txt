@@ -1,5 +1,5 @@
-<p>JW Pocket is een streamingapp, geen studie-app: de videobibliotheek, muziek en de voorgelezen Bijbel, met de tekst die vers voor vers meeloopt.</p>
-<p><b>Gratis · Open source · Geen reclame</b></p>
+<p>JW Pocket brengt geestelijk voedsel naar je telefoon: video’s, muziek en audiodrama’s, en de voorgelezen Bijbel, waarbij de tekst van de verzen meeloopt. Het is een streamingapp, geen studiehulpmiddel.</p>
+<p><b>Gratis · Open source · Geen reclame · Geen account</b></p>
 <p><b>Alles wat je van een streamingapp verwacht</b></p>
 <ul>
 <li><b>Gaat verder waar je gebleven was</b> – Elke video, elk lied en elk Bijbelhoofdstuk onthoudt waar je was, ook als je de app hebt afgesloten.</li>
@@ -7,17 +7,17 @@
 <li><b>Kijk in de taal die jij kiest</b> – Beluister een video in de ene taal met ondertitels in een andere: die combinatie vind je in geen enkele andere app.</li>
 <li><b>Alles zit waar je het verwacht</b> – Automatisch de volgende video, afspeelsnelheid, slaaptimer en beeldkwaliteit: precies zoals in de streamingapps die je al gebruikt.</li>
 <li><b>Data sparen</b> – luister in plaats van te kijken en bespaar mobiele data</li>
+<li><b>Werkt offline</b> – download video’s, muziek en hele Bijbelboeken.</li>
 <li><b>Klein en snel</b> – de hele app is zo’n 4 MB en loopt soepel op elk toestel</li>
 </ul>
 <p><b>Luister naar de Bijbel, vers voor vers</b></p>
 <p>De <i>Nieuwewereldvertaling</i> voorgelezen, met de tekst die op het scherm meeloopt.</p>
 <ul>
-<li>Ga verder waar je gebleven was</li>
 <li>Volg welk vers wordt voorgelezen en tik op een vers om daarheen te springen</li>
+<li>Ga verder waar je gebleven was</li>
 <li>Zie per boek welke hoofdstukken je al hebt beluisterd</li>
-<li>Download hele Bijbelboeken om offline te luisteren</li>
 </ul>
-<p><b>Ook onderweg</b></p>
-<p>Luister veilig naar de Bijbel, muziek en audiodrama’s terwijl je rijdt.</p>
-<p><b>Ook inbegrepen</b>: Muziek en audiodrama’s, Zoeken met je stem, Melding bij nieuwe video’s, Favorieten en geschiedenis</p>
-<p>Een persoonlijk, niet-commercieel project. Niet gelieerd aan, goedgekeurd door of verbonden met Jehovah’s Getuigen. Alle media zijn eigendom van de rechthebbenden en komen van de openbare videodienst van jw.org.</p>
+<p><b>Op tablets en in de auto</b></p>
+<p>Op een tablet vult de app het hele scherm, met ‘Hierna’ naast de speler. Luister veilig naar de Bijbel, muziek en audiodrama’s terwijl je rijdt.</p>
+<p><b>Ook inbegrepen</b>: zoeken met je stem, melding bij nieuwe video’s, favorieten en geschiedenis, vijf kleurthema’s, 14 talen</p>
+<p>Een persoonlijk, niet-commercieel project, geen officiële app. Het speelt inhoud af die openlijk online is gepubliceerd; alle media zijn eigendom van hun eigenaars.</p>

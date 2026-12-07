@@ -1,5 +1,5 @@
-<p>O JW Pocket é para assistir e ouvir, não para estudar: vídeos, músicas e a Bíblia em áudio, com o texto acompanhando cada versículo.</p>
-<p><b>Grátis · Código aberto · Sem anúncios</b></p>
+<p>O JW Pocket leva alimento espiritual ao seu celular: vídeos, músicas e peças teatrais em áudio, e a Bíblia lida em voz alta com o texto dos versículos acompanhando a leitura. É um app de streaming, não uma ferramenta de estudo.</p>
+<p><b>Grátis · Código aberto · Sem anúncios · Sem conta</b></p>
 <p><b>Tudo o que se espera de um app de streaming</b></p>
 <ul>
 <li><b>Retoma de onde você parou</b> – Cada vídeo, música e capítulo guarda o ponto exato, mesmo depois que você fecha o app.</li>
@@ -7,17 +7,17 @@
 <li><b>Assista no idioma que preferir</b> – Áudio em um idioma, legendas em outro — uma combinação que você não encontra em nenhum outro app.</li>
 <li><b>Controles que você já conhece</b> – Lista “A seguir”, velocidade, timer para desligar e qualidade — como nos apps de streaming que você já usa.</li>
 <li><b>Menos dados</b> – ouça os vídeos em vez de assistir e economize dados móveis</li>
+<li><b>Funciona sem internet</b> – baixe vídeos, músicas e livros inteiros da Bíblia.</li>
 <li><b>Leve e rápido</b> – o app tem cerca de 4 MB e roda bem em qualquer aparelho</li>
 </ul>
 <p><b>Ouça a Bíblia, versículo por versículo</b></p>
 <p>A <i>Tradução do Novo Mundo</i> em áudio, com o texto na tela acompanhando a leitura.</p>
 <ul>
-<li>Continue exatamente de onde parou</li>
 <li>Veja o versículo sendo lido e toque em qualquer um para ir até ele</li>
+<li>Continue exatamente de onde parou</li>
 <li>Saiba quais capítulos você já ouviu</li>
-<li>Baixe livros inteiros para ouvir sem internet</li>
 </ul>
-<p><b>Pé na estrada</b></p>
-<p>Ouça a Bíblia, músicas e peças teatrais em áudio com segurança enquanto dirige.</p>
-<p><b>Também inclui</b>: Músicas e peças teatrais em áudio, Pesquisa por voz, Notificações de vídeos novos, Favoritos e histórico</p>
-<p>Projeto pessoal, sem fins comerciais. Não tem nenhuma afiliação, endosso ou vínculo com as Testemunhas de Jeová. Todo o conteúdo pertence aos respectivos proprietários e vem do serviço público de vídeos do jw.org.</p>
+<p><b>No tablet e no carro</b></p>
+<p>No tablet, o app ocupa a tela inteira, com “A seguir” ao lado do player. Ouça a Bíblia, músicas e peças teatrais em áudio com segurança enquanto dirige.</p>
+<p><b>Também inclui</b>: pesquisa por voz, notificações de vídeos novos, favoritos e histórico, cinco temas de cores, 14 idiomas</p>
+<p>Um projeto pessoal e sem fins comerciais, não um app oficial. Ele reproduz conteúdo publicado abertamente na internet; todo o material pertence aos seus donos.</p>

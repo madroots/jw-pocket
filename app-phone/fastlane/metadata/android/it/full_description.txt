@@ -1,5 +1,5 @@
-<p>JW Pocket serve a guardare e ascoltare, non a studiare: video, musica e la Bibbia letta ad alta voce, con il testo che segue la lettura versetto per versetto.</p>
-<p><b>Gratis · Open source · Senza pubblicità</b></p>
+<p>JW Pocket porta il cibo spirituale sul tuo telefono: video, musica e drammi biblici, e la Bibbia letta ad alta voce con il testo dei versetti che segue la lettura. È un’app di streaming, non uno strumento di studio.</p>
+<p><b>Gratis · Open source · Senza pubblicità · Senza account</b></p>
 <p><b>Tutto quello che ti aspetti da un’app di streaming</b></p>
 <ul>
 <li><b>Riprende da dove eri rimasto</b> – Ogni video, brano e capitolo riparte dal punto giusto, anche se chiudi l’app.</li>
@@ -7,17 +7,17 @@
 <li><b>Guarda nella lingua che preferisci</b> – Ascolta un video in una lingua con i sottotitoli in un’altra: una combinazione che non trovi altrove.</li>
 <li><b>I comandi che conosci già</b> – Prossimo video in automatico, velocità, timer di spegnimento e qualità: proprio come nelle app di streaming che usi ogni giorno.</li>
 <li><b>Risparmio dati</b> – ascolta i video senza guardarli e risparmia dati mobili</li>
+<li><b>Funziona offline</b> – scarica video, musica e interi libri della Bibbia.</li>
 <li><b>Leggerissima</b> – circa 4 MB in tutto, fluida su qualsiasi dispositivo</li>
 </ul>
 <p><b>Ascolta la Bibbia versetto per versetto</b></p>
 <p>La <i>Traduzione del Nuovo Mondo</i> letta ad alta voce, con il testo sullo schermo che segue la lettura.</p>
 <ul>
-<li>Riprendi esattamente da dove eri rimasto</li>
 <li>Il versetto in lettura è evidenziato: toccane un altro per passarci subito</li>
+<li>Riprendi esattamente da dove eri rimasto</li>
 <li>Vedi quali capitoli hai già ascoltato</li>
-<li>Scarica libri interi e ascoltali offline</li>
 </ul>
-<p><b>La tua compagna di viaggio</b></p>
-<p>Ascolta la Bibbia, la musica e i drammi biblici in tutta sicurezza mentre guidi.</p>
-<p><b>E in più</b>: Musica e drammi biblici, Ricerca vocale, Notifiche sui nuovi video, Preferiti e cronologia</p>
-<p>Progetto personale e non commerciale. Non è affiliato né collegato ai Testimoni di Geova, né da loro approvato. Tutti i contenuti appartengono ai rispettivi proprietari e provengono dal servizio video pubblico di jw.org.</p>
+<p><b>Su tablet e in auto</b></p>
+<p>Sul tablet l’app occupa tutto lo schermo, con «A seguire» accanto al lettore. Ascolta la Bibbia, la musica e i drammi biblici in tutta sicurezza mentre guidi.</p>
+<p><b>E in più</b>: ricerca vocale, notifiche sui nuovi video, preferiti e cronologia, cinque temi di colore, 14 lingue</p>
+<p>Un progetto personale e non commerciale, non un’app ufficiale. Riproduce contenuti pubblicati liberamente online; tutti i media appartengono ai rispettivi proprietari.</p>
