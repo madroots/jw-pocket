@@ -1,0 +1,23 @@
+# One-off reminder: on 23 February 2027 (F-Droid's 3-month rule, see issue #30) it mentions the
+# owner on that issue, which sends a notification. Delete this file once the resubmission is done.
+name: F-Droid reminder
+
+on:
+  schedule:
+    - cron: "0 8 23 2 *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mention the owner on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$(date -u +%Y-%m-%d)" \< "2027-02-23" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then exit 0; fi
+          gh issue comment 30 --body "@madroots JW Pocket is now 3 months old: time to resubmit it to F-Droid. The steps are in the description above."
