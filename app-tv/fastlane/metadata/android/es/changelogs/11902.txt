@@ -1,0 +1,2 @@
+- TV: después de elegir calidad, subtítulos o velocidad, el mando funciona en los botones del reproductor al instante
+- TV: pulsa arriba desde los botones del reproductor para llegar a la línea de tiempo y moverte libremente por el video (mantén pulsado para ir más rápido, OK salta al momento)

@@ -1,0 +1,2 @@
+- TV: dopo aver scelto qualità, sottotitoli o velocità, il telecomando funziona subito sui pulsanti del lettore
+- TV: premi su dai pulsanti del lettore per raggiungere la barra del tempo e spostarti liberamente nel video (tieni premuto per andare più veloce, OK per saltare subito)

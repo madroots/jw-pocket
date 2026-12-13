@@ -1,0 +1,2 @@
+- TV: po výbere kvality, titulkov alebo rýchlosti ovládač hneď funguje na tlačidlách prehrávača
+- TV: šípkou hore z tlačidiel prehrávača sa dostanete na časovú os a môžete sa voľne posúvať videom (podržaním rýchlejšie, OK skočí hneď)

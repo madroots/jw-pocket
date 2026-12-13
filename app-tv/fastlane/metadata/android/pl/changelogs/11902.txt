@@ -1,0 +1,2 @@
+- TV: po wybraniu jakości, napisów lub prędkości pilot od razu działa na przyciskach odtwarzacza
+- TV: strzałką w górę z przycisków odtwarzacza przejdziesz na oś czasu i swobodnie przewiniesz film (przytrzymaj, aby szybciej, OK przeskakuje od razu)

@@ -1,0 +1,2 @@
+- TV: depois de escolher a qualidade, as legendas ou a velocidade, o controle remoto funciona logo nos botões do player
+- TV: aperte para cima a partir dos botões do player para chegar à linha do tempo e avançar ou voltar livremente no vídeo (segure para ir mais rápido, OK pula na hora)
