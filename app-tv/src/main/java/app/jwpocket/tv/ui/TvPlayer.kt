@@ -20,8 +20,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.ClosedCaptionDisabled
@@ -44,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -51,9 +54,14 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.nativeKeyCode
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,6 +77,7 @@ import app.jwpocket.core.data.Settings
 import app.jwpocket.core.data.TipKind
 import app.jwpocket.core.util.formatBytes
 import app.jwpocket.core.util.formatClock
+import app.jwpocket.media.PlaybackState
 import app.jwpocket.tv.R
 import kotlinx.coroutines.delay
 
@@ -76,8 +85,9 @@ private enum class PlayerPanel { Subtitles, Quality, Speed }
 
 /**
  * Full-screen player for the remote. With the controls hidden: OK shows them,
- * left/right skip 10 s (hold to go faster). Back hides the controls, then
- * closes the player.
+ * left/right skip 10 s (hold to go faster). With the controls shown, up from the
+ * buttons reaches the timeline, where left/right move freely through the video.
+ * Back hides the controls, then closes the player.
  */
 @Composable
 fun TvPlayer(onExit: () -> Unit) {
@@ -93,8 +103,15 @@ fun TvPlayer(onExit: () -> Unit) {
     var notice by remember { mutableStateOf<String?>(null) }
     val root = remember { FocusRequester() }
     val playButton = remember { FocusRequester() }
+    val subtitlesButton = remember { FocusRequester() }
+    val qualityButton = remember { FocusRequester() }
+    val speedButton = remember { FocusRequester() }
+    // Where focus goes when the controls show or a panel closes: the button that opened it.
+    var returnTo by remember { mutableStateOf(playButton) }
     val video = state.video
     val context = LocalContext.current
+    val tip by tv.core.tips.tip.collectAsState()
+    val tipOpen = panel == null && tip?.kind == TipKind.Subtitles
 
     LaunchedEffect(visible, state.isPlaying, poke, panel) {
         if (visible && state.isPlaying && panel == null) {
@@ -102,10 +119,16 @@ fun TvPlayer(onExit: () -> Unit) {
             visible = false
         }
     }
-    LaunchedEffect(visible) {
-        runCatching { if (visible) playButton.requestFocus() else root.requestFocus() }
+    LaunchedEffect(visible) { if (!visible) returnTo = playButton }
+    // A closing panel takes the focused item with it; hand focus back to the player.
+    LaunchedEffect(visible, panel, tipOpen) {
+        if (panel != null || tipOpen) return@LaunchedEffect
+        runCatching { if (visible) returnTo.requestFocus() else root.requestFocus() }
     }
-    val tip by tv.core.tips.tip.collectAsState()
+    fun open(which: PlayerPanel, from: FocusRequester) {
+        returnTo = from
+        panel = which
+    }
     LaunchedEffect(state.subtitleMissing, state.video?.id) {
         val wanted = state.subtitleChoice
         if (state.subtitleMissing && wanted != null && wanted != Settings.SUBTITLES_OFF) {
@@ -186,16 +209,7 @@ fun TvPlayer(onExit: () -> Unit) {
                     )
                 }
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 48.dp, vertical = 36.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(formatClock(state.positionMs), color = Color.White)
-                        Spacer(Modifier.width(16.dp))
-                        Box(Modifier.weight(1f).height(6.dp).background(Color(0x44FFFFFF))) {
-                            Box(Modifier.fillMaxWidth((state.bufferedMs.toFloat() / state.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f)).height(6.dp).background(Color(0x55FFFFFF)))
-                            Box(Modifier.fillMaxWidth(state.progress).height(6.dp).background(Tv.Accent))
-                        }
-                        Spacer(Modifier.width(16.dp))
-                        Text(formatClock(state.durationMs), color = Color.White)
-                    }
+                    SeekBar(state, onSeek = connection::seekTo, onToggle = connection::togglePlay)
                     Spacer(Modifier.height(20.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         ControlButton(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (state.isPlaying) R.string.player_pause else R.string.common_play), Modifier.focusRequester(playButton), showLabel = false) { connection.togglePlay() }
@@ -204,9 +218,12 @@ fun TvPlayer(onExit: () -> Unit) {
                         if (state.hasNext) ControlButton(Icons.Rounded.SkipNext, stringResource(R.string.player_next)) { connection.next() }
                         Spacer(Modifier.width(24.dp))
                         ControlButton(if (state.subtitleLanguage != null) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionDisabled,
-                            state.subtitleLanguage?.let { tv.core.languages.name(it) } ?: stringResource(R.string.player_subtitles)) { panel = PlayerPanel.Subtitles }
-                        if (!state.fromDownload) ControlButton(Icons.Rounded.HighQuality, state.quality ?: stringResource(R.string.common_quality)) { panel = PlayerPanel.Quality }
-                        ControlButton(Icons.Rounded.Speed, if (state.speed == 1f) stringResource(R.string.player_speed) else "${state.speed}×") { panel = PlayerPanel.Speed }
+                            state.subtitleLanguage?.let { tv.core.languages.name(it) } ?: stringResource(R.string.player_subtitles),
+                            Modifier.focusRequester(subtitlesButton)) { open(PlayerPanel.Subtitles, subtitlesButton) }
+                        if (!state.fromDownload) ControlButton(Icons.Rounded.HighQuality, state.quality ?: stringResource(R.string.common_quality),
+                            Modifier.focusRequester(qualityButton)) { open(PlayerPanel.Quality, qualityButton) }
+                        ControlButton(Icons.Rounded.Speed, if (state.speed == 1f) stringResource(R.string.player_speed) else "${state.speed}×",
+                            Modifier.focusRequester(speedButton)) { open(PlayerPanel.Speed, speedButton) }
                     }
                 }
             }
@@ -258,6 +275,74 @@ fun TvPlayer(onExit: () -> Unit) {
                 onDismiss = { tv.core.tips.dismiss(t) },
             )
         }
+    }
+}
+
+/**
+ * Timeline the remote can land on. Left/right move a marker (hold to go faster)
+ * and the video jumps there once the keys rest; OK jumps at once, or plays/pauses
+ * when nothing is being moved.
+ */
+@Composable
+private fun SeekBar(state: PlaybackState, onSeek: (Long) -> Unit, onToggle: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    var target by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(target) {
+        val at = target ?: return@LaunchedEffect
+        delay(700)
+        onSeek(at)
+        target = null
+    }
+    val duration = state.durationMs
+    val shown = target ?: state.positionMs
+    val fraction = if (duration > 0) (shown.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    val track = if (focused) 8.dp else 6.dp
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(formatClock(shown), color = Color.White, fontWeight = if (target != null) FontWeight.Bold else FontWeight.Normal)
+        Spacer(Modifier.width(16.dp))
+        Box(
+            Modifier
+                .weight(1f)
+                .height(24.dp)
+                .onFocusChanged { focused = it.isFocused }
+                .onKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    when (val code = event.key.nativeKeyCode) {
+                        KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                            if (duration <= 0) return@onKeyEvent true
+                            val repeat = event.nativeKeyEvent.repeatCount
+                            val step = if (repeat > 10) 60_000L else if (repeat > 3) 30_000L else 10_000L
+                            val from = target ?: state.positionMs
+                            target = (from + if (code == KeyEvent.KEYCODE_DPAD_LEFT) -step else step).coerceIn(0, duration)
+                            true
+                        }
+                        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                            val at = target
+                            if (at != null) { onSeek(at); target = null } else onToggle()
+                            true
+                        }
+                        else -> false
+                    }
+                }
+                .semantics {
+                    progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
+                    stateDescription = "${formatClock(shown)} / ${formatClock(duration)}"
+                }
+                .focusable(),
+        ) {
+            Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().height(track).background(Color(0x44FFFFFF))) {
+                Box(Modifier.fillMaxWidth((state.bufferedMs.toFloat() / duration.coerceAtLeast(1)).coerceIn(0f, 1f)).height(track).background(Color(0x55FFFFFF)))
+                Box(Modifier.fillMaxWidth(fraction).height(track).background(Tv.Accent))
+            }
+            if (focused) {
+                // The marker sits on the end of the played part; requiredSize lets it overhang.
+                Box(Modifier.align(Alignment.CenterStart).fillMaxWidth(fraction).height(20.dp)) {
+                    Box(Modifier.align(Alignment.CenterEnd).requiredSize(20.dp).background(Color.White, CircleShape))
+                }
+            }
+        }
+        Spacer(Modifier.width(16.dp))
+        Text(formatClock(duration), color = Color.White)
     }
 }
 

@@ -1,0 +1,2 @@
+- TV: after choosing a quality, subtitles or speed, the remote works on the player buttons straight away
+- TV: press up from the player buttons to reach the timeline and move freely through the video (hold to go faster, OK to jump at once)

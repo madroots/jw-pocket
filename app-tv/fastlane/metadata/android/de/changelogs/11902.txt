@@ -1,0 +1,2 @@
+- TV: Nach der Wahl von Qualität, Untertiteln oder Geschwindigkeit reagiert die Fernbedienung sofort wieder auf die Player-Tasten
+- TV: Mit „nach oben“ von den Player-Tasten zur Zeitleiste und frei durch das Video springen (gedrückt halten für schneller, OK springt sofort)

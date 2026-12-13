@@ -1,0 +1,2 @@
+- TV : après avoir choisi la qualité, les sous-titres ou la vitesse, la télécommande agit tout de suite sur les boutons du lecteur
+- TV : appuyez vers le haut depuis les boutons du lecteur pour atteindre la barre de progression et parcourir librement la vidéo (maintenez pour aller plus vite, OK pour sauter tout de suite)

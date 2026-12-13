@@ -1,0 +1,2 @@
+- TV: minőség, felirat vagy sebesség választása után a távirányító azonnal működik a lejátszó gombjain
+- TV: a lejátszó gombjairól felfelé lépve elérhető az idővonal, és szabadon lehet mozogni a videóban (nyomva tartva gyorsabban, az OK azonnal ugrik)
