@@ -77,6 +77,7 @@ import app.jwpocket.core.data.BibleBook
 import app.jwpocket.core.data.BibleChapter
 import app.jwpocket.core.data.BibleProgress
 import app.jwpocket.core.data.WatchState
+import app.jwpocket.core.data.key
 import app.jwpocket.core.model.Video
 import app.jwpocket.core.util.formatBytes
 import app.jwpocket.core.util.formatDuration
@@ -114,14 +115,16 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
     val pocket = LocalPocket.current
     val (books, failed) = rememberBooks()
     val states by pocket.core.progress.states.collectAsState()
+    val runs by pocket.core.runs.state.collectAsState()
+    val heard = runs.currentHeard
     val playback by pocket.media.player.nowPlaying.collectAsState()
     val all = remember(books) { books.orEmpty().flatMap { it.chapters } }
-    val next = remember(states, all) { BibleProgress.next(states, all) }
+    val next = remember(states, all, heard) { BibleProgress.next(states, all, heard) }
     // Counted once per progress change (not by each tile on every redraw); a tile whose numbers stay the same isn't redrawn.
-    val bookProgress = remember(states, books) { books.orEmpty().associate { it.number to BookProgress.of(it, states) } }
-    val heardTotal = remember(states, all) { BibleProgress.heard(states, all) }
+    val bookProgress = remember(states, books, heard) { books.orEmpty().associate { it.number to BookProgress.of(it, states, heard) } }
+    val heardTotal = remember(all, heard) { BibleProgress.heard(heard, all) }
     val weekAgo = remember { System.currentTimeMillis() - 7L * 24 * 60 * 60_000 }
-    val heardThisWeek = remember(states, all) { BibleProgress.heardSince(states, all, weekAgo) }
+    val heardThisWeek = remember(runs) { runs.current?.let { runs.heardSince(it.id, weekAgo) } ?: 0 }
     var greek by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val showGreek = greek ?: ((next?.first?.book ?: 1) > 39)
 
@@ -227,8 +230,8 @@ private data class BookProgress(val heard: Int, val started: Boolean) {
     companion object {
         val NONE = BookProgress(0, false)
 
-        fun of(book: BibleBook, states: Map<String, WatchState>): BookProgress {
-            val heard = book.chapters.count { states[it.id]?.finished == true }
+        fun of(book: BibleBook, states: Map<String, WatchState>, heardKeys: Set<Int>): BookProgress {
+            val heard = book.chapters.count { it.key in heardKeys }
             return BookProgress(heard, heard > 0 || book.chapters.any { states[it.id]?.canResume == true })
         }
     }
@@ -275,6 +278,8 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
     val (books, _) = rememberBooks()
     val book = books?.firstOrNull { it.number == bookNumber }
     val states by pocket.core.progress.states.collectAsState()
+    val runs by pocket.core.runs.state.collectAsState()
+    val heardKeys = runs.currentHeard
     val playback by pocket.media.player.nowPlaying.collectAsState()
     val downloads by pocket.media.downloads.items.collectAsState()
     var confirmDownload by remember { mutableStateOf(false) }
@@ -284,9 +289,9 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
         return
     }
     val all = remember(books) { books.flatMap { it.chapters }.map { it.video } }
-    val heard = book.chapters.count { states[it.id]?.finished == true }
+    val heard = book.chapters.count { it.key in heardKeys }
     // Continue with what was heard last in this book; once it's all heard, the next book.
-    val resume = BibleProgress.next(states, book.chapters)
+    val resume = BibleProgress.next(states, book.chapters, heardKeys)
     val nextBook = books.getOrNull(books.indexOf(book) + 1)?.chapters?.firstOrNull()
     val target = resume?.first ?: nextBook ?: book.chapters.first()
     val label = when {
@@ -346,7 +351,7 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
             val download = downloads[chapter.id]
             ChapterTile(
                 chapter = chapter,
-                heard = state?.finished == true,
+                heard = chapter.key in heardKeys,
                 touched = state != null,
                 resumeFraction = state?.takeIf { it.canResume }?.fraction,
                 downloaded = download?.isDone,
@@ -370,7 +375,7 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
         }
     }
 
-    options?.let { chapter -> ChapterSheet(chapter, states[chapter.id], downloads[chapter.id], all) { options = null } }
+    options?.let { chapter -> ChapterSheet(chapter, chapter.key in heardKeys, states[chapter.id], downloads[chapter.id], all) { options = null } }
 
     if (confirmDownload) {
         val missing = book.chapters.filter { downloads[it.id] == null }
@@ -440,7 +445,7 @@ private fun ChapterTile(
 /** Held chapter: continue or start over, mark heard or not, download or remove. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChapterSheet(chapter: BibleChapter, state: WatchState?, download: DownloadItem?, all: List<app.jwpocket.core.model.Video>, onDismiss: () -> Unit) {
+private fun ChapterSheet(chapter: BibleChapter, heard: Boolean, state: WatchState?, download: DownloadItem?, all: List<app.jwpocket.core.model.Video>, onDismiss: () -> Unit) {
     val pocket = LocalPocket.current
     val actions = LocalVideoActions.current
     val video = chapter.video
@@ -449,7 +454,7 @@ private fun ChapterSheet(chapter: BibleChapter, state: WatchState?, download: Do
             Text(video.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             Text(
                 when {
-                    state?.finished == true -> stringResource(R.string.bible_status_heard)
+                    heard -> stringResource(R.string.bible_status_heard)
                     state?.canResume == true -> stringResource(R.string.bible_status_started, formatClock(state.positionMs), formatClock(state.durationMs))
                     else -> stringResource(R.string.bible_status_new)
                 },
@@ -463,7 +468,7 @@ private fun ChapterSheet(chapter: BibleChapter, state: WatchState?, download: Do
             } else {
                 SheetAction(Icons.Rounded.PlayArrow, stringResource(R.string.common_play)) { actions.play(video, all, true); onDismiss() }
             }
-            if (state?.finished == true) SheetAction(Icons.Rounded.RemoveDone, stringResource(R.string.bible_mark_not_heard)) { pocket.core.progress.remove(video.id); onDismiss() }
+            if (heard) SheetAction(Icons.Rounded.RemoveDone, stringResource(R.string.bible_mark_not_heard)) { pocket.core.runs.unmark(chapter.book, chapter.chapter); onDismiss() }
             else SheetAction(Icons.Rounded.Check, stringResource(R.string.bible_mark_heard)) { pocket.core.progress.markFinished(video); onDismiss() }
             when {
                 download == null -> SheetAction(Icons.Rounded.Download, stringResource(R.string.bible_download_chapter, formatBytes(video.files?.firstOrNull()?.filesize ?: 0))) {

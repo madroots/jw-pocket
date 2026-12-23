@@ -13,4 +13,7 @@
     <string name="update_check_failed">Nem sikerült frissítéseket keresni.</string>
     <string name="update_download_failed">Nem sikerült letölteni a frissítést. Próbáld újra.</string>
     <string name="update_from_fdroid">A frissítések az F-Droidon keresztül érkeznek.</string>
+
+    <!-- Reading runs: the name of the first run, made from chapters heard before runs existed, when none has a date. -->
+    <string name="runs_first_run">Az első olvasásom</string>
 </resources>

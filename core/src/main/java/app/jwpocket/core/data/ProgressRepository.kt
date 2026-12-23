@@ -35,7 +35,7 @@ internal fun String.toVideo(): Video? = runCatching { PocketJson.decodeFromStrin
  * Resume positions and history. Kept in memory as a map (players read it
  * synchronously when they start) and saved in the database.
  */
-class ProgressRepository(private val dao: ProgressDao, private val scope: CoroutineScope) {
+class ProgressRepository(private val dao: ProgressDao, private val runs: ReadingRunsRepository, private val scope: CoroutineScope) {
 
     /** videoId -> state, newest first. Each language version (a Bible chapter in Slovak or English) is tracked on its own. */
     val states: StateFlow<Map<String, WatchState>> = dao.observeAll()
@@ -72,24 +72,32 @@ class ProgressRepository(private val dao: ProgressDao, private val scope: Corout
     /**
      * Records a position. Under 5 s nothing is worth resuming; within the last
      * 5 % (or 20 s) the video counts as finished and leaves Continue Watching.
-     * A Bible chapter once heard stays heard: hearing it again leaves no trace
-     * (it doesn't become "started" again, nor the chapter to continue with).
+     * A Bible chapter heard to the end counts in the current reading run. Once
+     * heard in this run it stays heard: hearing it again leaves no trace (it
+     * doesn't become "started" again, nor the chapter to continue with). One
+     * heard only in an earlier run is heard afresh.
      */
     fun save(video: Video, positionMs: Long, durationMs: Long) {
         if (durationMs <= 0) return
-        if (video.isBible && states.value[video.id]?.finished == true) return
+        val chapter = ChapterRef.of(video)
+        if (chapter != null && chapter.key in runs.state.value.currentHeard) return
         val finished = positionMs >= durationMs * 0.95 || durationMs - positionMs < 20_000
-        if (!finished && positionMs < 5_000 && states.value[video.id] == null) return
+        // A chapter finished in an earlier run starts over like one never played.
+        val known = states.value[video.id]?.takeIf { chapter == null || !it.finished }
+        if (!finished && positionMs < 5_000 && known == null) return
         upsert(video, if (finished) 0 else positionMs, durationMs, finished)
+        if (finished && chapter != null) runs.record(chapter, heardAt = System.currentTimeMillis())
     }
 
     /**
      * Marks [video] as watched (heard) without playing it. It keeps the time it
      * was last played (none if never), so it doesn't become "the last one
-     * listened to" or count as heard this week.
+     * listened to". A Bible chapter counts in the current run, without a date.
      */
-    fun markFinished(video: Video) =
+    fun markFinished(video: Video) {
         upsert(video, 0, video.durationMs.coerceAtLeast(1), finished = true, updatedAt = states.value[video.id]?.updatedAt ?: 0L)
+        ChapterRef.of(video)?.let { runs.record(it, heardAt = null) }
+    }
 
     private fun upsert(video: Video, positionMs: Long, durationMs: Long, finished: Boolean, updatedAt: Long = System.currentTimeMillis()) {
         val entity = ProgressEntity(

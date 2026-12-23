@@ -14,4 +14,7 @@
     <string name="update_check_failed">No se pudo comprobar si hay actualizaciones.</string>
     <string name="update_download_failed">No se pudo descargar la actualización. Vuelve a intentarlo.</string>
     <string name="update_from_fdroid">Las actualizaciones llegan a través de F-Droid.</string>
+
+    <!-- Reading runs: the name of the first run, made from chapters heard before runs existed, when none has a date. -->
+    <string name="runs_first_run">Mi primera lectura</string>
 </resources>

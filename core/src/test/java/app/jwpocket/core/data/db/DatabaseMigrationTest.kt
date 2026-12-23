@@ -7,6 +7,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import java.util.TimeZone
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +35,7 @@ class DatabaseMigrationTest {
     private val name = "migration-test.db"
 
     /** A database as version 1 (JW Pocket 1.0 to 1.19) left it. */
-    private fun createVersion1() {
+    private fun createVersion1(vararg extra: String) {
         helper.createDatabase(name, 1).apply {
             execSQL(
                 "INSERT INTO progress VALUES ('bible:E:1:1', '{\"naturalKey\":\"bible:E:1:1\",\"title\":\"Genesis 1\"}', 0, 300000, 1, 1736000000000)"
@@ -41,9 +44,13 @@ class DatabaseMigrationTest {
                 "INSERT INTO progress VALUES ('pub-x_E_1_VIDEO', '{\"naturalKey\":\"pub-x_E_1_VIDEO\",\"title\":\"A video\"}', 61000, 900000, 0, 1736100000000)"
             )
             execSQL("INSERT INTO favorites VALUES ('pub-y_E_2_VIDEO', '{\"naturalKey\":\"pub-y_E_2_VIDEO\",\"title\":\"Favourite\"}', 1736200000000)")
+            extra.forEach(::execSQL)
             close()
         }
     }
+
+    private fun progressRow(videoId: String, naturalKey: String, finished: Boolean, updatedAt: Long) =
+        "INSERT INTO progress VALUES ('$videoId', '{\"naturalKey\":\"$naturalKey\",\"title\":\"x\"}', 0, 300000, ${if (finished) 1 else 0}, $updatedAt)"
 
     @Test
     fun version1DataSurvivesOpeningInThisVersion() = runBlocking {
@@ -58,5 +65,81 @@ class DatabaseMigrationTest {
         } finally {
             db.close()
         }
+    }
+
+    @Test
+    fun migration1To2KeepsProgressAndFavouritesAndMakesTheFirstRun() {
+        createVersion1(
+            // Genesis 1, heard in English on 4 Jan 2025 (above) and in Slovak on 2 Jan: once, Slovak, 2 Jan.
+            progressRow("bible:V:1:1", "bible:V:1:1", true, JAN_2_2025),
+            // Genesis 2 marked by hand: no time.
+            progressRow("bible:E:1:2", "bible:E:1:2", true, 0),
+            // Genesis 3 as 1.12.0 saved it, without the language in the key.
+            progressRow("bible:1:3", "bible:S:1:3", true, FEB_1_2025),
+            // Started, not finished: not heard.
+            progressRow("bible:E:1:4", "bible:E:1:4", false, MAR_10_2025),
+        )
+        val db = helper.runMigrationsAndValidate(
+            name, 2, true, Migration1To2(firstRunName = { "My first run" }, now = { NOW }, zone = { UTC }),
+        )
+        // Nothing in progress or favourites changed.
+        db.query("SELECT COUNT(*) FROM progress").use { it.moveToFirst(); assertEquals(6, it.getInt(0)) }
+        db.query("SELECT videoId FROM favorites").use { it.moveToFirst(); assertEquals("pub-y_E_2_VIDEO", it.getString(0)) }
+        db.query("SELECT positionMs FROM progress WHERE videoId = 'pub-x_E_1_VIDEO'").use { it.moveToFirst(); assertEquals(61000L, it.getLong(0)) }
+        // One run, named after the year of its oldest chapter, started then, current.
+        db.query("SELECT id, name, color, startedAt, endedAt, showPrevious FROM reading_run").use {
+            assertEquals(1, it.count)
+            it.moveToFirst()
+            assertEquals("2025", it.getString(1))
+            assertEquals(app.jwpocket.core.data.RunColors.FIRST, it.getInt(2))
+            assertEquals(JAN_2_2025, it.getLong(3))
+            assertTrue(it.isNull(4))
+            assertEquals(1, it.getInt(5))
+        }
+        val chapters = HashMap<Int, Pair<Long?, String>>()
+        db.query("SELECT chapter, heardAt, language FROM run_chapter WHERE book = 1").use {
+            while (it.moveToNext()) chapters[it.getInt(0)] = (if (it.isNull(1)) null else it.getLong(1)) to it.getString(2)
+        }
+        assertEquals(mapOf(1 to (JAN_2_2025 to "V"), 2 to (null to "E"), 3 to (FEB_1_2025 to "S")), chapters)
+        db.close()
+    }
+
+    @Test
+    fun theAppOpensAVersion1DatabaseWithItsRealConfiguration() = runBlocking {
+        helper.createDatabase(name, 1).apply {
+            execSQL(progressRow("bible:E:43:3", "bible:E:43:3", true, 0)) // marked by hand only
+            execSQL("INSERT INTO favorites VALUES ('pub-y_E_2_VIDEO', '{}', 1)")
+            close()
+        }
+        val db = PocketDatabase.builder(ApplicationProvider.getApplicationContext(), name).build()
+        try {
+            val run = db.runs().current()!!
+            assertEquals("My first run", run.name) // no chapter has a date
+            assertEquals(listOf(RunChapterEntity(run.id, 43, 3, null, "E")), db.runs().chapters(run.id))
+            assertEquals(1, db.progress().observeAll().first().size)
+            assertEquals(1, db.favorites().observeAll().first().size)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun noBibleChapterHeardNoRunYet() = runBlocking {
+        createVersion1("UPDATE progress SET finished = 0")
+        val db = PocketDatabase.builder(ApplicationProvider.getApplicationContext(), name).build()
+        try {
+            assertNull(db.runs().current())
+            assertEquals(2, db.progress().observeAll().first().size)
+        } finally {
+            db.close()
+        }
+    }
+
+    private companion object {
+        val UTC: TimeZone = TimeZone.getTimeZone("UTC")
+        const val JAN_2_2025 = 1735776000000L
+        const val FEB_1_2025 = 1738368000000L
+        const val MAR_10_2025 = 1741564800000L
+        const val NOW = 1766448000000L
     }
 }

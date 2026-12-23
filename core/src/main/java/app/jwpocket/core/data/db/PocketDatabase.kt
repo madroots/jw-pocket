@@ -10,6 +10,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import app.jwpocket.core.R
+import app.jwpocket.core.util.withAppLanguage
 import kotlinx.coroutines.flow.Flow
 
 /** Where the person is in a video. Finished videos stay, for History and "Watched" marks. */
@@ -64,14 +66,19 @@ interface FavoriteDao {
 }
 
 /**
- * Progress and favourites. Each version's schema is exported to core/schemas and committed;
+ * Progress, favourites and reading runs. Each version's schema is exported to core/schemas and committed;
  * a new version needs a real migration (tested in DatabaseMigrationTest): an update must
  * never cost anyone their progress, so there is no destructive fallback.
  */
-@Database(entities = [ProgressEntity::class, FavoriteEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [ProgressEntity::class, FavoriteEntity::class, RunEntity::class, RunChapterEntity::class],
+    version = 2,
+    exportSchema = true,
+)
 abstract class PocketDatabase : RoomDatabase() {
     abstract fun progress(): ProgressDao
     abstract fun favorites(): FavoriteDao
+    abstract fun runs(): RunDao
 
     companion object {
         const val NAME = "jw_pocket.db"
@@ -79,7 +86,10 @@ abstract class PocketDatabase : RoomDatabase() {
         fun create(context: Context): PocketDatabase = builder(context, NAME).build()
 
         /** The app's configuration: every migration, nothing dropped. Tests open their databases with it too. */
-        internal fun builder(context: Context, name: String): RoomDatabase.Builder<PocketDatabase> =
-            Room.databaseBuilder(context.applicationContext, PocketDatabase::class.java, name)
+        internal fun builder(context: Context, name: String): RoomDatabase.Builder<PocketDatabase> {
+            val app = context.applicationContext
+            return Room.databaseBuilder(app, PocketDatabase::class.java, name)
+                .addMigrations(Migration1To2(firstRunName = { app.withAppLanguage().getString(R.string.runs_first_run) }))
+        }
     }
 }

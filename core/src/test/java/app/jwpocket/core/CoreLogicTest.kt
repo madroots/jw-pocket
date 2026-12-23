@@ -158,16 +158,23 @@ class CoreLogicTest {
         val chapters = (1..3).map(::chapter)
         fun state(c: app.jwpocket.core.data.BibleChapter, pos: Long, finished: Boolean, at: Long) =
             c.id to app.jwpocket.core.data.WatchState(c.video, pos, 100_000, finished, at)
-        assertEquals(chapters[0] to 0L, app.jwpocket.core.data.BibleProgress.next(emptyMap(), chapters))
+        // Heard in the current run: the finished ones.
+        fun next(states: Map<String, app.jwpocket.core.data.WatchState>) = app.jwpocket.core.data.BibleProgress.next(
+            states, chapters, chapters.filter { states[it.id]?.finished == true }.map { app.jwpocket.core.data.RunKey.of(it.book, it.chapter) }.toSet(),
+        )
+        assertEquals(chapters[0] to 0L, next(emptyMap()))
         val listened = mapOf(state(chapters[0], 100_000, true, 1), state(chapters[1], 30_000, false, 2))
-        assertEquals(chapters[1] to 30_000L, app.jwpocket.core.data.BibleProgress.next(listened, chapters))
+        assertEquals(chapters[1] to 30_000L, next(listened))
         val finishedLast = mapOf(state(chapters[1], 30_000, false, 2), state(chapters[0], 100_000, true, 3))
         // After a finished chapter: the next one not heard, where it was left.
-        assertEquals(chapters[1] to 30_000L, app.jwpocket.core.data.BibleProgress.next(finishedLast, chapters))
+        assertEquals(chapters[1] to 30_000L, next(finishedLast))
         val skipHeard = mapOf(state(chapters[1], 100_000, true, 1), state(chapters[0], 100_000, true, 2))
-        assertEquals(chapters[2] to 0L, app.jwpocket.core.data.BibleProgress.next(skipHeard, chapters))
+        assertEquals(chapters[2] to 0L, next(skipHeard))
         val allHeard = chapters.associate { state(it, 100_000, true, 1) }
-        assertNull(app.jwpocket.core.data.BibleProgress.next(allHeard, chapters))
+        assertNull(next(allHeard))
+        // A new run: everything finished before is to be heard again, from where the last one ended.
+        val ranThrough = chapters.withIndex().associate { (i, c) -> state(c, 100_000, true, i + 1L) }
+        assertEquals(chapters[0] to 0L, app.jwpocket.core.data.BibleProgress.next(ranThrough, chapters, emptySet()))
         assertEquals(62_345L, app.jwpocket.core.data.BibleRepository.parseTime("00:01:02.345"))
     }
 
@@ -181,7 +188,7 @@ class CoreLogicTest {
     }
 
     @Test
-    fun eachBibleLanguageKeepsItsOwnProgress() {
+    fun positionsArePerLanguageButAChapterIsHeardInAnyLanguage() {
         fun chapter(lang: String, n: Int) = app.jwpocket.core.data.BibleChapter(lang, 1, n, "Genesis",
             Video(naturalKey = "${Video.BIBLE_PREFIX}$lang:1:$n", title = "Genesis $n"), emptyList())
         val slovak = (1..3).map { chapter("V", it) }
@@ -190,8 +197,10 @@ class CoreLogicTest {
             slovak[0].id to app.jwpocket.core.data.WatchState(slovak[0].video, 0, 100_000, true, 1),
             slovak[1].id to app.jwpocket.core.data.WatchState(slovak[1].video, 50_000, 100_000, false, 2),
         )
-        assertEquals(slovak[1] to 50_000L, app.jwpocket.core.data.BibleProgress.next(states, slovak))
-        // Nothing heard in English yet: it starts at Genesis 1.
-        assertEquals(english[0] to 0L, app.jwpocket.core.data.BibleProgress.next(states, english))
+        // Genesis 1 heard in Slovak counts in the run for every language.
+        val heard = setOf(app.jwpocket.core.data.RunKey.of(1, 1))
+        assertEquals(slovak[1] to 50_000L, app.jwpocket.core.data.BibleProgress.next(states, slovak, heard))
+        // Nothing played in English yet: it starts at the first chapter not heard in the run, from the beginning.
+        assertEquals(english[1] to 0L, app.jwpocket.core.data.BibleProgress.next(states, english, heard))
     }
 }

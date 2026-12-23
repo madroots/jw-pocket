@@ -14,4 +14,7 @@
     <string name="update_check_failed">Nu s-au putut căuta actualizări.</string>
     <string name="update_download_failed">Descărcarea actualizării nu a reușit. Încercați din nou.</string>
     <string name="update_from_fdroid">Actualizările vin prin F-Droid.</string>
+
+    <!-- Reading runs: the name of the first run, made from chapters heard before runs existed, when none has a date. -->
+    <string name="runs_first_run">Prima mea citire</string>
 </resources>
