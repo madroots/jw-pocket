@@ -76,7 +76,9 @@ class ReadingRunsRepository(
 
     /**
      * [book] [chapter] is no longer heard in the current run; returns what it was, for [restoreChapter].
-     * [alongside] runs in the same transaction (other tables' changes that go with it).
+     * [alongside] runs in the same transaction (other tables' changes that go with it): it must
+     * call DAO functions directly, never launch other coroutines or call back into this repository
+     * (its lock isn't reentrant).
      */
     fun unmark(book: Int, chapter: Int, alongside: suspend () -> Unit = {}): Deferred<RunChapterEntity?> = write {
         val row = dao.current()?.let { run -> dao.chapter(run.id, book, chapter)?.also { dao.deleteChapter(run.id, book, chapter) } }

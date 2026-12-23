@@ -91,7 +91,11 @@ class ProgressRepository(private val dao: ProgressDao, private val runs: Reading
         val runsNow = runs.state.value
         if (chapter != null && chapter.key in runsNow.currentHeard && states.value[video.id]?.finished == true) {
             val byHand = runsNow.current?.let { runsNow.marks(it.id)[chapter.key]?.heardAt == null } == true
-            if (finished && byHand) runs.record(chapter, heardAt = System.currentTimeMillis())
+            if (finished && byHand) {
+                // Heard after being marked by hand: now it has a date and is the last one listened to.
+                upsert(video, 0, durationMs, finished = true)
+                runs.record(chapter, heardAt = System.currentTimeMillis())
+            }
             return
         }
         // A chapter finished in an earlier run starts over like one never played.
@@ -127,9 +131,8 @@ class ProgressRepository(private val dao: ProgressDao, private val runs: Reading
         NotHeard(mark, rows)
     }
 
-    fun restore(notHeard: NotHeard) {
+    fun restore(notHeard: NotHeard): Deferred<Unit> =
         runs.restoreChapter(notHeard.mark) { notHeard.rows.forEach { dao.upsert(it) } }
-    }
 
     private fun upsert(video: Video, positionMs: Long, durationMs: Long, finished: Boolean, updatedAt: Long = System.currentTimeMillis()) {
         val entity = ProgressEntity(

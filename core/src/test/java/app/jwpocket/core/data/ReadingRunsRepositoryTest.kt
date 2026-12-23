@@ -120,6 +120,8 @@ class ReadingRunsRepositoryTest {
         progress.save(genesis2, 299_000, 300_000)
         val state = until { s -> s.current?.let { s.marks(it.id)[RunKey.of(1, 2)]?.heardAt } != null }
         assertEquals("E", state.marks(state.current!!.id)[RunKey.of(1, 2)]!!.language)
+        // And it is now the last one listened to (Continue goes on after it).
+        withTimeout(5_000) { progress.states.first { (it[genesis2.id]?.updatedAt ?: 0) > 0 } }
     }
 
     @Test

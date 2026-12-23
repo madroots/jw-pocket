@@ -601,7 +601,7 @@ private fun ChapterSheet(chapter: BibleChapter, runs: RunsState, state: WatchSta
                 val message = context.getString(R.string.runs_unmarked, video.title, current?.name.orEmpty())
                 snack.later {
                     val undo = removed.await()
-                    snack.show(message, context.getString(R.string.runs_undo)) { pocket.core.progress.restore(undo) }
+                    snack.show(message, context.getString(R.string.runs_undo)) { snack.later { pocket.core.progress.restore(undo).await() } }
                 }
             } else SheetAction(Icons.Rounded.Check, current?.let { stringResource(R.string.runs_mark_heard_in, it.name) } ?: stringResource(R.string.bible_mark_heard)) {
                 pocket.core.progress.markFinished(video)

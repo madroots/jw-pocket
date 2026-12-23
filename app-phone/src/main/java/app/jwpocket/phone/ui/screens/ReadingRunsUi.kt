@@ -441,7 +441,7 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
                     val message = context.getString(R.string.runs_deleted, run.name)
                     snack.later {
                         val undo = deleted.await() ?: return@later
-                        snack.show(message, context.getString(R.string.runs_undo)) { pocket.core.runs.restore(undo) }
+                        snack.show(message, context.getString(R.string.runs_undo)) { snack.later { pocket.core.runs.restore(undo).await() } }
                     }
                 }) { Text(stringResource(R.string.runs_delete_confirm), color = Pocket.palette.error) }
             },
@@ -778,8 +778,10 @@ internal fun rememberRunStarter(runs: RunsState): (String, Int, Boolean) -> Unit
                 val message = ending?.let { context.getString(R.string.runs_started, name, it.name, context.getString(colourName(it.color))) }
                     ?: context.getString(R.string.runs_started_first, name)
                 snack.show(message, context.getString(R.string.runs_undo)) {
-                    pocket.core.runs.undoStart(undo)
-                    ending?.let { snack.show(context.getString(R.string.runs_back_to, it.name)) }
+                    snack.later {
+                        pocket.core.runs.undoStart(undo).await()
+                        ending?.let { snack.show(context.getString(R.string.runs_back_to, it.name)) }
+                    }
                 }
             }
         }
