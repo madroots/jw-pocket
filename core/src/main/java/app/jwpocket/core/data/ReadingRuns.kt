@@ -1,7 +1,7 @@
 package app.jwpocket.core.data
 
-import app.jwpocket.core.data.db.RunChapterEntity
 import app.jwpocket.core.data.db.RunEntity
+import app.jwpocket.core.data.db.RunWithChapter
 import app.jwpocket.core.model.Video
 import java.util.Calendar
 import java.util.TimeZone
@@ -135,10 +135,16 @@ class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, Ru
 
         val EMPTY = RunsState(emptyList(), emptyMap())
 
-        fun of(runs: List<RunEntity>, chapters: List<RunChapterEntity>): RunsState {
+        fun of(rows: List<RunWithChapter>): RunsState {
+            val runs = LinkedHashMap<Long, RunEntity>()
             val marks = HashMap<Long, HashMap<Int, RunMark>>()
-            chapters.forEach { marks.getOrPut(it.runId) { HashMap() }[RunKey.of(it.book, it.chapter)] = RunMark(it.heardAt, it.language) }
-            return RunsState(runs.map { it.toRun() }, marks)
+            rows.forEach { row ->
+                runs.getOrPut(row.run.id) { row.run }
+                if (row.book != null && row.chapter != null) {
+                    marks.getOrPut(row.run.id) { HashMap() }[RunKey.of(row.book, row.chapter)] = RunMark(row.heardAt, row.language.orEmpty())
+                }
+            }
+            return RunsState(runs.values.map { it.toRun() }, marks)
         }
 
         fun yearOf(ms: Long, zone: TimeZone): Int = yearOf(ms, Calendar.getInstance(zone))
@@ -169,21 +175,20 @@ object RunNames {
 /**
  * Reading runs from the progress saved before runs existed (database version 1):
  * every heard Bible chapter, once whatever the language, with the earliest date it
- * was heard. Chapters marked by hand have no date: those never played were saved without
- * a time (0); those played partly and then marked kept the time they were played, but
- * the duration saved is the video's own (heard to the end, it is the player's).
+ * was heard. Chapters marked by hand without ever being played were saved without a
+ * time (0) and stay undated. One played partly and then marked by hand kept the time
+ * it was played: it gets that date (version 1 can't tell it from a real hearing, and
+ * it was mostly heard that day).
  */
 internal object RunSeed {
-    class Row(val videoId: String, val videoJson: String, val updatedAt: Long, val durationMs: Long = 0)
+    class Row(val videoId: String, val videoJson: String, val updatedAt: Long)
     data class Mark(val book: Int, val chapter: Int, val heardAt: Long?, val language: String)
 
     /** [rows]: the finished rows of the progress table. */
     fun marks(rows: List<Row>): List<Mark> {
         val all = rows.mapNotNull { row ->
-            val video = row.videoJson.toVideo()
-            val ref = ref(row, video) ?: return@mapNotNull null
-            val byHand = video != null && row.durationMs == video.durationMs.coerceAtLeast(1)
-            Mark(ref.book, ref.chapter, row.updatedAt.takeIf { it > 0 && !byHand }, ref.language)
+            val ref = ref(row) ?: return@mapNotNull null
+            Mark(ref.book, ref.chapter, row.updatedAt.takeIf { it > 0 }, ref.language)
         }
         return all.groupBy { RunKey.of(it.book, it.chapter) }.toSortedMap().map { (_, marks) ->
             marks.filter { it.heardAt != null }.minByOrNull { it.heardAt!! } ?: marks.minBy { it.language }
@@ -202,14 +207,14 @@ internal object RunSeed {
      * language (ProgressRepository moves them back once the database is open); their
      * language is in the saved video.
      */
-    private fun ref(row: Row, video: Video?): ChapterRef? {
+    private fun ref(row: Row): ChapterRef? {
         ChapterRef.of(row.videoId)?.let { return it }
         if (!row.videoId.startsWith(Video.BIBLE_PREFIX)) return null
         val parts = row.videoId.removePrefix(Video.BIBLE_PREFIX).split(':')
         if (parts.size != 2) return null
         val book = parts[0].toIntOrNull() ?: return null
         val chapter = parts[1].toIntOrNull() ?: return null
-        val language = video?.let { ChapterRef.of(it.id)?.language }.orEmpty()
+        val language = row.videoJson.toVideo()?.let { ChapterRef.of(it.id)?.language }.orEmpty()
         return ChapterRef(language, book, chapter)
     }
 }

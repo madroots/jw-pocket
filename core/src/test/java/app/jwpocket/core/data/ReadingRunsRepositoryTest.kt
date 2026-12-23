@@ -112,6 +112,45 @@ class ReadingRunsRepositoryTest {
     }
 
     @Test
+    fun aChapterMarkedByHandGetsTheDateWhenHeardInTheSameLanguage(): Unit = runBlocking {
+        val genesis2 = Video(naturalKey = "${Video.BIBLE_PREFIX}E:1:2", title = "Genesis 2", duration = 300.0)
+        progress.markFinished(genesis2)
+        until { it.currentHeard.isNotEmpty() }
+        withTimeout(5_000) { progress.states.first { it[genesis2.id]?.finished == true } }
+        progress.save(genesis2, 299_000, 300_000)
+        val state = until { s -> s.current?.let { s.marks(it.id)[RunKey.of(1, 2)]?.heardAt } != null }
+        assertEquals("E", state.marks(state.current!!.id)[RunKey.of(1, 2)]!!.language)
+    }
+
+    @Test
+    fun undoingTheFirstRunKeepsItWhenChaptersWereHeardMeanwhile(): Unit = runBlocking {
+        val started = runs.startRun("Mine", color = 0, showPrevious = true).await()
+        runs.record(chapter("E", 1, 1), heardAt = JAN_2_2026).await()
+        runs.undoStart(started).await()
+        val mine = db.runs().current()!!
+        assertEquals("Mine", mine.name)
+        assertEquals(1, db.runs().chapters(mine.id).size)
+        // Without chapters it goes.
+        val other = runs.startRun("Other", color = 1, showPrevious = true).await()
+        runs.undoStart(other).await()
+        assertEquals(mine.id, db.runs().current()!!.id)
+        assertNull(db.runs().run(mine.id)!!.endedAt)
+        assertNull(db.runs().run(other.runId))
+    }
+
+    @Test
+    fun undoingARunDatesHandMarksOfThePreviousRun(): Unit = runBlocking {
+        runs.record(chapter("E", 1, 1), heardAt = null).await()
+        val first = until { it.currentHeard.isNotEmpty() }.current!!
+        val started = runs.startRun("2027", color = 0, showPrevious = true).await()
+        until { it.current?.id != first.id }
+        runs.record(chapter("V", 1, 1), heardAt = JAN_3_2026).await()
+        runs.undoStart(started).await()
+        val row = db.runs().chapter(first.id, 1, 1)!!
+        assertEquals(JAN_3_2026 to "V", row.heardAt to row.language)
+    }
+
+    @Test
     fun aSecondLanguageKeepsItsOwnPositionButCountsOnce(): Unit = runBlocking {
         progress.save(Video(naturalKey = "${Video.BIBLE_PREFIX}E:43:3", title = "John 3", duration = 300.0), 299_000, 300_000)
         until { it.currentHeard.isNotEmpty() }

@@ -8,7 +8,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
@@ -35,7 +35,7 @@ class ReadingRunsRepository(
     private val now: () -> Long = System::currentTimeMillis,
     private val zone: () -> TimeZone = TimeZone::getDefault,
 ) {
-    val state: StateFlow<RunsState> = combine(dao.observeRuns(), dao.observeChapters(), RunsState::of)
+    val state: StateFlow<RunsState> = dao.observeAll().map(RunsState::of)
         .stateIn(scope, SharingStarted.Eagerly, RunsState.EMPTY)
 
     private val lock = Mutex()
@@ -74,14 +74,20 @@ class ReadingRunsRepository(
         }
     }
 
-    /** [book] [chapter] is no longer heard in the current run; returns what it was, for [restoreChapter]. */
-    fun unmark(book: Int, chapter: Int): Deferred<RunChapterEntity?> = write {
-        val run = dao.current() ?: return@write null
-        dao.chapter(run.id, book, chapter)?.also { dao.deleteChapter(run.id, book, chapter) }
+    /**
+     * [book] [chapter] is no longer heard in the current run; returns what it was, for [restoreChapter].
+     * [alongside] runs in the same transaction (other tables' changes that go with it).
+     */
+    fun unmark(book: Int, chapter: Int, alongside: suspend () -> Unit = {}): Deferred<RunChapterEntity?> = write {
+        val row = dao.current()?.let { run -> dao.chapter(run.id, book, chapter)?.also { dao.deleteChapter(run.id, book, chapter) } }
+        alongside()
+        row
     }
 
-    fun restoreChapter(row: RunChapterEntity): Deferred<Unit> = write {
-        if (dao.run(row.runId) != null) dao.putChapters(listOf(row))
+    /** Puts back what [unmark] returned (unless its run is gone), with [alongside] in the same transaction. */
+    fun restoreChapter(row: RunChapterEntity?, alongside: suspend () -> Unit = {}): Deferred<Unit> = write {
+        if (row != null && dao.run(row.runId) != null) dao.putChapters(listOf(row))
+        alongside()
     }
 
     /** Ends the current run and starts [name] in [color]: its counter starts at 0. */
@@ -99,7 +105,14 @@ class ReadingRunsRepository(
      * Chapters heard in the new run meanwhile count in the previous one (where not heard yet).
      */
     fun undoStart(started: StartedRun): Deferred<Unit> = write {
-        started.previous?.let { dao.moveChapters(from = started.runId, to = it.id) }
+        val previous = started.previous
+        if (previous == null) {
+            // The first run: chapters heard in it meanwhile would count nowhere, so it stays.
+            if (dao.chapters(started.runId).isNotEmpty()) return@write
+        } else {
+            dao.moveChapters(from = started.runId, to = previous.id)
+            dao.dateHandMarks(from = started.runId, to = previous.id)
+        }
         dao.deleteChapters(started.runId)
         dao.deleteRun(started.runId)
         started.previous?.let { dao.updateRun(it) }

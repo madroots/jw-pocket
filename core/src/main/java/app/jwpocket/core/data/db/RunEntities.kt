@@ -1,6 +1,7 @@
 package app.jwpocket.core.data.db
 
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -37,13 +38,23 @@ data class RunChapterEntity(
     val language: String,
 )
 
+/** A run with one of its chapters (null columns: a run without chapters), from one query so both tables are read together. */
+data class RunWithChapter(
+    @Embedded val run: RunEntity,
+    val book: Int?,
+    val chapter: Int?,
+    val heardAt: Long?,
+    val language: String?,
+)
+
 @Dao
 interface RunDao {
-    @Query("SELECT * FROM reading_run")
-    fun observeRuns(): Flow<List<RunEntity>>
-
-    @Query("SELECT * FROM run_chapter")
-    fun observeChapters(): Flow<List<RunChapterEntity>>
+    /** Every run and its chapters in one consistent read (two separate flows can briefly disagree). */
+    @Query(
+        "SELECT reading_run.*, run_chapter.book, run_chapter.chapter, run_chapter.heardAt, run_chapter.language " +
+            "FROM reading_run LEFT JOIN run_chapter ON run_chapter.runId = reading_run.id"
+    )
+    fun observeAll(): Flow<List<RunWithChapter>>
 
     @Query("SELECT * FROM reading_run WHERE endedAt IS NULL ORDER BY startedAt DESC, id DESC LIMIT 1")
     suspend fun current(): RunEntity?
@@ -88,4 +99,14 @@ interface RunDao {
             "SELECT :to, book, chapter, heardAt, language FROM run_chapter WHERE runId = :from"
     )
     suspend fun moveChapters(from: Long, to: Long)
+
+    /** Chapters marked by hand in run [to] take the date (and language) they were heard with in run [from]. */
+    @Query(
+        "UPDATE run_chapter SET " +
+            "language = (SELECT n.language FROM run_chapter n WHERE n.runId = :from AND n.book = run_chapter.book AND n.chapter = run_chapter.chapter), " +
+            "heardAt = (SELECT n.heardAt FROM run_chapter n WHERE n.runId = :from AND n.book = run_chapter.book AND n.chapter = run_chapter.chapter) " +
+            "WHERE runId = :to AND heardAt IS NULL AND EXISTS (SELECT 1 FROM run_chapter n WHERE n.runId = :from AND n.book = run_chapter.book " +
+            "AND n.chapter = run_chapter.chapter AND n.heardAt IS NOT NULL)"
+    )
+    suspend fun dateHandMarks(from: Long, to: Long)
 }

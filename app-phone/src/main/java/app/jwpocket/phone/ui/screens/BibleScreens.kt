@@ -172,6 +172,7 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
                 else -> {
                     if (complete) full {
                         CompleteCard(
+                            // Chapters marked by hand have no date: the last one heard with a date is the end.
                             current!!, finishedAt = runs.lastHeardAt(current.id) ?: current.startedAt,
                             onStart = { sheet = SHEET_NEW_RUN }, onDismiss = { pocket.core.settings.update { it.copy(runCompleteSeen = current.id) } },
                         )
@@ -299,7 +300,11 @@ private data class BookProgress(val heard: Int, val started: Boolean) {
 @Composable
 private fun BookTile(book: BibleBook, heard: Int, started: Boolean, ink: Color, onClick: () -> Unit) {
     // The check and the ring only show; TalkBack says how far the book is in the run shown.
-    val progress = if (heard > 0) stringResource(R.string.bible_book_progress, heard, book.chapters.size) else null
+    val progress = when {
+        heard > 0 -> stringResource(R.string.bible_book_progress, heard, book.chapters.size)
+        started -> stringResource(R.string.bible_legend_started)
+        else -> null
+    }
     Box(
         Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(Pocket.SurfaceHigh).clickable(onClick = onClick)
             .semantics(mergeDescendants = true) { progress?.let { stateDescription = it } }.padding(8.dp)

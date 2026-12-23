@@ -32,8 +32,8 @@ internal class Migration1To2(
         )
 
         val rows = ArrayList<RunSeed.Row>()
-        db.query("SELECT videoId, videoJson, updatedAt, durationMs FROM progress WHERE finished = 1 AND videoId LIKE 'bible:%'").use { c ->
-            while (c.moveToNext()) rows += RunSeed.Row(c.getString(0), c.getString(1), c.getLong(2), c.getLong(3))
+        db.query("SELECT videoId, videoJson, updatedAt FROM progress WHERE finished = 1 AND videoId LIKE 'bible:%'").use { c ->
+            while (c.moveToNext()) rows += RunSeed.Row(c.getString(0), c.getString(1), c.getLong(2))
         }
         val marks = RunSeed.marks(rows)
         if (marks.isEmpty()) return // The first run starts with the first chapter heard.

@@ -81,14 +81,19 @@ class ProgressRepository(private val dao: ProgressDao, private val runs: Reading
      * A Bible chapter heard to the end counts in the current reading run (the
      * first time only, whatever the language). Once heard to the end in this run
      * in a language, hearing it again in that language leaves no trace (it doesn't
-     * become "started" again); each language keeps its own position. One heard
-     * only in an earlier run is heard afresh.
+     * become "started" again; a chapter marked by hand gets the date); each
+     * language keeps its own position. One heard only in an earlier run is heard afresh.
      */
     fun save(video: Video, positionMs: Long, durationMs: Long) {
         if (durationMs <= 0) return
         val chapter = ChapterRef.of(video)
-        if (chapter != null && chapter.key in runs.state.value.currentHeard && states.value[video.id]?.finished == true) return
         val finished = positionMs >= durationMs * 0.95 || durationMs - positionMs < 20_000
+        val runsNow = runs.state.value
+        if (chapter != null && chapter.key in runsNow.currentHeard && states.value[video.id]?.finished == true) {
+            val byHand = runsNow.current?.let { runsNow.marks(it.id)[chapter.key]?.heardAt == null } == true
+            if (finished && byHand) runs.record(chapter, heardAt = System.currentTimeMillis())
+            return
+        }
         // A chapter finished in an earlier run starts over like one never played.
         val known = states.value[video.id]?.takeIf { chapter == null || !it.finished }
         if (!finished && positionMs < 5_000 && known == null) return
@@ -112,19 +117,18 @@ class ProgressRepository(private val dao: ProgressDao, private val runs: Reading
      * stays), so Continue offers it again. Returns what changed, for [restore].
      */
     fun markNotHeard(book: Int, chapter: Int): Deferred<NotHeard> = scope.async {
-        val mark = runs.unmark(book, chapter).await()
-        val rows = states.value.values
-            .filter { s -> s.finished && ChapterRef.of(s.video)?.let { it.book == book && it.chapter == chapter } == true }
-            .map { s -> ProgressEntity(s.video.id, s.video.toJson(), s.positionMs, s.durationMs, true, s.updatedAt) }
-        rows.forEach { dao.upsert(it.copy(positionMs = 0, finished = false)) }
+        var rows = emptyList<ProgressEntity>()
+        val mark = runs.unmark(book, chapter) {
+            rows = states.value.values
+                .filter { s -> s.finished && ChapterRef.of(s.video)?.let { it.book == book && it.chapter == chapter } == true }
+                .map { s -> ProgressEntity(s.video.id, s.video.toJson(), s.positionMs, s.durationMs, true, s.updatedAt) }
+            rows.forEach { dao.upsert(it.copy(positionMs = 0, finished = false)) }
+        }.await()
         NotHeard(mark, rows)
     }
 
     fun restore(notHeard: NotHeard) {
-        scope.launch {
-            notHeard.rows.forEach { dao.upsert(it) }
-            notHeard.mark?.let { runs.restoreChapter(it).await() }
-        }
+        runs.restoreChapter(notHeard.mark) { notHeard.rows.forEach { dao.upsert(it) } }
     }
 
     private fun upsert(video: Video, positionMs: Long, durationMs: Long, finished: Boolean, updatedAt: Long = System.currentTimeMillis()) {
