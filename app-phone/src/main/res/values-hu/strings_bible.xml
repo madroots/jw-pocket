@@ -53,7 +53,6 @@
     <string name="bible_legend_downloaded">letöltve</string>
     <string name="bible_legend_playing">szól</string>
     <string name="bible_hold_hint">Tarts nyomva egy fejezetet a további lehetőségekhez</string>
-    <string name="bible_status_heard">Meghallgatva</string>
     <string name="bible_status_started">Elkezdve · %1$s / %2$s</string>
     <string name="bible_status_new">Még nincs elkezdve</string>
     <string name="bible_continue_from">Folytatás innen: %1$s</string>

@@ -57,7 +57,6 @@
     <string name="bible_legend_downloaded">скачано</string>
     <string name="bible_legend_playing">играет</string>
     <string name="bible_hold_hint">Удерживайте главу, чтобы увидеть больше</string>
-    <string name="bible_status_heard">Прослушано</string>
     <string name="bible_status_started">Начато · %1$s из %2$s</string>
     <string name="bible_status_new">Ещё не начато</string>
     <string name="bible_continue_from">Продолжить с %1$s</string>

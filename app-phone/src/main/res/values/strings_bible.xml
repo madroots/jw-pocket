@@ -65,7 +65,6 @@
     <string name="bible_legend_downloaded">downloaded</string>
     <string name="bible_legend_playing">playing</string>
     <string name="bible_hold_hint">Hold a chapter for more options</string>
-    <string name="bible_status_heard">Heard</string>
     <string name="bible_status_started">Started · %1$s of %2$s</string>
     <string name="bible_status_new">Not started yet</string>
     <string name="bible_continue_from">Continue from %1$s</string>

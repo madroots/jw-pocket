@@ -53,7 +53,6 @@
     <string name="bible_legend_downloaded">descargado</string>
     <string name="bible_legend_playing">sonando</string>
     <string name="bible_hold_hint">Mantén pulsado un capítulo para ver más opciones</string>
-    <string name="bible_status_heard">Escuchado</string>
     <string name="bible_status_started">Empezado · %1$s de %2$s</string>
     <string name="bible_status_new">Aún sin empezar</string>
     <string name="bible_continue_from">Seguir desde %1$s</string>

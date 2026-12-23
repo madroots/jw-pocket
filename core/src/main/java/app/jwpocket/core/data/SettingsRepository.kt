@@ -40,6 +40,10 @@ data class Settings(
     val listenSaver: ListenSaver = ListenSaver.MobileData,
     /** Phone colour theme ("charcoal", "navy", "tweed", "oxford", "linen"); null = not picked yet (the app asks once). */
     val theme: String? = null,
+    /** The year whose "Start a new run?" card was answered (January, Bible tab); 0 = none. */
+    val runOfferYear: Int = 0,
+    /** The run whose "Whole Bible heard" card was put away; 0 = none. */
+    val runCompleteSeen: Long = 0,
 ) {
     /** The two languages picked most (the more recent first on a tie), always at the top of language lists; English until two are used. */
     val pinnedLanguages: List<String>
@@ -134,6 +138,8 @@ class SettingsRepository(context: Context) {
         notifyNews = prefs.getBoolean("notify_news", true),
         listenSaver = prefs.getString("listen_saver", null)?.let { name -> ListenSaver.entries.firstOrNull { it.name == name } } ?: ListenSaver.MobileData,
         theme = prefs.getString("theme", null),
+        runOfferYear = prefs.getInt("run_offer_year", 0),
+        runCompleteSeen = prefs.getLong("run_complete_seen", 0),
     )
 
     private fun write(s: Settings) {
@@ -156,6 +162,8 @@ class SettingsRepository(context: Context) {
             .putBoolean("notify_news", s.notifyNews)
             .putString("listen_saver", s.listenSaver.name)
             .putString("theme", s.theme)
+            .putInt("run_offer_year", s.runOfferYear)
+            .putLong("run_complete_seen", s.runCompleteSeen)
             .apply()
     }
 

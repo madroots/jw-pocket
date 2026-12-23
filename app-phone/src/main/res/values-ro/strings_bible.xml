@@ -55,7 +55,6 @@
     <string name="bible_legend_downloaded">descărcat</string>
     <string name="bible_legend_playing">se redă</string>
     <string name="bible_hold_hint">Ține apăsat un capitol pentru mai multe opțiuni</string>
-    <string name="bible_status_heard">Ascultat</string>
     <string name="bible_status_started">Început · %1$s din %2$s</string>
     <string name="bible_status_new">Încă neînceput</string>
     <string name="bible_continue_from">Continuă de la %1$s</string>

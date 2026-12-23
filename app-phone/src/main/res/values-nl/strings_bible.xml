@@ -53,7 +53,6 @@
     <string name="bible_legend_downloaded">gedownload</string>
     <string name="bible_legend_playing">speelt</string>
     <string name="bible_hold_hint">Houd een hoofdstuk vast voor meer opties</string>
-    <string name="bible_status_heard">Beluisterd</string>
     <string name="bible_status_started">Begonnen · %1$s van %2$s</string>
     <string name="bible_status_new">Nog niet begonnen</string>
     <string name="bible_continue_from">Verder vanaf %1$s</string>
