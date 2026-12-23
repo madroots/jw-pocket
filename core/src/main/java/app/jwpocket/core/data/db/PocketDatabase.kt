@@ -63,15 +63,23 @@ interface FavoriteDao {
     suspend fun exists(videoId: String): Boolean
 }
 
-@Database(entities = [ProgressEntity::class, FavoriteEntity::class], version = 1, exportSchema = false)
+/**
+ * Progress and favourites. Each version's schema is exported to core/schemas and committed;
+ * a new version needs a real migration (tested in DatabaseMigrationTest): an update must
+ * never cost anyone their progress, so there is no destructive fallback.
+ */
+@Database(entities = [ProgressEntity::class, FavoriteEntity::class], version = 1, exportSchema = true)
 abstract class PocketDatabase : RoomDatabase() {
     abstract fun progress(): ProgressDao
     abstract fun favorites(): FavoriteDao
 
     companion object {
-        fun create(context: Context): PocketDatabase =
-            Room.databaseBuilder(context.applicationContext, PocketDatabase::class.java, "jw_pocket.db")
-                .fallbackToDestructiveMigration()
-                .build()
+        const val NAME = "jw_pocket.db"
+
+        fun create(context: Context): PocketDatabase = builder(context, NAME).build()
+
+        /** The app's configuration: every migration, nothing dropped. Tests open their databases with it too. */
+        internal fun builder(context: Context, name: String): RoomDatabase.Builder<PocketDatabase> =
+            Room.databaseBuilder(context.applicationContext, PocketDatabase::class.java, name)
     }
 }
