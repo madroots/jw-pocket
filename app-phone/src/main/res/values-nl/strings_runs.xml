@@ -20,8 +20,8 @@
     <string name="runs_earlier">Eerdere rondes</string>
     <string name="runs_by_year">Per jaar</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, %2$d hoofdstuk beluisterd</item>
-        <item quantity="other">%1$d, %2$d hoofdstukken beluisterd</item>
+        <item quantity="one">%2$d, %1$d hoofdstuk beluisterd</item>
+        <item quantity="other">%2$d, %1$d hoofdstukken beluisterd</item>
     </plurals>
     <string name="runs_year_footnote">Hoofdstukken beluisterd in dat kalenderjaar, in welke ronde ook. Met de hand gemarkeerde hoofdstukken hebben geen datum en tellen niet mee in jaren.</string>
     <string name="runs_start_new">Nieuwe ronde starten</string>

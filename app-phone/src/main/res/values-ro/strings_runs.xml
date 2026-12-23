@@ -21,9 +21,9 @@
     <string name="runs_earlier">Citiri anterioare</string>
     <string name="runs_by_year">Pe ani</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, %2$d capitol ascultat</item>
-        <item quantity="few">%1$d, %2$d capitole ascultate</item>
-        <item quantity="other">%1$d, %2$d de capitole ascultate</item>
+        <item quantity="one">%2$d, %1$d capitol ascultat</item>
+        <item quantity="few">%2$d, %1$d capitole ascultate</item>
+        <item quantity="other">%2$d, %1$d de capitole ascultate</item>
     </plurals>
     <string name="runs_year_footnote">Capitole ascultate în acel an calendaristic, indiferent de citire. Capitolele marcate manual nu au dată și nu se numără la ani.</string>
     <string name="runs_start_new">Începe o citire nouă</string>

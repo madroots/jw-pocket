@@ -32,8 +32,8 @@
     <string name="runs_by_year">By year</string>
     <!-- Screen readers, for a year chip: "2025, 1139 chapters heard". -->
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, %2$d chapter heard</item>
-        <item quantity="other">%1$d, %2$d chapters heard</item>
+        <item quantity="one">%2$d, %1$d chapter heard</item>
+        <item quantity="other">%2$d, %1$d chapters heard</item>
     </plurals>
     <string name="runs_year_footnote">Chapters heard in that calendar year, whatever the run. Chapters marked as heard by hand have no date and don\'t count in years.</string>
     <string name="runs_start_new">Start a new run</string>

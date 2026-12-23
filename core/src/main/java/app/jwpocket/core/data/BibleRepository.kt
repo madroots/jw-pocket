@@ -206,7 +206,4 @@ object BibleProgress {
         val after = chapters.drop(i + 1).firstOrNull { !heard(it) } ?: chapters.first { !heard(it) }
         return at(after)
     }
-
-    /** Chapters of [chapters] heard in the current run. */
-    fun heard(heard: Set<Int>, chapters: Collection<BibleChapter>): Int = chapters.count { it.key in heard }
 }

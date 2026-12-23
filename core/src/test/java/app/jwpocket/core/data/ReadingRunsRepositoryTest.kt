@@ -78,12 +78,51 @@ class ReadingRunsRepositoryTest {
         runs.record(chapter("V", 1, 1), heardAt = JAN_3_2026).await()
         state = until { it.currentHeard.isNotEmpty() }
         assertEquals(listOf(JAN_3_2026, JAN_2_2026), state.history(RunKey.of(1, 1)).map { it.second.heardAt })
+        // Heard while the Undo snackbar shows: it must not be lost.
+        runs.record(chapter("E", 3, 1), heardAt = JAN_3_2026).await()
 
         runs.undoStart(started).await()
         state = until { it.current?.id == first.id }
         assertEquals(1, state.runs.size)
         assertNull(state.current!!.endedAt)
-        assertEquals(setOf(RunKey.of(1, 1), RunKey.of(1, 2)), state.currentHeard)
+        assertEquals(setOf(RunKey.of(1, 1), RunKey.of(1, 2), RunKey.of(3, 1)), state.currentHeard)
+        // The old run's first hearing stays.
+        assertEquals(RunMark(JAN_2_2026, "E"), state.marks(first.id)[RunKey.of(1, 1)])
+    }
+
+    @Test
+    fun markingNotHeardOffersTheChapterAgainAndUndoPutsItBack(): Unit = runBlocking {
+        val genesis1 = Video(naturalKey = "${Video.BIBLE_PREFIX}E:1:1", title = "Genesis 1", duration = 300.0)
+        progress.save(genesis1, 299_000, 300_000)
+        val before = until { it.currentHeard.isNotEmpty() }
+        val mark = before.marks(before.current!!.id).getValue(RunKey.of(1, 1))
+        val playedAt = withTimeout(5_000) { progress.states.first { it[genesis1.id]?.finished == true } }.getValue(genesis1.id).updatedAt
+
+        val undo = progress.markNotHeard(1, 1).await()
+        assertEquals(emptySet<Int>(), until { it.currentHeard.isEmpty() }.currentHeard)
+        val states = withTimeout(5_000) { progress.states.first { it[genesis1.id]?.finished == false } }
+        assertEquals(playedAt, states.getValue(genesis1.id).updatedAt)
+        val chapters = listOf(1, 2).map { BibleChapter("E", 1, it, "Genesis", Video(naturalKey = "${Video.BIBLE_PREFIX}E:1:$it", title = "Genesis $it"), emptyList()) }
+        assertEquals(1, BibleProgress.next(states, chapters, emptySet())!!.first.chapter)
+
+        progress.restore(undo)
+        val state = until { it.currentHeard.isNotEmpty() }
+        assertEquals(mark, state.marks(state.current!!.id)[RunKey.of(1, 1)])
+        withTimeout(5_000) { progress.states.first { it[genesis1.id]?.finished == true } }
+    }
+
+    @Test
+    fun aSecondLanguageKeepsItsOwnPositionButCountsOnce(): Unit = runBlocking {
+        progress.save(Video(naturalKey = "${Video.BIBLE_PREFIX}E:43:3", title = "John 3", duration = 300.0), 299_000, 300_000)
+        until { it.currentHeard.isNotEmpty() }
+        val slovak = Video(naturalKey = "${Video.BIBLE_PREFIX}V:43:3", title = "Ján 3", duration = 300.0)
+        progress.save(slovak, 120_000, 300_000)
+        assertEquals(120_000L, withTimeout(5_000) { progress.states.first { it[slovak.id] != null } }.getValue(slovak.id).positionMs)
+        progress.save(slovak, 299_000, 300_000)
+        withTimeout(5_000) { progress.states.first { it[slovak.id]?.finished == true } }
+        val state = runs.state.value
+        assertEquals(1, state.count(state.current!!.id))
+        assertEquals("E", state.marks(state.current!!.id)[RunKey.of(43, 3)]!!.language)
     }
 
     @Test
@@ -137,8 +176,8 @@ class ReadingRunsRepositoryTest {
         // In a new run the same chapter is heard afresh and counts again.
         runs.startRun("2027", color = 0, showPrevious = true).await()
         until { it.current!!.id != firstRun }
-        // Slovak Genesis 1 left no trace (heard in that run): two rows.
-        withTimeout(5_000) { progress.states.first { it.size == 2 } }
+        // Each language keeps its own row: English and Slovak Genesis 1, Genesis 2.
+        withTimeout(5_000) { progress.states.first { it.size == 3 } }
         progress.save(slovak, 120_000, 300_000)
         // Started again: it can be continued (a chapter finished in an earlier run isn't "heard" now).
         withTimeout(5_000) { progress.states.first { it[slovak.id]?.canResume == true } }

@@ -49,10 +49,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -64,7 +60,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -80,6 +75,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -103,7 +99,6 @@ import app.jwpocket.phone.ui.LocalPocket
 import app.jwpocket.phone.ui.LocalSnackbar
 import app.jwpocket.phone.ui.RunView
 import app.jwpocket.phone.ui.theme.Pocket
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -293,11 +288,10 @@ internal fun NewYearCard(year: Int, current: ReadingRun, color: Int, onStart: ()
 
 /** Every chapter of the current run heard: well done, and a new run is offered (once). */
 @Composable
-internal fun CompleteCard(run: ReadingRun, onStart: () -> Unit, onDismiss: () -> Unit) {
+internal fun CompleteCard(run: ReadingRun, finishedAt: Long, onStart: () -> Unit, onDismiss: () -> Unit) {
     val tint = runColor(run.color)
     val format = rememberDateFormat("dMMMyyyy")
-    val now = System.currentTimeMillis()
-    val days = ((now - run.startedAt) / DAY_MS).toInt() + 1
+    val days = ((finishedAt - run.startedAt) / DAY_MS).toInt().coerceAtLeast(0) + 1
     Box(
         Modifier.padding(top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pocket.SurfaceHigh)
             .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.28f), tint.copy(alpha = 0.08f), Color.Transparent)))
@@ -310,7 +304,7 @@ internal fun CompleteCard(run: ReadingRun, onStart: () -> Unit, onDismiss: () ->
                 modifier = Modifier.padding(top = 6.dp, end = 72.dp).semantics { heading() },
             )
             Text(
-                pluralStringResource(R.plurals.runs_complete_detail, days, days, TOTAL, format.format(Date(run.startedAt)), format.format(Date(now))),
+                pluralStringResource(R.plurals.runs_complete_detail, days, days, TOTAL, format.format(Date(run.startedAt)), format.format(Date(finishedAt))),
                 style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, modifier = Modifier.padding(top = 2.dp),
             )
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -359,8 +353,7 @@ private val ON_RUN_COLOR = Color(0xFF14161B)
 internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit, onNewRun: () -> Unit, onDismiss: () -> Unit) {
     val pocket = LocalPocket.current
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val undoHost = remember { SnackbarHostState() }
+    val snack = LocalSnackbar.current
     var renaming by remember { mutableStateOf<ReadingRun?>(null) }
     var recolouring by remember { mutableStateOf<ReadingRun?>(null) }
     var deleting by remember { mutableStateOf<ReadingRun?>(null) }
@@ -368,58 +361,53 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
     val years = remember(runs) { runs.years(zone).map { it to runs.yearHeard(it, zone).size } }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Pocket.Surface) {
-        Box {
-            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 20.dp)) {
-                Text(
-                    stringResource(R.string.runs_title), style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 20.dp)) {
+            Text(
+                stringResource(R.string.runs_title), style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+            )
+            Text(stringResource(R.string.runs_subtitle), style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp))
+
+            runs.current?.let { current ->
+                CurrentRunCard(
+                    runs, current, viewing = view == RunView.Current,
+                    onView = { onView(RunView.Current) },
+                    menu = { RunMenu(current, onRename = { renaming = current }, onRecolour = { recolouring = current }, onNewRun = onNewRun, onDelete = { deleting = current }) },
                 )
-                Text(stringResource(R.string.runs_subtitle), style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp))
+            }
 
-                runs.current?.let { current ->
-                    CurrentRunCard(
-                        runs, current, viewing = view == RunView.Current,
-                        onView = { onView(RunView.Current) },
-                        menu = { RunMenu(current, onRename = { renaming = current }, onRecolour = { recolouring = current }, onNewRun = onNewRun, onDelete = { deleting = current }) },
+            if (runs.past.isNotEmpty()) {
+                SectionTitle(stringResource(R.string.runs_earlier))
+                runs.past.forEach { run ->
+                    PastRunRow(
+                        runs, run, viewing = view == RunView.Run(run.id), onView = { onView(RunView.Run(run.id)) },
+                        menu = { RunMenu(run, onRename = { renaming = run }, onRecolour = { recolouring = run }, onNewRun = null, onDelete = { deleting = run }) },
                     )
-                }
-
-                if (runs.past.isNotEmpty()) {
-                    SectionTitle(stringResource(R.string.runs_earlier))
-                    runs.past.forEach { run ->
-                        PastRunRow(
-                            runs, run, viewing = view == RunView.Run(run.id), onView = { onView(RunView.Run(run.id)) },
-                            menu = { RunMenu(run, onRename = { renaming = run }, onRecolour = { recolouring = run }, onNewRun = null, onDelete = { deleting = run }) },
-                        )
-                    }
-                }
-
-                if (years.isNotEmpty()) {
-                    SectionTitle(stringResource(R.string.runs_by_year))
-                    FlowRow(
-                        Modifier.padding(horizontal = 24.dp).selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        years.forEach { (year, count) -> YearChip(year, count, selected = view == RunView.Year(year)) { onView(RunView.Year(year)) } }
-                    }
-                    Text(
-                        stringResource(R.string.runs_year_footnote), style = MaterialTheme.typography.bodySmall, color = Pocket.TextMuted,
-                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 10.dp),
-                    )
-                }
-
-                Row(
-                    Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp).fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(50))
-                        .background(Pocket.SurfaceHighest).clickable(role = Role.Button, onClick = onNewRun).padding(13.dp),
-                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Rounded.Add, null, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.runs_start_new), style = MaterialTheme.typography.labelLarge)
                 }
             }
-            SnackbarHost(undoHost, Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) { data ->
-                Snackbar(data, actionColor = if (Pocket.palette.light) Pocket.AccentOnImage else lerp(Pocket.Accent, Color.Black, 0.3f))
+
+            if (years.isNotEmpty()) {
+                SectionTitle(stringResource(R.string.runs_by_year))
+                FlowRow(
+                    Modifier.padding(horizontal = 24.dp).selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    years.forEach { (year, count) -> YearChip(year, count, selected = view == RunView.Year(year)) { onView(RunView.Year(year)) } }
+                }
+                Text(
+                    stringResource(R.string.runs_year_footnote), style = MaterialTheme.typography.bodySmall, color = Pocket.TextMuted,
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 10.dp),
+                )
+            }
+
+            Row(
+                Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp).fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(50))
+                    .background(Pocket.SurfaceHighest).clickable(role = Role.Button, onClick = onNewRun).padding(13.dp),
+                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Add, null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.runs_start_new), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -447,12 +435,13 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
-                    if (view == RunView.Run(run.id)) onView(RunView.Current)
                     val deleted = pocket.core.runs.delete(run.id)
-                    scope.launch {
-                        val undo = deleted.await() ?: return@launch
-                        val result = undoHost.showSnackbar(context.getString(R.string.runs_deleted, run.name), context.getString(R.string.runs_undo))
-                        if (result == SnackbarResult.ActionPerformed) pocket.core.runs.restore(undo)
+                    // The sheet closes so the app's Undo snackbar shows (and outlives it).
+                    if (view == RunView.Run(run.id)) onView(RunView.Current) else onDismiss()
+                    val message = context.getString(R.string.runs_deleted, run.name)
+                    snack.later {
+                        val undo = deleted.await() ?: return@later
+                        snack.show(message, context.getString(R.string.runs_undo)) { pocket.core.runs.restore(undo) }
                     }
                 }) { Text(stringResource(R.string.runs_delete_confirm), color = Pocket.palette.error) }
             },
@@ -483,7 +472,7 @@ private fun CurrentRunCard(runs: RunsState, run: ReadingRun, viewing: Boolean, o
     val weekAgo = now - 7 * DAY_MS
     Column(
         Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pocket.SurfaceHigh)
-            .clickable(onClick = onView).padding(start = 16.dp, top = 8.dp, bottom = 14.dp, end = 8.dp)
+            .selectable(selected = viewing, onClick = onView).padding(start = 16.dp, top = 8.dp, bottom = 14.dp, end = 8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -544,7 +533,7 @@ private fun PastRunRow(runs: RunsState, run: ReadingRun, viewing: Boolean, onVie
     val sameYear = RunsState.yearOf(run.startedAt, zone) == RunsState.yearOf(end, zone)
     val dates = "${(if (sameYear) short else full).format(Date(run.startedAt))} – ${full.format(Date(end))}"
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onView).heightIn(min = 56.dp).padding(start = 24.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().selectable(selected = viewing, onClick = onView).heightIn(min = 56.dp).padding(start = 24.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RunSwatch(runColor(run.color), count.toFloat() / TOTAL)
@@ -585,11 +574,11 @@ private fun RunSwatch(color: Color, fraction: Float) {
 
 @Composable
 private fun YearChip(year: Int, count: Int, selected: Boolean, onClick: () -> Unit) {
-    val description = pluralStringResource(R.plurals.runs_year_description, count, year, count)
+    val description = pluralStringResource(R.plurals.runs_year_description, count, count, year)
     Column(
         Modifier.heightIn(min = 48.dp).widthIn(min = 64.dp).clip(RoundedCornerShape(10.dp))
             .then(if (selected) Modifier.background(Pocket.SurfaceHighest) else Modifier.border(1.dp, Pocket.palette.outline, RoundedCornerShape(10.dp)))
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .selectable(selected = selected, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(horizontal = 14.dp, vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -684,7 +673,11 @@ private fun Swatches(selected: Int, usedBy: Map<Int, String>, circle: Dp = 40.dp
                         if (i == selected) Icon(Icons.Rounded.Check, null, tint = ON_RUN_COLOR, modifier = Modifier.size(22.dp))
                     }
                 }
-                Text(usedBy[i].orEmpty(), fontSize = 10.sp, color = Pocket.TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+                Text(
+                    usedBy[i].orEmpty(), fontSize = 10.sp, color = Pocket.TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    // Already in the swatch's description.
+                    modifier = Modifier.padding(top = 2.dp).clearAndSetSemantics {},
+                )
             }
         }
     }
@@ -733,13 +726,12 @@ internal fun NewRunSheet(runs: RunsState, onStart: (name: String, color: Int, sh
             if (ending != null) {
                 val endingColor = runColor(ending.color)
                 val ink = stringResource(colourName(ending.color))
-                val note = stringResource(R.string.runs_counter_note, ending.name, ink)
                 Text(
-                    buildAnnotatedString {
-                        append(note)
-                        note.indexOf(ending.name).takeIf { it >= 0 }?.let { addStyle(SpanStyle(color = Pocket.TextPrimary, fontWeight = FontWeight.SemiBold), it, it + ending.name.length) }
-                        note.lastIndexOf(ink).takeIf { it >= 0 }?.let { addStyle(SpanStyle(color = runInk(endingColor), fontWeight = FontWeight.SemiBold), it, it + ink.length) }
-                    },
+                    styledFormat(
+                        stringResource(R.string.runs_counter_note),
+                        ending.name to SpanStyle(color = Pocket.TextPrimary, fontWeight = FontWeight.SemiBold),
+                        ink to SpanStyle(color = runInk(endingColor), fontWeight = FontWeight.SemiBold),
+                    ),
                     style = MaterialTheme.typography.bodyMedium, color = Pocket.TextSecondary,
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
                         .background(Pocket.SurfaceHigh).padding(horizontal = 14.dp, vertical = 12.dp),
@@ -754,6 +746,20 @@ internal fun NewRunSheet(runs: RunsState, onStart: (name: String, color: Int, sh
             }
         }
     }
+}
+
+private val PLACEHOLDER = Regex("%(\\d)\\\$s")
+
+/** [template] ("Chapters from %1\$s stay %2\$s.") with each %n\$s replaced by [args]' n-th text in its style. */
+private fun styledFormat(template: String, vararg args: Pair<String, SpanStyle>) = buildAnnotatedString {
+    var at = 0
+    PLACEHOLDER.findAll(template).forEach { match ->
+        append(template.substring(at, match.range.first))
+        val arg = args.getOrNull(match.groupValues[1].toInt() - 1)
+        if (arg != null) withStyle(arg.second) { append(arg.first) } else append(match.value)
+        at = match.range.last + 1
+    }
+    append(template.substring(at))
 }
 
 /** Starts a run with an Undo snackbar ("2027 started. 2026 stays blue."); back to the current run's grid. */
@@ -794,7 +800,9 @@ internal fun ChapterHistory(runs: RunsState, key: Int) {
         }
         history.forEach { (run, mark) ->
             val detail = mark.heardAt?.let { at ->
-                listOf(format.format(Date(at)), mark.language.takeIf { it.isNotEmpty() }?.let { code -> pocket.core.languages.name(code).replaceFirstChar { it.titlecase(locale) } }).filterNotNull().joinToString(" · ")
+                // Without the language list (offline, first start) only a code like "E" is known: left out.
+                val language = mark.language.takeIf { it.isNotEmpty() }?.let { code -> pocket.core.languages.name(code).takeIf { it != code } }
+                listOfNotNull(format.format(Date(at)), language?.replaceFirstChar { it.titlecase(locale) }).joinToString(" · ")
             } ?: stringResource(R.string.runs_by_hand)
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 Dot(runColor(run.color), 10.dp)

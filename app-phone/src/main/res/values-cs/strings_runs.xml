@@ -22,10 +22,10 @@
     <string name="runs_earlier">Dřívější čtení</string>
     <string name="runs_by_year">Podle roků</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, vyslechnuta %2$d kapitola</item>
-        <item quantity="few">%1$d, vyslechnuty %2$d kapitoly</item>
-        <item quantity="many">%1$d, vyslechnuto %2$d kapitoly</item>
-        <item quantity="other">%1$d, vyslechnuto %2$d kapitol</item>
+        <item quantity="one">%2$d, vyslechnuta %1$d kapitola</item>
+        <item quantity="few">%2$d, vyslechnuty %1$d kapitoly</item>
+        <item quantity="many">%2$d, vyslechnuto %1$d kapitoly</item>
+        <item quantity="other">%2$d, vyslechnuto %1$d kapitol</item>
     </plurals>
     <string name="runs_year_footnote">Kapitoly vyslechnuté v daném kalendářním roce, bez ohledu na čtení. Kapitoly označené ručně nemají datum a do roků se nepočítají.</string>
     <string name="runs_start_new">Začít nové čtení</string>

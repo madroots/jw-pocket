@@ -43,11 +43,13 @@ class ReadingRunsRepository(
     /** The runs once read from the database (at start-up [state] is empty for a moment). */
     suspend fun loaded(): RunsState = state.first { it !== RunsState.EMPTY }
 
+    /** Runs [block] in one transaction: if it throws, nothing it wrote stays, and the Deferred fails. */
     private fun <T> write(block: suspend () -> T): Deferred<T> = scope.async {
         lock.withLock {
-            var result: Result<T>? = null
-            transaction { result = runCatching { block() } }
-            result!!.getOrThrow()
+            var result: Any? = null
+            transaction { result = block() }
+            @Suppress("UNCHECKED_CAST")
+            result as T
         }
     }
 
@@ -92,8 +94,12 @@ class ReadingRunsRepository(
         StartedRun(id, previous)
     }
 
-    /** Back to before [started]: the new run (and anything heard in it meanwhile) goes, the previous one is current again. */
+    /**
+     * Back to before [started]: the new run goes, the previous one is current again.
+     * Chapters heard in the new run meanwhile count in the previous one (where not heard yet).
+     */
     fun undoStart(started: StartedRun): Deferred<Unit> = write {
+        started.previous?.let { dao.moveChapters(from = started.runId, to = it.id) }
         dao.deleteChapters(started.runId)
         dao.deleteRun(started.runId)
         started.previous?.let { dao.updateRun(it) }

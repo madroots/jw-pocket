@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Stable
@@ -77,9 +79,17 @@ class RunViewHolder {
 /** Short messages at the bottom, with an optional action (Undo); they outlive the screen that showed them. */
 @Stable
 class PocketSnackbar(private val host: SnackbarHostState, private val scope: CoroutineScope) {
-    /** Runs [block] in the app root's scope (e.g. awaits a save, then shows a message). */
+    /** Runs [block] in the app root's scope (e.g. awaits a save, then shows a message). A failed save shows nothing. */
     fun later(block: suspend () -> Unit) {
-        scope.launch { block() }
+        scope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("PocketSnackbar", "Not saved", e)
+            }
+        }
     }
 
     fun show(message: String, action: String? = null, onAction: () -> Unit = {}) {

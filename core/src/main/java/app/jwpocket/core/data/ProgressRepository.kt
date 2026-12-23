@@ -4,9 +4,12 @@ import app.jwpocket.core.data.db.FavoriteDao
 import app.jwpocket.core.data.db.FavoriteEntity
 import app.jwpocket.core.data.db.ProgressDao
 import app.jwpocket.core.data.db.ProgressEntity
+import app.jwpocket.core.data.db.RunChapterEntity
 import app.jwpocket.core.model.Video
 import app.jwpocket.core.network.PocketJson
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +33,9 @@ data class WatchState(
 
 internal fun Video.toJson(): String = runCatching { PocketJson.encodeToString(Video.serializer(), this) }.getOrDefault("")
 internal fun String.toVideo(): Video? = runCatching { PocketJson.decodeFromString(Video.serializer(), this) }.getOrNull()
+
+/** What [ProgressRepository.markNotHeard] changed, to put back. */
+class NotHeard internal constructor(internal val mark: RunChapterEntity?, internal val rows: List<ProgressEntity>)
 
 /**
  * Resume positions and history. Kept in memory as a map (players read it
@@ -72,15 +78,16 @@ class ProgressRepository(private val dao: ProgressDao, private val runs: Reading
     /**
      * Records a position. Under 5 s nothing is worth resuming; within the last
      * 5 % (or 20 s) the video counts as finished and leaves Continue Watching.
-     * A Bible chapter heard to the end counts in the current reading run. Once
-     * heard in this run it stays heard: hearing it again leaves no trace (it
-     * doesn't become "started" again, nor the chapter to continue with). One
-     * heard only in an earlier run is heard afresh.
+     * A Bible chapter heard to the end counts in the current reading run (the
+     * first time only, whatever the language). Once heard to the end in this run
+     * in a language, hearing it again in that language leaves no trace (it doesn't
+     * become "started" again); each language keeps its own position. One heard
+     * only in an earlier run is heard afresh.
      */
     fun save(video: Video, positionMs: Long, durationMs: Long) {
         if (durationMs <= 0) return
         val chapter = ChapterRef.of(video)
-        if (chapter != null && chapter.key in runs.state.value.currentHeard) return
+        if (chapter != null && chapter.key in runs.state.value.currentHeard && states.value[video.id]?.finished == true) return
         val finished = positionMs >= durationMs * 0.95 || durationMs - positionMs < 20_000
         // A chapter finished in an earlier run starts over like one never played.
         val known = states.value[video.id]?.takeIf { chapter == null || !it.finished }
@@ -97,6 +104,27 @@ class ProgressRepository(private val dao: ProgressDao, private val runs: Reading
     fun markFinished(video: Video) {
         upsert(video, 0, video.durationMs.coerceAtLeast(1), finished = true, updatedAt = states.value[video.id]?.updatedAt ?: 0L)
         ChapterRef.of(video)?.let { runs.record(it, heardAt = null) }
+    }
+
+    /**
+     * [book] [chapter] is not heard in the current run any more, and not finished in
+     * any language either (as if never played to the end; when it was last played
+     * stays), so Continue offers it again. Returns what changed, for [restore].
+     */
+    fun markNotHeard(book: Int, chapter: Int): Deferred<NotHeard> = scope.async {
+        val mark = runs.unmark(book, chapter).await()
+        val rows = states.value.values
+            .filter { s -> s.finished && ChapterRef.of(s.video)?.let { it.book == book && it.chapter == chapter } == true }
+            .map { s -> ProgressEntity(s.video.id, s.video.toJson(), s.positionMs, s.durationMs, true, s.updatedAt) }
+        rows.forEach { dao.upsert(it.copy(positionMs = 0, finished = false)) }
+        NotHeard(mark, rows)
+    }
+
+    fun restore(notHeard: NotHeard) {
+        scope.launch {
+            notHeard.rows.forEach { dao.upsert(it) }
+            notHeard.mark?.let { runs.restoreChapter(it).await() }
+        }
     }
 
     private fun upsert(video: Video, positionMs: Long, durationMs: Long, finished: Boolean, updatedAt: Long = System.currentTimeMillis()) {

@@ -84,10 +84,17 @@ class ReadingRunsTest {
                 RunSeed.Row("bible:E:1:2", "{}", 0),
                 RunSeed.Row("bible:1:3", """{"naturalKey":"bible:S:1:3","title":"Genesis 3"}""", JAN_3_2026),
                 RunSeed.Row("pub-x_E_1_VIDEO", "{}", JAN_2_2025),
+                // Played partly, then marked by hand: the video's own duration was saved, so no date.
+                RunSeed.Row("bible:E:1:4", """{"naturalKey":"bible:E:1:4","duration":312.5}""", MAR_10_2025, durationMs = 312_500),
+                // Heard to the end: the player's duration.
+                RunSeed.Row("bible:E:1:5", """{"naturalKey":"bible:E:1:5","duration":312.5}""", MAR_10_2025, durationMs = 312_480),
             )
         )
         assertEquals(
-            listOf(RunSeed.Mark(1, 1, JAN_2_2025, "V"), RunSeed.Mark(1, 2, null, "E"), RunSeed.Mark(1, 3, JAN_3_2026, "S")),
+            listOf(
+                RunSeed.Mark(1, 1, JAN_2_2025, "V"), RunSeed.Mark(1, 2, null, "E"), RunSeed.Mark(1, 3, JAN_3_2026, "S"),
+                RunSeed.Mark(1, 4, null, "E"), RunSeed.Mark(1, 5, MAR_10_2025, "E"),
+            ),
             marks,
         )
         assertEquals("2025", RunSeed.name(marks, utc, "My first run"))

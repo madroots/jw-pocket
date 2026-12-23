@@ -22,10 +22,10 @@
     <string name="runs_earlier">Попередні читання</string>
     <string name="runs_by_year">За роками</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, прослухано %2$d розділ</item>
-        <item quantity="few">%1$d, прослухано %2$d розділи</item>
-        <item quantity="many">%1$d, прослухано %2$d розділів</item>
-        <item quantity="other">%1$d, прослухано %2$d розділу</item>
+        <item quantity="one">%2$d, прослухано %1$d розділ</item>
+        <item quantity="few">%2$d, прослухано %1$d розділи</item>
+        <item quantity="many">%2$d, прослухано %1$d розділів</item>
+        <item quantity="other">%2$d, прослухано %1$d розділу</item>
     </plurals>
     <string name="runs_year_footnote">Розділи, прослухані в цьому календарному році, у будь-якому читанні. Розділи, позначені вручну, не мають дати й не входять у роки.</string>
     <string name="runs_start_new">Почати нове читання</string>

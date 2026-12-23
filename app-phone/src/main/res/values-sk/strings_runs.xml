@@ -22,10 +22,10 @@
     <string name="runs_earlier">Predchádzajúce čítania</string>
     <string name="runs_by_year">Podľa rokov</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, %2$d vypočutá kapitola</item>
-        <item quantity="few">%1$d, %2$d vypočuté kapitoly</item>
-        <item quantity="many">%1$d, %2$d vypočutej kapitoly</item>
-        <item quantity="other">%1$d, %2$d vypočutých kapitol</item>
+        <item quantity="one">%2$d, %1$d vypočutá kapitola</item>
+        <item quantity="few">%2$d, %1$d vypočuté kapitoly</item>
+        <item quantity="many">%2$d, %1$d vypočutej kapitoly</item>
+        <item quantity="other">%2$d, %1$d vypočutých kapitol</item>
     </plurals>
     <string name="runs_year_footnote">Kapitoly vypočuté v danom kalendárnom roku, bez ohľadu na čítanie. Kapitoly označené ručne nemajú dátum a do rokov sa nepočítajú.</string>
     <string name="runs_start_new">Začať nové čítanie</string>

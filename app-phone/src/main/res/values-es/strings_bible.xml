@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="nav_bible">Biblia</string>
     <string name="bible_translation">Traducción del Nuevo Mundo</string>
     <string name="bible_continue">Seguir escuchando</string>
@@ -61,4 +61,6 @@
     <string name="bible_mark_not_heard">Marcar como no escuchado</string>
     <string name="bible_download_chapter">Descargar · %1$s</string>
     <string name="bible_remove_download">Quitar descarga</string>
+    <!-- No longer used on Android (the Bible tab shows reading runs); iOS still reads it through ios/tools/convert_strings.py. -->
+    <string name="bible_status_heard" tools:ignore="UnusedResources">Escuchado</string>
 </resources>

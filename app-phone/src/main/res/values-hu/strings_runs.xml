@@ -20,8 +20,8 @@
     <string name="runs_earlier">Korábbi olvasások</string>
     <string name="runs_by_year">Évenként</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, %2$d meghallgatott fejezet</item>
-        <item quantity="other">%1$d, %2$d meghallgatott fejezet</item>
+        <item quantity="one">%2$d, %1$d meghallgatott fejezet</item>
+        <item quantity="other">%2$d, %1$d meghallgatott fejezet</item>
     </plurals>
     <string name="runs_year_footnote">Az adott naptári évben meghallgatott fejezetek, bármely olvasásban. A kézzel megjelölt fejezeteknek nincs dátuma, ezért nem számítanak bele az évekbe.</string>
     <string name="runs_start_new">Új olvasás kezdése</string>

@@ -9,8 +9,6 @@ import java.util.TimeZone
 /** A chapter's place in the Bible, whatever the language: book * 1000 + chapter. */
 object RunKey {
     fun of(book: Int, chapter: Int): Int = book * 1000 + chapter
-    fun book(key: Int): Int = key / 1000
-    fun chapter(key: Int): Int = key % 1000
 }
 
 /** [BibleChapter]'s place, the same in every language. */
@@ -96,7 +94,8 @@ class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, Ru
 
     fun isComplete(runId: Long): Boolean = count(runId) >= TOTAL_CHAPTERS
 
-    fun isHeardNow(book: Int, chapter: Int): Boolean = RunKey.of(book, chapter) in currentHeard
+    /** When the last dated chapter of [runId] was heard; null if none has a date. */
+    fun lastHeardAt(runId: Long): Long? = marks(runId).values.mapNotNull { it.heardAt }.maxOrNull()
 
     /**
      * The run whose chapters show as a faint stripe: the previous one, when the current
@@ -170,17 +169,21 @@ object RunNames {
 /**
  * Reading runs from the progress saved before runs existed (database version 1):
  * every heard Bible chapter, once whatever the language, with the earliest date it
- * was heard. Chapters marked by hand were saved without a time (0) and stay undated.
+ * was heard. Chapters marked by hand have no date: those never played were saved without
+ * a time (0); those played partly and then marked kept the time they were played, but
+ * the duration saved is the video's own (heard to the end, it is the player's).
  */
 internal object RunSeed {
-    class Row(val videoId: String, val videoJson: String, val updatedAt: Long)
+    class Row(val videoId: String, val videoJson: String, val updatedAt: Long, val durationMs: Long = 0)
     data class Mark(val book: Int, val chapter: Int, val heardAt: Long?, val language: String)
 
     /** [rows]: the finished rows of the progress table. */
     fun marks(rows: List<Row>): List<Mark> {
         val all = rows.mapNotNull { row ->
-            val ref = ref(row) ?: return@mapNotNull null
-            Mark(ref.book, ref.chapter, row.updatedAt.takeIf { it > 0 }, ref.language)
+            val video = row.videoJson.toVideo()
+            val ref = ref(row, video) ?: return@mapNotNull null
+            val byHand = video != null && row.durationMs == video.durationMs.coerceAtLeast(1)
+            Mark(ref.book, ref.chapter, row.updatedAt.takeIf { it > 0 && !byHand }, ref.language)
         }
         return all.groupBy { RunKey.of(it.book, it.chapter) }.toSortedMap().map { (_, marks) ->
             marks.filter { it.heardAt != null }.minByOrNull { it.heardAt!! } ?: marks.minBy { it.language }
@@ -199,14 +202,14 @@ internal object RunSeed {
      * language (ProgressRepository moves them back once the database is open); their
      * language is in the saved video.
      */
-    private fun ref(row: Row): ChapterRef? {
+    private fun ref(row: Row, video: Video?): ChapterRef? {
         ChapterRef.of(row.videoId)?.let { return it }
         if (!row.videoId.startsWith(Video.BIBLE_PREFIX)) return null
         val parts = row.videoId.removePrefix(Video.BIBLE_PREFIX).split(':')
         if (parts.size != 2) return null
         val book = parts[0].toIntOrNull() ?: return null
         val chapter = parts[1].toIntOrNull() ?: return null
-        val language = row.videoJson.toVideo()?.let { ChapterRef.of(it.id)?.language }.orEmpty()
+        val language = video?.let { ChapterRef.of(it.id)?.language }.orEmpty()
         return ChapterRef(language, book, chapter)
     }
 }

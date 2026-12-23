@@ -21,9 +21,9 @@
     <string name="runs_earlier">Leituras anteriores</string>
     <string name="runs_by_year">Por ano</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, %2$d capítulo ouvido</item>
-        <item quantity="many">%1$d, %2$d de capítulos ouvidos</item>
-        <item quantity="other">%1$d, %2$d capítulos ouvidos</item>
+        <item quantity="one">%2$d, %1$d capítulo ouvido</item>
+        <item quantity="many">%2$d, %1$d de capítulos ouvidos</item>
+        <item quantity="other">%2$d, %1$d capítulos ouvidos</item>
     </plurals>
     <string name="runs_year_footnote">Capítulos ouvidos naquele ano, em qualquer leitura. Capítulos marcados manualmente não têm data e não contam nos anos.</string>
     <string name="runs_start_new">Começar uma nova leitura</string>

@@ -20,8 +20,8 @@
     <string name="runs_earlier">Frühere Durchgänge</string>
     <string name="runs_by_year">Nach Jahr</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, %2$d Kapitel gehört</item>
-        <item quantity="other">%1$d, %2$d Kapitel gehört</item>
+        <item quantity="one">%2$d, %1$d Kapitel gehört</item>
+        <item quantity="other">%2$d, %1$d Kapitel gehört</item>
     </plurals>
     <string name="runs_year_footnote">Kapitel, die in diesem Kalenderjahr gehört wurden, egal in welchem Durchgang. Von Hand markierte Kapitel haben kein Datum und zählen nicht für Jahre.</string>
     <string name="runs_start_new">Neuen Durchgang starten</string>

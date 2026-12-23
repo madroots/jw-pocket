@@ -13,6 +13,9 @@ import java.util.Calendar
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
@@ -168,7 +171,10 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
                 books == null -> full { Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Pocket.Accent) } }
                 else -> {
                     if (complete) full {
-                        CompleteCard(current!!, onStart = { sheet = SHEET_NEW_RUN }, onDismiss = { pocket.core.settings.update { it.copy(runCompleteSeen = current.id) } })
+                        CompleteCard(
+                            current!!, finishedAt = runs.lastHeardAt(current.id) ?: current.startedAt,
+                            onStart = { sheet = SHEET_NEW_RUN }, onDismiss = { pocket.core.settings.update { it.copy(runCompleteSeen = current.id) } },
+                        )
                     } else next?.let { (chapter, position) -> full { ContinueCard(chapter, position, states, all, playback.videoId == chapter.id && playback.isPlaying) } }
                     if (newYear) full {
                         NewYearCard(
@@ -292,8 +298,11 @@ private data class BookProgress(val heard: Int, val started: Boolean) {
 
 @Composable
 private fun BookTile(book: BibleBook, heard: Int, started: Boolean, ink: Color, onClick: () -> Unit) {
+    // The check and the ring only show; TalkBack says how far the book is in the run shown.
+    val progress = if (heard > 0) stringResource(R.string.bible_book_progress, heard, book.chapters.size) else null
     Box(
-        Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(Pocket.SurfaceHigh).clickable(onClick = onClick).padding(8.dp)
+        Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(Pocket.SurfaceHigh).clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) { progress?.let { stateDescription = it } }.padding(8.dp)
     ) {
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(book.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -546,7 +555,7 @@ private fun ChapterTile(
 
 /**
  * Held chapter: when and in which language it was heard in each run, continue or start
- * over, mark heard or not in the current run (with Undo), download or remove.
+ * over, mark heard in the current run (or not heard, with Undo), download or remove.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -560,7 +569,8 @@ private fun ChapterSheet(chapter: BibleChapter, runs: RunsState, state: WatchSta
     val heard = chapter.key in runs.currentHeard
     val runName = current?.let { runLabel(it) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Pocket.Surface) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+        // Scrolls: a run per history row, large fonts or landscape push the actions down.
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
             Text(video.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             Text(
                 when {
@@ -581,12 +591,12 @@ private fun ChapterSheet(chapter: BibleChapter, runs: RunsState, state: WatchSta
                 SheetAction(Icons.Rounded.PlayArrow, stringResource(R.string.common_play)) { actions.play(video, all, true); onDismiss() }
             }
             if (heard) SheetAction(Icons.Rounded.RemoveDone, current?.let { stringResource(R.string.runs_mark_not_heard_in, it.name) } ?: stringResource(R.string.bible_mark_not_heard)) {
-                val removed = pocket.core.runs.unmark(chapter.book, chapter.chapter)
+                val removed = pocket.core.progress.markNotHeard(chapter.book, chapter.chapter)
                 onDismiss()
                 val message = context.getString(R.string.runs_unmarked, video.title, current?.name.orEmpty())
                 snack.later {
-                    val row = removed.await() ?: return@later
-                    snack.show(message, context.getString(R.string.runs_undo)) { pocket.core.runs.restoreChapter(row) }
+                    val undo = removed.await()
+                    snack.show(message, context.getString(R.string.runs_undo)) { pocket.core.progress.restore(undo) }
                 }
             } else SheetAction(Icons.Rounded.Check, current?.let { stringResource(R.string.runs_mark_heard_in, it.name) } ?: stringResource(R.string.bible_mark_heard)) {
                 pocket.core.progress.markFinished(video)

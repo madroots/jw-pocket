@@ -21,9 +21,9 @@
     <string name="runs_earlier">Letture precedenti</string>
     <string name="runs_by_year">Per anno</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, %2$d capitolo ascoltato</item>
-        <item quantity="many">%1$d, %2$d di capitoli ascoltati</item>
-        <item quantity="other">%1$d, %2$d capitoli ascoltati</item>
+        <item quantity="one">%2$d, %1$d capitolo ascoltato</item>
+        <item quantity="many">%2$d, %1$d di capitoli ascoltati</item>
+        <item quantity="other">%2$d, %1$d capitoli ascoltati</item>
     </plurals>
     <string name="runs_year_footnote">Capitoli ascoltati in quell\'anno solare, in qualsiasi lettura. I capitoli segnati a mano non hanno data e non contano negli anni.</string>
     <string name="runs_start_new">Inizia una nuova lettura</string>

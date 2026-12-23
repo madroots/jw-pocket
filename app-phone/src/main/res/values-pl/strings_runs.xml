@@ -22,10 +22,10 @@
     <string name="runs_earlier">Wcześniejsze czytania</string>
     <string name="runs_by_year">Według lat</string>
     <plurals name="runs_year_description">
-        <item quantity="one">%1$d, %2$d wysłuchany rozdział</item>
-        <item quantity="few">%1$d, %2$d wysłuchane rozdziały</item>
-        <item quantity="many">%1$d, %2$d wysłuchanych rozdziałów</item>
-        <item quantity="other">%1$d, %2$d wysłuchanego rozdziału</item>
+        <item quantity="one">%2$d, %1$d wysłuchany rozdział</item>
+        <item quantity="few">%2$d, %1$d wysłuchane rozdziały</item>
+        <item quantity="many">%2$d, %1$d wysłuchanych rozdziałów</item>
+        <item quantity="other">%2$d, %1$d wysłuchanego rozdziału</item>
     </plurals>
     <string name="runs_year_footnote">Rozdziały wysłuchane w danym roku kalendarzowym, niezależnie od czytania. Rozdziały oznaczone ręcznie nie mają daty i nie liczą się do lat.</string>
     <string name="runs_start_new">Zacznij nowe czytanie</string>

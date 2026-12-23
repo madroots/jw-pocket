@@ -81,4 +81,11 @@ interface RunDao {
 
     @Query("DELETE FROM run_chapter WHERE runId = :runId")
     suspend fun deleteChapters(runId: Long)
+
+    /** Copies run [from]'s chapters into run [to], keeping what [to] already has. */
+    @Query(
+        "INSERT OR IGNORE INTO run_chapter (runId, book, chapter, heardAt, language) " +
+            "SELECT :to, book, chapter, heardAt, language FROM run_chapter WHERE runId = :from"
+    )
+    suspend fun moveChapters(from: Long, to: Long)
 }
