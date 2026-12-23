@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -63,6 +64,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -208,7 +211,10 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
     }
 
     // Text and icons default to light colours everywhere, also on the full player layer.
-    CompositionLocalProvider(LocalMarks provides marks, LocalVideoActions provides actions, LocalContentColor provides Pocket.TextPrimary) {
+    val snack = remember(snackbar, scope) { PocketSnackbar(snackbar, scope) }
+    CompositionLocalProvider(
+        LocalMarks provides marks, LocalVideoActions provides actions, LocalSnackbar provides snack, LocalContentColor provides Pocket.TextPrimary,
+    ) {
         Box(Modifier.fillMaxSize()) {
             // Phones: tabs along the bottom. Large screens: a rail down the left, so the content keeps its height.
             val large = isLargeScreen()
@@ -268,7 +274,12 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
                             }
                         }
                     },
-                    snackbarHost = { SnackbarHost(snackbar) },
+                    snackbarHost = {
+                        SnackbarHost(snackbar) { data ->
+                            // The action (Undo) in a colour that reads on the snackbar, light in dark themes and dark in light ones.
+                            Snackbar(data, actionColor = if (Pocket.palette.light) Pocket.AccentOnImage else lerp(Pocket.Accent, Color.Black, 0.3f))
+                        }
+                    },
                 ) { padding ->
                     PocketNavHost(nav, padding, onTab = { tab = it })
                 }

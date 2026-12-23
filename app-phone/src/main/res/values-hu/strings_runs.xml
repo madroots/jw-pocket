@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="runs_title">Bibliaolvasások</string>
+    <string name="runs_subtitle">Egy fejezet olvasásonként egyszer számít, bármely nyelven.</string>
+    <string name="runs_heard_label">%1$s · meghallgatott fejezet</string>
+    <string name="runs_open">Bibliaolvasások megnyitása</string>
+    <string name="runs_current">Jelenlegi</string>
+    <string name="runs_current_tap">Jelenlegi · koppints a megtekintéshez</string>
+    <string name="runs_viewing">Megtekintés</string>
+    <string name="runs_started_day">Kezdés: %1$s · %2$d. nap</string>
+    <plurals name="runs_of_chapters">
+        <item quantity="one">/ %1$d fejezet</item>
+        <item quantity="other">/ %1$d fejezet</item>
+    </plurals>
+    <string name="runs_this_week">ezen a héten</string>
+    <string name="runs_a_day">naponta</string>
+    <string name="runs_finish_pace">befejezés ezzel a tempóval</string>
+    <string name="runs_whole_bible">teljes Biblia</string>
+    <string name="runs_done">Kész</string>
+    <string name="runs_earlier">Korábbi olvasások</string>
+    <string name="runs_by_year">Évenként</string>
+    <plurals name="runs_year_description">
+        <item quantity="one">%2$d, %1$d meghallgatott fejezet</item>
+        <item quantity="other">%2$d, %1$d meghallgatott fejezet</item>
+    </plurals>
+    <string name="runs_year_footnote">Az adott naptári évben meghallgatott fejezetek, bármely olvasásban. A kézzel megjelölt fejezeteknek nincs dátuma, ezért nem számítanak bele az évekbe.</string>
+    <string name="runs_start_new">Új olvasás kezdése</string>
+    <string name="runs_more_options">További lehetőségek: %1$s</string>
+    <string name="runs_rename">Átnevezés</string>
+    <string name="runs_change_colour">Szín módosítása</string>
+    <string name="runs_end_and_start">Befejezés és új olvasás kezdése</string>
+    <string name="runs_delete">Törlés…</string>
+    <string name="runs_name">Név</string>
+    <string name="runs_colour">Szín</string>
+    <string name="runs_colour_used_by">%1$s, használja: %2$s</string>
+    <string name="runs_show_last">Az előző olvasás halványan</string>
+    <string name="runs_show_last_detail">Vékony vonal (%2$s) jelöli a csak itt meghallgatott fejezeteket: %1$s</string>
+    <string name="runs_counter_note">A számláló 0-ról indul. %1$s: a fejezetek színe marad (%2$s).</string>
+    <string name="runs_start_named">Kezdés: %1$s</string>
+    <string name="runs_start_run">Olvasás kezdése</string>
+    <string name="runs_started">Elkezdődött: %1$s. %2$s: a szín marad (%3$s).</string>
+    <string name="runs_started_first">Elkezdődött: %1$s.</string>
+    <string name="runs_undo">Visszavonás</string>
+    <string name="runs_back_to">Vissza ehhez: %1$s</string>
+    <string name="runs_colour_yellow">sárga</string>
+    <string name="runs_colour_green">zöld</string>
+    <string name="runs_colour_blue">kék</string>
+    <string name="runs_colour_pink">rózsaszín</string>
+    <string name="runs_colour_orange">narancssárga</string>
+    <string name="runs_colour_purple">lila</string>
+    <string name="runs_rename_title">Olvasás átnevezése</string>
+    <string name="runs_save">Mentés</string>
+    <string name="runs_colour_of">Szín: %1$s</string>
+    <string name="runs_delete_title">Törlöd ezt: %1$s?</string>
+    <plurals name="runs_delete_body">
+        <item quantity="one">%1$d fejezet és a meghallgatás dátuma törlődik ebből az olvasásból.</item>
+        <item quantity="other">%1$d fejezet és a meghallgatások dátuma törlődik ebből az olvasásból.</item>
+    </plurals>
+    <string name="runs_delete_current">A számláló újra 0-ról indul.</string>
+    <string name="runs_delete_others">A többi olvasás változatlan marad.</string>
+    <string name="runs_delete_confirm">Törlés</string>
+    <string name="runs_deleted">Törölve: %1$s</string>
+    <string name="runs_viewing_run">Megtekintés: %1$s</string>
+    <string name="runs_year">Év: %1$d</string>
+    <plurals name="runs_year_chapters">
+        <item quantity="one">%d fejezet</item>
+        <item quantity="other">%d fejezet</item>
+    </plurals>
+    <string name="runs_back_to_current">Vissza a jelenlegihez</string>
+    <string name="runs_run_year">%1$s</string>
+    <string name="runs_legend_heard_in">meghallgatva: %1$s</string>
+    <string name="runs_legend_only_in">csak itt: %1$s</string>
+    <string name="runs_heard_in">Meghallgatva: %1$s</string>
+    <string name="runs_not_heard_in">Még nincs meghallgatva: %1$s</string>
+    <string name="runs_heard_section">Meghallgatva</string>
+    <string name="runs_by_hand">kézzel megjelölve</string>
+    <string name="runs_not_heard_any">Még egyik olvasásban sincs meghallgatva</string>
+    <string name="runs_mark_heard_in">Megjelölés meghallgatottként: %1$s</string>
+    <string name="runs_mark_not_heard_in">Megjelölés nem meghallgatottként: %1$s</string>
+    <string name="runs_marked_by_hand">%1$s meghallgatottként megjelölve (dátum nélkül)</string>
+    <string name="runs_unmarked">%1$s nincs meghallgatva itt: %2$s</string>
+    <string name="runs_chapter">%1$d. fejezet</string>
+    <string name="runs_new_year">Új év</string>
+    <string name="runs_new_year_title">Elkezded a következőt: %1$s?</string>
+    <string name="runs_offer_body">A számláló 0-ról indul. %1$s megmarad a Bibliaolvasásokban.</string>
+    <string name="runs_not_now">Most nem</string>
+    <string name="runs_dismiss">Elvetés</string>
+    <string name="runs_complete_label">Az egész Biblia meghallgatva</string>
+    <string name="runs_complete_title">Befejezve: %1$s</string>
+    <plurals name="runs_complete_detail">
+        <item quantity="one">%2$d fejezet %1$d nap alatt · %3$s – %4$s</item>
+        <item quantity="other">%2$d fejezet %1$d nap alatt · %3$s – %4$s</item>
+    </plurals>
+</resources>

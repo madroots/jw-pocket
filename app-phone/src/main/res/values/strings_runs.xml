@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reading runs, on the Bible tab. A run is one time through the Bible (1189 chapters); each chapter counts
+         once per run, whatever language it was heard in. Runs have a name (often a year, "2026") and a colour. -->
+    <string name="runs_title">Reading runs</string>
+    <string name="runs_subtitle">A chapter counts once per run, in any language.</string>
+    <!-- The box on the Bible tab that opens Reading runs, under the count "412 / 1189". %1$s = the current run's name. -->
+    <string name="runs_heard_label">%1$s · chapters heard</string>
+    <!-- Spoken by screen readers: what a tap on that box does. -->
+    <string name="runs_open">Open reading runs</string>
+
+    <!-- The current run's card in the Reading runs sheet. -->
+    <string name="runs_current">Current</string>
+    <string name="runs_current_tap">Current · tap to view</string>
+    <string name="runs_viewing">Viewing</string>
+    <!-- %1$s = date ("3 Nov 2025"), %2$d = days since then, counting the first day. -->
+    <string name="runs_started_day">Started %1$s · day %2$d</string>
+    <!-- After the big count: "412 / 1189 chapters". -->
+    <plurals name="runs_of_chapters">
+        <item quantity="one">/ %1$d chapter</item>
+        <item quantity="other">/ %1$d chapters</item>
+    </plurals>
+    <string name="runs_this_week">this week</string>
+    <!-- Under the average, e.g. "1.0 a day". -->
+    <string name="runs_a_day">a day</string>
+    <!-- Under a month and year, e.g. "Feb 2029": when the run ends if the person goes on at this speed. -->
+    <string name="runs_finish_pace">finish at this pace</string>
+    <string name="runs_whole_bible">whole Bible</string>
+    <!-- In place of the finish date when every chapter is heard. -->
+    <string name="runs_done">Done</string>
+    <string name="runs_earlier">Earlier runs</string>
+    <string name="runs_by_year">By year</string>
+    <!-- Screen readers, for a year chip: "2025, 1139 chapters heard". -->
+    <plurals name="runs_year_description">
+        <item quantity="one">%2$d, %1$d chapter heard</item>
+        <item quantity="other">%2$d, %1$d chapters heard</item>
+    </plurals>
+    <string name="runs_year_footnote">Chapters heard in that calendar year, whatever the run. Chapters marked as heard by hand have no date and don\'t count in years.</string>
+    <string name="runs_start_new">Start a new run</string>
+    <!-- Screen readers, the ⋮ button of a run. -->
+    <string name="runs_more_options">More options for %1$s</string>
+
+    <!-- A run's ⋮ menu. -->
+    <string name="runs_rename">Rename</string>
+    <string name="runs_change_colour">Change colour</string>
+    <string name="runs_end_and_start">End and start a new run</string>
+    <string name="runs_delete">Delete…</string>
+
+    <!-- Start a new run. -->
+    <string name="runs_name">Name</string>
+    <string name="runs_colour">Colour</string>
+    <!-- Screen readers, a colour already used: "green, used by Run 1". -->
+    <string name="runs_colour_used_by">%1$s, used by %2$s</string>
+    <string name="runs_show_last">Show the last run faintly</string>
+    <!-- %1$s = the run that ends now, %2$s = its colour ("blue"). -->
+    <string name="runs_show_last_detail">Chapters heard only in %1$s get a thin %2$s line</string>
+    <!-- %1$s = the run that ends now, %2$s = its colour ("blue"). -->
+    <string name="runs_counter_note">Your counter starts at 0. Chapters from %1$s stay %2$s.</string>
+    <!-- The confirm button: "Start 2027". -->
+    <string name="runs_start_named">Start %1$s</string>
+    <!-- The confirm button while the name is empty. -->
+    <string name="runs_start_run">Start run</string>
+    <!-- Snackbar after starting a run: "2027 started. 2026 stays blue." -->
+    <string name="runs_started">%1$s started. %2$s stays %3$s.</string>
+    <string name="runs_started_first">%1$s started.</string>
+    <string name="runs_undo">Undo</string>
+    <!-- Snackbar after Undo: "Back to 2026". -->
+    <string name="runs_back_to">Back to %1$s</string>
+
+    <!-- The six run colours (JW Library's highlight colours), as used inside sentences ("stay blue"). -->
+    <string name="runs_colour_yellow">yellow</string>
+    <string name="runs_colour_green">green</string>
+    <string name="runs_colour_blue">blue</string>
+    <string name="runs_colour_pink">pink</string>
+    <string name="runs_colour_orange">orange</string>
+    <string name="runs_colour_purple">purple</string>
+
+    <!-- Dialogs from the ⋮ menu. -->
+    <string name="runs_rename_title">Rename run</string>
+    <string name="runs_save">Save</string>
+    <string name="runs_colour_of">Colour of %1$s</string>
+    <string name="runs_delete_title">Delete %1$s?</string>
+    <plurals name="runs_delete_body">
+        <item quantity="one">%1$d chapter and the date you heard it in this run are removed.</item>
+        <item quantity="other">%1$d chapters and the dates you heard them in this run are removed.</item>
+    </plurals>
+    <!-- Added when the current run is deleted (it is emptied, not removed). -->
+    <string name="runs_delete_current">Your counter starts again at 0.</string>
+    <string name="runs_delete_others">Other runs stay as they are.</string>
+    <string name="runs_delete_confirm">Delete</string>
+    <string name="runs_deleted">%1$s deleted</string>
+
+    <!-- The bar shown while looking back at a past run or a year. "Viewing run 2025 · 1189 / 1189". -->
+    <string name="runs_viewing_run">Viewing %1$s</string>
+    <!-- "Year 2025 · 1139 chapters". -->
+    <string name="runs_year">Year %1$d</string>
+    <plurals name="runs_year_chapters">
+        <item quantity="one">%d chapter</item>
+        <item quantity="other">%d chapters</item>
+    </plurals>
+    <string name="runs_back_to_current">Back to current</string>
+    <!-- A run named after a year, inside a sentence: "Heard in run 2026", "Viewing run 2025". Runs with other names
+         ("Run 1", "My first run") are used as they are. If your language can't put this inside the sentences
+         below (cases), make it just "%1$s". -->
+    <string name="runs_run_year">run %1$s</string>
+
+    <!-- Legend under the chapter grid. %1$s = a run's name or a year. -->
+    <string name="runs_legend_heard_in">heard in %1$s</string>
+    <!-- A thin stripe: heard in the last run, not yet in this one. -->
+    <string name="runs_legend_only_in">only in %1$s</string>
+
+    <!-- A held chapter. %1$s = a run (see runs_run_year). -->
+    <string name="runs_heard_in">Heard in %1$s</string>
+    <string name="runs_not_heard_in">Not heard yet in %1$s</string>
+    <!-- Section title: when and in which language the chapter was heard, run by run. -->
+    <string name="runs_heard_section">Heard</string>
+    <string name="runs_by_hand">marked by hand</string>
+    <string name="runs_not_heard_any">Not heard in any run yet</string>
+    <string name="runs_mark_heard_in">Mark as heard in %1$s</string>
+    <string name="runs_mark_not_heard_in">Mark as not heard in %1$s</string>
+    <!-- Snackbars. %1$s = "Genesis 3". -->
+    <string name="runs_marked_by_hand">%1$s marked as heard (no date)</string>
+    <string name="runs_unmarked">%1$s not heard in %2$s</string>
+    <!-- Screen readers, a chapter tile: "Chapter 3". -->
+    <string name="runs_chapter">Chapter %1$d</string>
+
+    <!-- Card on the Bible tab in January. -->
+    <string name="runs_new_year">New year</string>
+    <!-- %1$s = the new year, "2027". -->
+    <string name="runs_new_year_title">Start run %1$s?</string>
+    <!-- %1$s = the current run. -->
+    <string name="runs_offer_body">Your counter starts at 0. %1$s stays in Reading runs.</string>
+    <string name="runs_not_now">Not now</string>
+    <string name="runs_dismiss">Dismiss</string>
+    <!-- Card on the Bible tab when every chapter of the current run is heard. -->
+    <string name="runs_complete_label">Whole Bible heard</string>
+    <string name="runs_complete_title">%1$s is complete</string>
+    <!-- %1$d = days, %2$d = chapters, %3$s and %4$s = first and last date. -->
+    <plurals name="runs_complete_detail">
+        <item quantity="one">%2$d chapters in %1$d day · %3$s – %4$s</item>
+        <item quantity="other">%2$d chapters in %1$d days · %3$s – %4$s</item>
+    </plurals>
+</resources>

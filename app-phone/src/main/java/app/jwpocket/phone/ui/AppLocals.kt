@@ -1,6 +1,16 @@
 package app.jwpocket.phone.ui
 
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import android.util.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -12,9 +22,9 @@ import app.jwpocket.core.model.Video
 import app.jwpocket.media.MediaGraph
 import app.jwpocket.media.download.DownloadItem
 
-/** The shared graph, for screens and their ViewModels. */
+/** The shared graph, for screens and their ViewModels; [runView]: what the Bible grids show (current run, a past run or a year). */
 @Stable
-class Pocket(val core: CoreGraph, val media: MediaGraph)
+class Pocket(val core: CoreGraph, val media: MediaGraph, val runView: RunViewHolder = RunViewHolder())
 
 val LocalPocket = staticCompositionLocalOf<Pocket> { error("Pocket graph not provided") }
 
@@ -53,3 +63,42 @@ class VideoActions(
 )
 
 val LocalVideoActions = staticCompositionLocalOf<VideoActions> { error("Actions not provided") }
+
+/** What the Bible grids show: the current reading run, a past run (looking back) or a calendar year. */
+sealed interface RunView {
+    data object Current : RunView
+    data class Run(val id: Long) : RunView
+    data class Year(val year: Int) : RunView
+}
+
+@Stable
+class RunViewHolder {
+    var view: RunView by mutableStateOf(RunView.Current)
+}
+
+/** Short messages at the bottom, with an optional action (Undo); they outlive the screen that showed them. */
+@Stable
+class PocketSnackbar(private val host: SnackbarHostState, private val scope: CoroutineScope) {
+    /** Runs [block] in the app root's scope (e.g. awaits a save, then shows a message). A failed save shows nothing. */
+    fun later(block: suspend () -> Unit) {
+        scope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("PocketSnackbar", "Not saved", e)
+            }
+        }
+    }
+
+    fun show(message: String, action: String? = null, onAction: () -> Unit = {}) {
+        scope.launch {
+            host.currentSnackbarData?.dismiss()
+            val result = host.showSnackbar(message, actionLabel = action, withDismissAction = false, duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) onAction()
+        }
+    }
+}
+
+val LocalSnackbar = staticCompositionLocalOf<PocketSnackbar> { error("Snackbar not provided") }

@@ -11,3 +11,4 @@ build/
 *.keystore
 shots/
 .avd/
+__pycache__/

@@ -11,6 +11,7 @@ import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaSession
 import app.jwpocket.core.data.BibleProgress
+import app.jwpocket.core.data.ChapterRef
 import app.jwpocket.core.data.LibraryRepository
 import app.jwpocket.core.data.Load
 import app.jwpocket.core.model.CategoryContent
@@ -205,7 +206,7 @@ internal class LibraryTree(private val context: Context) {
     /** Bible: "continue" (the next chapter to hear), then the books. */
     private suspend fun bibleChildren(language: String): List<MediaItem>? {
         val books = graph.core.bible.books(language) ?: return null
-        val next = BibleProgress.next(graph.core.progress.states.value, books.flatMap { it.chapters })?.first
+        val next = BibleProgress.next(graph.core.progress.states.value, books.flatMap { it.chapters }, graph.core.runs.state.value.currentHeard)?.first
         val resume = next?.let { leaf(BIBLE_BOOK + it.book, it.video, title = context.getString(R.string.auto_bible_continue, it.video.title)) }
         return listOfNotNull(resume) + books.map { folder(BIBLE_BOOK + it.number, it.name) }
     }
@@ -244,9 +245,11 @@ internal class LibraryTree(private val context: Context) {
     /** A playable video, with how far it was watched (the car shows it). */
     private fun leaf(folder: String, video: Video, title: String = video.title): MediaItem {
         val state = graph.core.progress.states.value[video.id]
+        // A Bible chapter is heard when it is heard in the current reading run (in any language).
+        val heard = ChapterRef.of(video)?.let { it.key in graph.core.runs.state.value.currentHeard } ?: (state?.finished == true)
         val extras = Bundle().apply {
             when {
-                state?.finished == true -> putInt(MediaConstants.EXTRAS_KEY_COMPLETION_STATUS, MediaConstants.EXTRAS_VALUE_COMPLETION_STATUS_FULLY_PLAYED)
+                heard -> putInt(MediaConstants.EXTRAS_KEY_COMPLETION_STATUS, MediaConstants.EXTRAS_VALUE_COMPLETION_STATUS_FULLY_PLAYED)
                 state?.canResume == true -> {
                     putInt(MediaConstants.EXTRAS_KEY_COMPLETION_STATUS, MediaConstants.EXTRAS_VALUE_COMPLETION_STATUS_PARTIALLY_PLAYED)
                     putDouble(MediaConstants.EXTRAS_KEY_COMPLETION_PERCENTAGE, state.fraction.toDouble())

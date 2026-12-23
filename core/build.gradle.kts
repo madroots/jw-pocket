@@ -18,11 +18,18 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    testOptions { unitTests.isReturnDefaultValues = true }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        // Database tests run on Robolectric and read the exported schemas as assets.
+        unitTests.isIncludeAndroidResources = true
+    }
+    sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
 }
 
 ksp {
     arg("room.generateKotlin", "true")
+    // Every database version's schema is kept in schemas/ (committed): migrations are tested against them.
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -37,4 +44,7 @@ dependencies {
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.room.testing)
 }

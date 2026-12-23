@@ -79,10 +79,12 @@ def dismiss_anr(root):
 
 
 def wait_for(label, timeout=40):
+    """label: one label, or a tuple of labels (the first that shows up wins)."""
+    labels = label if isinstance(label, tuple) else (label,)
     end = time.time() + timeout
     while time.time() < end:
         root = dump()
-        n = find(label, root)
+        n = next((m for m in (find(l, root) for l in labels) if m is not None), None)
         if n is not None:
             return n
         dismiss_anr(root)
@@ -226,7 +228,8 @@ def phone(apk, out):
     tap("Browse"); wait_for("Videos"); settle(3); capture("browse", out, results)
     tap("Audio"); settle(4); capture("browse-audio", out, results)
     tap("Bible"); wait_for("Genesis", timeout=60); settle(2); capture("bible", out, results)
-    tap("Genesis"); wait_for("1"); settle(2); capture("bible-book", out, results)
+    # Chapter tiles speak as "Chapter N" (digit folded into the description); the base APK from main still shows "1".
+    tap("Genesis"); wait_for(("Chapter 1", "1")); settle(2); capture("bible-book", out, results)
     adb("shell", "input", "keyevent", "KEYCODE_BACK"); settle()
     tap("Search"); settle(3); capture("search", out, results)
     tap("Library"); settle(3); capture("library", out, results)

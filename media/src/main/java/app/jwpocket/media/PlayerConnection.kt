@@ -240,7 +240,8 @@ class PlayerConnection internal constructor(
                 val language = core.settings.current.bibleLanguageCode
                 core.bible.books(language) ?: return@launch
                 val all = core.bible.allChapters(language)
-                val (next, at) = BibleProgress.next(states, all) ?: return@launch
+                val runs = withTimeoutOrNull(3_000) { core.runs.loaded() } ?: return@launch
+                val (next, at) = BibleProgress.next(states, all, runs.currentHeard) ?: return@launch
                 Triple(next.video, at, all.map { it.video })
             } else {
                 if (last.finished) return@launch

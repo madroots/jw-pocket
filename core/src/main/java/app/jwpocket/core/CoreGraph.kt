@@ -10,6 +10,7 @@ import app.jwpocket.core.data.LanguageTips
 import app.jwpocket.core.data.TipKind
 import app.jwpocket.core.data.LibraryRepository
 import app.jwpocket.core.data.ProgressRepository
+import app.jwpocket.core.data.ReadingRunsRepository
 import app.jwpocket.core.data.Settings
 import app.jwpocket.core.data.SettingsRepository
 import app.jwpocket.core.data.SubtitleRepository
@@ -22,6 +23,7 @@ import app.jwpocket.core.network.MediatorApi
 import app.jwpocket.core.util.AppLanguage
 import app.jwpocket.core.util.AppText
 import app.jwpocket.core.util.NetworkMonitor
+import androidx.room.withTransaction
 import coil.ImageLoader
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
@@ -66,7 +68,9 @@ class CoreGraph(context: Context, updateRepo: String?, updateApk: String, versio
     val languages = LanguageRepository(api, appScope)
     val subtitles = SubtitleRepository(api)
     val bible = BibleRepository(api, appContext.filesDir)
-    val progress by lazy { ProgressRepository(database.progress(), appScope) }
+    /** Bible reading runs: each counts every chapter once, whatever the language. */
+    val runs by lazy { ReadingRunsRepository(database.runs(), appScope, transaction = { block -> database.withTransaction { block() } }) }
+    val progress by lazy { ProgressRepository(database.progress(), runs, appScope) }
     val favorites by lazy { FavoritesRepository(database.favorites(), appScope) }
     val updates = UpdateController(
         updateRepo?.let { UpdateRepository(api, it, updateApk) }, UpdateInstaller(appContext, http), text, appScope, versionName,

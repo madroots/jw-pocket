@@ -180,42 +180,30 @@ class BibleRepository(private val api: MediatorApi, filesDir: File) {
         private fun decodeEntities(text: String) = text.replace("&nbsp;", " ").replace("&amp;", "&").replace("\u00A0", " ")
 
         /** (book, chapter) of a Bible chapter's video id ("bible:<language>:<book>:<chapter>"), or null. */
-        fun bookAndChapter(videoId: String): Pair<Int, Int>? {
-            if (!videoId.startsWith(Video.BIBLE_PREFIX)) return null
-            val parts = videoId.removePrefix(Video.BIBLE_PREFIX).split(':')
-            if (parts.size != 3) return null
-            val book = parts[1].toIntOrNull() ?: return null
-            val chapter = parts[2].toIntOrNull() ?: return null
-            return book to chapter
-        }
+        fun bookAndChapter(videoId: String): Pair<Int, Int>? = ChapterRef.of(videoId)?.let { it.book to it.chapter }
     }
 }
 
-/** How far the person is through the Bible, from the saved chapter positions. */
+/** How far the person is through the Bible: positions from the saved progress, heard chapters from the current reading run. */
 object BibleProgress {
 
     /**
      * The chapter to continue with in [chapters] (a book, or the whole Bible,
      * in one language) and where in it: the one listened to last if it isn't
-     * finished; after a finished one, the next chapter not heard yet. Null when
-     * every chapter is heard. Each language keeps its own progress.
+     * finished; after a finished one, the next chapter not [heard] yet in the
+     * current run. Null when every chapter is heard. Positions are kept per
+     * language; [heard] ([RunsState.currentHeard]) counts a chapter in any language.
      */
-    fun next(states: Map<String, WatchState>, chapters: List<BibleChapter>): Pair<BibleChapter, Long>? {
-        fun heard(c: BibleChapter) = states[c.id]?.finished == true
+    fun next(states: Map<String, WatchState>, chapters: List<BibleChapter>, heard: Set<Int>): Pair<BibleChapter, Long>? {
+        fun heard(c: BibleChapter) = c.key in heard
         fun at(c: BibleChapter) = c to (states[c.id]?.takeIf { it.canResume }?.positionMs ?: 0L)
         if (chapters.isEmpty() || chapters.all(::heard)) return null
         val index = chapters.withIndex().associate { (i, c) -> c.id to i }
         val last = states.values.filter { it.video.id in index }.maxByOrNull { it.updatedAt }
-            ?: return at(chapters.first())
+            ?: return at(chapters.firstOrNull { !heard(it) } ?: chapters.first())
         val i = index.getValue(last.video.id)
-        if (!last.finished) return at(chapters[i])
+        if (!last.finished && !heard(chapters[i])) return at(chapters[i])
         val after = chapters.drop(i + 1).firstOrNull { !heard(it) } ?: chapters.first { !heard(it) }
         return at(after)
     }
-
-    fun heard(states: Map<String, WatchState>, chapters: Collection<BibleChapter>): Int =
-        chapters.count { states[it.id]?.finished == true }
-
-    fun heardSince(states: Map<String, WatchState>, chapters: Collection<BibleChapter>, sinceMs: Long): Int =
-        chapters.count { c -> states[c.id]?.let { it.finished && it.updatedAt >= sinceMs } == true }
 }
