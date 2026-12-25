@@ -1,0 +1,6 @@
+- Aba Bíblia: leituras. Cada vez que você percorre a Bíblia é uma leitura com sua cor; comece outra quando quiser, a anterior fica guardada (⋮ › Leituras)
+- Viagem no tempo: escolha uma leitura anterior ou um ano e veja o que tinha ouvido
+- Renomeie, mude a cor ou exclua leituras
+- Histórico: tudo o que você reproduziu, dia a dia (Biblioteca); na aba Bíblia, só os capítulos
+- Os idiomas da Bíblia que você mais usa vêm primeiro
+- Um cartão curto mostra as novidades

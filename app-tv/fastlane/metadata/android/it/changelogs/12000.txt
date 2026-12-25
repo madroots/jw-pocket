@@ -1,0 +1,6 @@
+- Scheda Bibbia: le letture. Ogni percorso nella Bibbia è una lettura con il suo colore; iniziane una nuova quando vuoi, la vecchia resta (⋮ › Letture)
+- Viaggio nel tempo: scegli una lettura passata o un anno e vedi cosa avevi ascoltato
+- Rinomina, ricolora o elimina le letture
+- Cronologia: tutto ciò che hai riprodotto, giorno per giorno (Libreria); dalla scheda Bibbia, solo i suoi capitoli
+- Le lingue della Bibbia più usate vengono prima
+- Una breve scheda mostra le novità

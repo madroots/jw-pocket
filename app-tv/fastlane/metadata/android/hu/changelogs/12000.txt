@@ -1,0 +1,6 @@
+- Biblia lap: olvasások. A Biblia minden végigolvasása egy saját színű olvasás; bármikor kezdhetsz újat, a régi megmarad (⋮ › Olvasások)
+- Időutazás: válassz egy korábbi olvasást vagy évet, és lásd, mit hallgattál meg akkor
+- Az olvasások átnevezhetők, átszínezhetők, törölhetők
+- Előzmények: minden lejátszás napról napra (Könyvtár); a Biblia lapról csak a fejezetek
+- A legtöbbet használt bibliai nyelvek elöl
+- Egy rövid kártya mutatja az újdonságokat
