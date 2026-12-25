@@ -82,7 +82,10 @@
         <item quantity="many">%d розд.</item>
         <item quantity="other">%d розд.</item>
     </plurals>
-    <string name="runs_new_run">Нове читання</string>
+    <string name="runs_new_run">Архівувати це читання й почати нове</string>
+    <string name="runs_edit">Змінити %1$s</string>
+    <string name="runs_edit_title">Змінити читання</string>
+    <string name="runs_save">Зберегти</string>
     <string name="runs_new_title">Почати нове читання?</string>
     <string name="runs_new_body">Лічильник почнеться з %1$s. %2$s збережеться — відкрити можна будь-коли через ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Лічильник почнеться з %1$s.</string>

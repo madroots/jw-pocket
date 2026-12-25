@@ -69,7 +69,10 @@
         <item quantity="one">%d Kap.</item>
         <item quantity="other">%d Kap.</item>
     </plurals>
-    <string name="runs_new_run">Neuer Durchgang</string>
+    <string name="runs_new_run">Diesen Durchgang archivieren und neu beginnen</string>
+    <string name="runs_edit">%1$s bearbeiten</string>
+    <string name="runs_edit_title">Durchgang bearbeiten</string>
+    <string name="runs_save">Speichern</string>
     <string name="runs_new_title">Neuen Durchgang starten?</string>
     <string name="runs_new_body">Dein Zähler beginnt bei %1$s. %2$s bleibt erhalten: jederzeit unter ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Dein Zähler beginnt bei %1$s.</string>

@@ -131,7 +131,7 @@ private enum class Tab(val route: String, @StringRes val label: Int, val icon: I
 }
 
 /** Routes that draw their own header instead of the top bar. */
-private val OWN_HEADER = setOf("home", "search", "library", "bible", "bible/{book}", "history")
+private val OWN_HEADER = setOf("home", "search", "library", "bible", "bible/{book}", "history", "history/bible")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -315,6 +315,24 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
 
         if (!themePicked) ThemePickerDialog { palette -> pocket.core.settings.update { it.copy(theme = palette.key) } }
 
+        // A feature new since the last version: one card, once (after the theme and any update question).
+        WhatsNew(enabled = themePicked && !updates.showDialog && updates.downloadProgress == null) { action ->
+            when (action) {
+                FeatureAction.BibleRuns -> {
+                    ui.expanded = false
+                    tab = Tab.Bible
+                    nav.navigate(Tab.Bible.route) {
+                        popUpTo(nav.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                    // The Bible tab at its start (its saved stack may end in History), where the Runs sheet opens.
+                    nav.popBackStack("bible", inclusive = false)
+                    pocket.runView.runsRequested = true
+                }
+            }
+        }
+
         if (updates.showDialog && themePicked) {
             val update = updates.available!!
             AlertDialog(
@@ -380,6 +398,8 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
     }
     // History once on the stack: from a book opened in History, ⋮ › History goes back to it.
     val openHistory: () -> Unit = { nav.navigate("history") { popUpTo("history") { inclusive = true }; launchSingleTop = true } }
+    // The Bible tab's ⋮ › History: the same screen with Bible chapters only.
+    val openBibleHistory: () -> Unit = { nav.navigate("history/bible") { popUpTo("history/bible") { inclusive = true }; launchSingleTop = true } }
     NavHost(
         nav,
         startDestination = "home",
@@ -397,14 +417,14 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
         }
         composable("browse") { BrowseScreen(padding, onOpenCategory = { openCategory(it.key) }, onOpenAlbum = { nav.navigate("album/$it") }) }
         composable("album/{sec}") { e -> AlbumScreen(e.arguments?.getString("sec").orEmpty(), padding) }
-        composable("bible") { BibleScreen(padding, onOpenBook = { book -> nav.navigate("bible/$book") }, onOpenHistory = openHistory) }
+        composable("bible") { BibleScreen(padding, onOpenBook = { book -> nav.navigate("bible/$book") }, onOpenHistory = openBibleHistory) }
         composable("bible/{book}", arguments = listOf(navArgument("book") { type = NavType.IntType })) { e ->
-            BibleBookScreen(e.arguments?.getInt("book") ?: 1, padding, onBack = { nav.popBackStack() }, onOpenHistory = openHistory)
+            BibleBookScreen(e.arguments?.getInt("book") ?: 1, padding, onBack = { nav.popBackStack() }, onOpenHistory = openBibleHistory)
         }
-        composable("history") {
+        for (bibleOnly in listOf(false, true)) composable(if (bibleOnly) "history/bible" else "history") {
             // A Bible entry plays on in its book, on the Bible tab.
             HistoryScreen(
-                padding, onBack = { nav.popBackStack() },
+                padding, bibleOnly, onBack = { nav.popBackStack() },
                 // The Bible tab, at its start (its saved stack may hold History itself).
                 onOpenBible = { openBible(); nav.popBackStack("bible", inclusive = false) },
                 onOpenBook = { book -> openBible(); nav.navigate("bible/$book") { launchSingleTop = true } },

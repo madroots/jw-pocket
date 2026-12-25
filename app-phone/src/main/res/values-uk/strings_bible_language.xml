@@ -4,6 +4,6 @@
     <string name="bible_language_note">Лише для Біблії. Прослухані розділи зараховуються будь-якою мовою.</string>
     <string name="bible_language_chip">Мова Біблії: %1$s</string>
     <string name="bible_language_changed">Біблія мовою: %1$s. Прослухані розділи зберігаються.</string>
-    <string name="language_recent">Нещодавні</string>
+    <string name="language_most_used">Часто вживані</string>
     <string name="language_all">Усі мови</string>
 </resources>

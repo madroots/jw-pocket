@@ -76,7 +76,10 @@
         <item quantity="many">%d chap.</item>
         <item quantity="other">%d chap.</item>
     </plurals>
-    <string name="runs_new_run">Nouvelle lecture</string>
+    <string name="runs_new_run">Archiver cette lecture et en commencer une nouvelle</string>
+    <string name="runs_edit">Modifier %1$s</string>
+    <string name="runs_edit_title">Modifier la lecture</string>
+    <string name="runs_save">Enregistrer</string>
     <string name="runs_new_title">Commencer une nouvelle lecture\u00A0?</string>
     <string name="runs_new_body">Votre compteur repart de %1$s. %2$s reste accessible à tout moment dans ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Votre compteur repart de %1$s.</string>

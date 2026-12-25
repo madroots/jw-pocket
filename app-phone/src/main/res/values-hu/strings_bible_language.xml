@@ -4,6 +4,6 @@
     <string name="bible_language_note">Csak a Bibliára vonatkozik. A meghallgatott fejezetek minden nyelven számítanak.</string>
     <string name="bible_language_chip">A Biblia nyelve: %1$s</string>
     <string name="bible_language_changed">A Biblia nyelve: %1$s. A meghallgatott fejezetek megmaradnak.</string>
-    <string name="language_recent">Nemrég használt</string>
+    <string name="language_most_used">Leggyakrabban használt</string>
     <string name="language_all">Minden nyelv</string>
 </resources>

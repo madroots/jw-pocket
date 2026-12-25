@@ -75,7 +75,10 @@
         <item quantity="few">%d cap.</item>
         <item quantity="other">%d cap.</item>
     </plurals>
-    <string name="runs_new_run">Citire nouă</string>
+    <string name="runs_new_run">Arhivează această citire și începe una nouă</string>
+    <string name="runs_edit">Editează %1$s</string>
+    <string name="runs_edit_title">Editează citirea</string>
+    <string name="runs_save">Salvează</string>
     <string name="runs_new_title">Începi o citire nouă?</string>
     <string name="runs_new_body">Contorul pornește de la %1$s. %2$s se păstrează în ⋮ › %3$s, oricând la îndemână.</string>
     <string name="runs_new_body_first">Contorul pornește de la %1$s.</string>

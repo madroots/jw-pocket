@@ -116,4 +116,10 @@ class ReadingRunsRepository(
         dao.deleteRun(started.runId)
         started.previous?.let { dao.updateRun(it) }
     }
+
+    /** Renames and recolours a run (past or current); an empty [name] keeps the old one. Its chapters stay. */
+    fun edit(runId: Long, name: String, color: Int): Deferred<Unit> = write {
+        val run = dao.run(runId) ?: return@write
+        dao.updateRun(run.copy(name = name.trim().take(RunNames.MAX_LENGTH).ifEmpty { run.name }, color = RunColors.valid(color)))
+    }
 }

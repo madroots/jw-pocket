@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Библия, видео, аудио</string>
+    <string name="history_menu_detail">Прослушанные главы по дням</string>
     <string name="history_filter_all">Все</string>
     <string name="history_today">Сегодня</string>
     <string name="history_yesterday">Вчера</string>
@@ -15,4 +15,10 @@
     <string name="history_search">Поиск по истории</string>
     <string name="history_nothing_found">Ничего не найдено</string>
     <string name="history_clear_message">Всё в истории будет удалено. Места продолжения, отметки о просмотре и чтения Библии сохранятся.</string>
+    <string name="history_bible_subtitle">Только главы Библии</string>
+    <string name="history_clear_bible">Очистить главы Библии</string>
+    <string name="history_clear_bible_title">Очистить главы Библии?</string>
+    <string name="history_clear_bible_message">Главы Библии будут удалены из истории. Видео и аудио в ней останутся, как и места продолжения и чтения Библии.</string>
+    <string name="history_bible_empty_title">Глав Библии пока нет</string>
+    <string name="history_bible_empty_body">Здесь появляются главы, которые вы воспроизводите, — сначала новые. Нажатие возвращает точно в то же место.</string>
 </resources>

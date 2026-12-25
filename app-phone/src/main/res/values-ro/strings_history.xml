@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Biblia, videoclipuri, audio</string>
+    <string name="history_menu_detail">Capitole ascultate, pe zile</string>
     <string name="history_filter_all">Toate</string>
     <string name="history_today">Astăzi</string>
     <string name="history_yesterday">Ieri</string>
@@ -15,4 +15,10 @@
     <string name="history_search">Caută în istoric</string>
     <string name="history_nothing_found">Nu s-a găsit nimic</string>
     <string name="history_clear_message">Tot istoricul se șterge. Punctele de reluare, marcajele de vizionat și citirile Bibliei rămân.</string>
+    <string name="history_bible_subtitle">Doar capitole din Biblie</string>
+    <string name="history_clear_bible">Șterge capitolele Bibliei</string>
+    <string name="history_clear_bible_title">Ștergeți capitolele Bibliei?</string>
+    <string name="history_clear_bible_message">Capitolele Bibliei dispar din istoric. Videoclipurile și materialele audio rămân, la fel punctele de reluare și citirile Bibliei.</string>
+    <string name="history_bible_empty_title">Încă nu există capitole din Biblie</string>
+    <string name="history_bible_empty_body">Capitolele redate apar aici, cele mai noi primele. O atingere te duce exact unde ai rămas.</string>
 </resources>

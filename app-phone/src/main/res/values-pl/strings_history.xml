@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Biblia, filmy, audio</string>
+    <string name="history_menu_detail">Wysłuchane rozdziały, według dni</string>
     <string name="history_filter_all">Wszystko</string>
     <string name="history_today">Dzisiaj</string>
     <string name="history_yesterday">Wczoraj</string>
@@ -15,4 +15,10 @@
     <string name="history_search">Szukaj w historii</string>
     <string name="history_nothing_found">Nic nie znaleziono</string>
     <string name="history_clear_message">Wszystko w historii zostanie usunięte. Miejsca wznowienia, oznaczenia obejrzanych i czytania Biblii pozostaną.</string>
+    <string name="history_bible_subtitle">Tylko rozdziały Biblii</string>
+    <string name="history_clear_bible">Wyczyść rozdziały Biblii</string>
+    <string name="history_clear_bible_title">Wyczyścić rozdziały Biblii?</string>
+    <string name="history_clear_bible_message">Rozdziały Biblii znikną z historii. Filmy i audio w niej zostaną, podobnie jak miejsca wznowienia i czytania Biblii.</string>
+    <string name="history_bible_empty_title">Jeszcze brak rozdziałów Biblii</string>
+    <string name="history_bible_empty_body">Rozdziały, które odtworzysz, pojawią się tutaj, od najnowszych. Dotknięcie zabierze cię dokładnie tam, gdzie przerwano.</string>
 </resources>

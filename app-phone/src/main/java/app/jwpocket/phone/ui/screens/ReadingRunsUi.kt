@@ -1,6 +1,11 @@
 package app.jwpocket.phone.ui.screens
 
+import android.os.Build
 import android.text.format.DateFormat
+import android.view.RoundedCorner
+import android.view.View
+import android.view.WindowInsets
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -36,6 +41,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -51,7 +57,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -63,11 +71,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -79,6 +97,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -249,13 +268,96 @@ internal fun PastBanner(runs: RunsState, lens: GridLens, onBack: () -> Unit, mod
     }
 }
 
-/** The run colour round the whole screen while looking back, so nobody forgets they are in the past. */
+/**
+ * The run colour round the whole screen while looking back, so nobody forgets they are in the past.
+ * It follows the screen's own rounded corners (see [rememberScreenCorners]).
+ */
 @Composable
 internal fun PastFrame(modifier: Modifier = Modifier) {
     val pocket = LocalPocket.current
     val runs by pocket.core.runs.state.collectAsState()
     val color = pastColor(runs, pocket.runView.view) ?: return
-    Box(modifier.fillMaxSize().border(4.dp, color))
+    val corners = rememberScreenCorners()
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    Canvas(modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
+        val width = FRAME_WIDTH.toPx()
+        if (corners == null) {
+            // Corners unknown (before Android 12): a frame that fades inwards, so a rounded screen cutting its corners off doesn't show.
+            drawSoftFrame(color, width * 2.5f)
+        } else {
+            drawPath(framePath(size, corners, origin, width), color, style = Stroke(width))
+        }
+    }
+}
+
+private val FRAME_WIDTH = 4.dp
+
+/**
+ * The display's corners, in window pixels: for each (top left, top right, bottom right, bottom left) the
+ * centre of its arc and its radius; a square corner has radius 0. Null when the system doesn't say (before
+ * Android 12). Read again when the window's insets change (turned, folded, another display).
+ */
+@Composable
+private fun rememberScreenCorners(): List<ScreenCorner>? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    val view = LocalView.current
+    var corners by remember(view) { mutableStateOf(screenCorners(view.rootWindowInsets)) }
+    DisposableEffect(view) {
+        val listener = View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> corners = screenCorners(v.rootWindowInsets) }
+        view.addOnLayoutChangeListener(listener)
+        onDispose { view.removeOnLayoutChangeListener(listener) }
+    }
+    return corners
+}
+
+@RequiresApi(Build.VERSION_CODES.S)
+private fun screenCorners(insets: WindowInsets?): List<ScreenCorner> =
+    listOf(RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT, RoundedCorner.POSITION_BOTTOM_RIGHT, RoundedCorner.POSITION_BOTTOM_LEFT).map { position ->
+        insets?.getRoundedCorner(position)?.let { ScreenCorner(Offset(it.center.x.toFloat(), it.center.y.toFloat()), it.radius.toFloat()) } ?: ScreenCorner.SQUARE
+    }
+
+/** A corner of the display: the centre of its arc (window pixels) and its radius (0 = square). Compared by value: a layout with the same corners redraws nothing. */
+@Immutable
+private data class ScreenCorner(val center: Offset, val radius: Float) {
+    companion object {
+        val SQUARE = ScreenCorner(Offset.Zero, 0f)
+    }
+}
+
+/**
+ * The frame's centre line, [width] wide strokes: each rounded corner of the display is an arc round that
+ * corner's own centre, half a stroke inside the screen's edge, so the frame's outer edge lies on the edge.
+ * A corner whose arc isn't at this window's corner (split screen, a window not touching it) stays square.
+ */
+private fun framePath(size: Size, corners: List<ScreenCorner>, origin: Offset, width: Float): Path {
+    val half = width / 2
+    val box = Rect(half, half, size.width - half, size.height - half)
+    // Each corner of the window, and which way is inwards from it.
+    val ends = listOf(Offset(0f, 0f), Offset(size.width, 0f), Offset(size.width, size.height), Offset(0f, size.height))
+    val radii = corners.mapIndexed { i, corner ->
+        val center = corner.center - origin
+        val expected = ends[i] + Offset(if (i == 0 || i == 3) corner.radius else -corner.radius, if (i < 2) corner.radius else -corner.radius)
+        // At this window's corner (a pixel or two either way): the arc's radius less half a stroke.
+        if (corner.radius > half && (center - expected).getDistance() < 2f) corner.radius - half else 0f
+    }
+    return Path().apply {
+        addRoundRect(
+            RoundRect(
+                box,
+                topLeft = CornerRadius(radii[0]), topRight = CornerRadius(radii[1]),
+                bottomRight = CornerRadius(radii[2]), bottomLeft = CornerRadius(radii[3]),
+            )
+        )
+    }
+}
+
+/** The frame as a band of [color] along each edge fading inwards over [depth]; corners overlap softly. */
+private fun DrawScope.drawSoftFrame(color: Color, depth: Float) {
+    val fade = listOf(color, color.copy(alpha = 0f))
+    drawRect(Brush.verticalGradient(fade, startY = 0f, endY = depth), size = Size(size.width, depth))
+    drawRect(Brush.verticalGradient(fade, startY = size.height, endY = size.height - depth), topLeft = Offset(0f, size.height - depth), size = Size(size.width, depth))
+    drawRect(Brush.horizontalGradient(fade, startX = 0f, endX = depth), size = Size(depth, size.height))
+    drawRect(Brush.horizontalGradient(fade, startX = size.width, endX = size.width - depth), topLeft = Offset(size.width - depth, 0f), size = Size(depth, size.height))
 }
 
 /** A box on the Bible tab: a big [value] (with "/ 1189" when [ofTotal]), a [dot] and a [label] under it. */
@@ -395,15 +497,17 @@ private val ON_RUN_COLOR = Color(0xFF14161B)
 
 /**
  * ⋮ › Runs: Now, the runs before it and the calendar years (a tap looks back at it:
- * the screens show what was heard then), and New run. Nothing else: looking back
- * changes nothing.
+ * the screens show what was heard then), and "Archive this run and start a new one".
+ * Each run's pencil renames and recolours it; looking back changes nothing.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit, onNewRun: () -> Unit, onDismiss: () -> Unit) {
+    val pocket = LocalPocket.current
     val zone = remember { TimeZone.getDefault() }
     val years = remember(runs) { runs.years(zone).reversed().map { it to runs.yearHeard(it, zone).size } }
     val format = rememberDateFormat("dMMMyyyy")
+    var editing by rememberSaveable { mutableStateOf<Long?>(null) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Pocket.Surface) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 20.dp).selectableGroup()) {
@@ -423,6 +527,8 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
                 trailing = null,
                 selected = view == RunView.Current,
                 onClick = { onView(RunView.Current) },
+                onEdit = current?.let { run -> { editing = run.id } },
+                editLabel = current?.let { stringResource(R.string.runs_edit, runTitle(it)) },
             )
 
             if (runs.past.isNotEmpty()) {
@@ -437,6 +543,8 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
                         trailing = stringResource(R.string.common_percent, count * 100 / TOTAL),
                         selected = view == RunView.Run(run.id),
                         onClick = { onView(RunView.Run(run.id)) },
+                        onEdit = { editing = run.id },
+                        editLabel = stringResource(R.string.runs_edit, runTitle(run)),
                     )
                 }
             }
@@ -462,9 +570,18 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
             ) {
                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.runs_new_run), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.runs_new_run), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
             }
         }
+    }
+
+    // The run may be gone meanwhile (an Undo of its start): then there is nothing to edit.
+    editing?.let { id -> runs.runs.firstOrNull { it.id == id } }?.let { run ->
+        EditRunDialog(
+            runs, run,
+            onSave = { name, color -> pocket.core.runs.edit(run.id, name, color); editing = null },
+            onDismiss = { editing = null },
+        )
     }
 }
 
@@ -476,12 +593,38 @@ private fun SectionTitle(text: String) {
     )
 }
 
-/** A row of the Runs sheet: the run's colour (a check when it's the one shown), its name, dates and count. */
+/**
+ * A row of the Runs sheet: the run's colour (a check when it's the one shown), its name, dates and count,
+ * and a pencil ([onEdit], read out as [editLabel]) to rename and recolour it.
+ */
 @Composable
-private fun PickRow(color: Color, title: String, tag: String?, detail: String, trailing: String?, selected: Boolean, onClick: () -> Unit) {
+private fun PickRow(
+    color: Color,
+    title: String,
+    tag: String?,
+    detail: String,
+    trailing: String?,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onEdit: (() -> Unit)?,
+    editLabel: String?,
+) {
     Row(
         Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .then(if (selected) Modifier.background(Pocket.SurfaceHigh) else Modifier)
+            .then(if (selected) Modifier.background(Pocket.SurfaceHigh) else Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PickRowContent(color, title, tag, detail, trailing, selected, onClick, Modifier.weight(1f))
+        if (onEdit != null) IconButton(onClick = onEdit, modifier = Modifier.padding(end = 4.dp)) {
+            Icon(Icons.Rounded.Edit, editLabel, tint = Pocket.TextSecondary, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun PickRowContent(color: Color, title: String, tag: String?, detail: String, trailing: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    Row(
+        modifier.clip(RoundedCornerShape(14.dp))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = 56.dp).padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -545,19 +688,7 @@ internal fun NewRunDialog(runs: RunsState, onStart: (name: String, color: Int) -
                     ) else styledFormat(stringResource(R.string.runs_new_body_first), "0" to strong),
                     style = MaterialTheme.typography.bodyMedium, color = Pocket.TextSecondary,
                 )
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(RunNames.MAX_LENGTH) },
-                    label = { Text(stringResource(R.string.runs_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { start() }),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Pocket.Accent, unfocusedBorderColor = Pocket.palette.outline,
-                        focusedLabelColor = Pocket.Accent, cursorColor = Pocket.Accent,
-                    ),
-                    modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
-                )
+                RunNameField(name, onChange = { name = it }, onDone = start, Modifier.padding(top = 16.dp))
                 Text(stringResource(R.string.runs_colour_this), style = MaterialTheme.typography.labelLarge, color = Pocket.TextSecondary, modifier = Modifier.padding(top = 16.dp, bottom = 6.dp))
                 Swatches(color, runs.runs.associate { it.color to it.name }) { color = it }
             }
@@ -569,6 +700,51 @@ internal fun NewRunDialog(runs: RunsState, onStart: (name: String, color: Int) -
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Pocket.TextSecondary) } },
         containerColor = Pocket.SurfaceHigh,
+    )
+}
+
+/** The pencil on a run in the Runs sheet: its name and colour, in the app's own colours like the New run dialog. */
+@Composable
+private fun EditRunDialog(runs: RunsState, run: ReadingRun, onSave: (name: String, color: Int) -> Unit, onDismiss: () -> Unit) {
+    var name by rememberSaveable(run.id) { mutableStateOf(run.name) }
+    var color by rememberSaveable(run.id) { mutableIntStateOf(run.color) }
+    // An empty name keeps the old one.
+    val save = { onSave(name.trim().ifEmpty { run.name }, color) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.runs_edit_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                RunNameField(name, onChange = { name = it }, onDone = save)
+                Text(stringResource(R.string.runs_colour_this), style = MaterialTheme.typography.labelLarge, color = Pocket.TextSecondary, modifier = Modifier.padding(top = 16.dp, bottom = 6.dp))
+                Swatches(color, runs.runs.filter { it.id != run.id }.associate { it.color to it.name }) { color = it }
+            }
+        },
+        confirmButton = {
+            Button(onClick = save, colors = ButtonDefaults.buttonColors(containerColor = Pocket.Accent, contentColor = Pocket.OnAccent)) {
+                Text(stringResource(R.string.runs_save))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Pocket.TextSecondary) } },
+        containerColor = Pocket.SurfaceHigh,
+    )
+}
+
+/** A run's name, in the New run and Edit run dialogs. */
+@Composable
+private fun RunNameField(name: String, onChange: (String) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedTextField(
+        value = name,
+        onValueChange = { onChange(it.take(RunNames.MAX_LENGTH)) },
+        label = { Text(stringResource(R.string.runs_name)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Pocket.Accent, unfocusedBorderColor = Pocket.palette.outline,
+            focusedLabelColor = Pocket.Accent, cursorColor = Pocket.Accent,
+        ),
+        modifier = modifier.fillMaxWidth(),
     )
 }
 
@@ -646,6 +822,18 @@ internal fun rememberRunStarter(runs: RunsState): (String, Int) -> Unit {
 /** Which Runs window is open on a Bible screen. */
 internal enum class RunsWindow { Picker, NewRun }
 
+/** The Runs sheet asked for from outside (What's new › Show me): [onOpen] opens it on this Bible screen. */
+@Composable
+private fun RunsRequest(onOpen: () -> Unit) {
+    val holder = LocalPocket.current.runView
+    LaunchedEffect(holder.runsRequested) {
+        if (holder.runsRequested) {
+            holder.runsRequested = false
+            onOpen()
+        }
+    }
+}
+
 /**
  * The Runs sheet and the New run dialog, for every Bible screen. Starting a run in
  * January answers that year's "Start a new run?" card too.
@@ -654,6 +842,7 @@ internal enum class RunsWindow { Picker, NewRun }
 internal fun RunsWindows(window: RunsWindow?, runs: RunsState, onWindow: (RunsWindow?) -> Unit) {
     val pocket = LocalPocket.current
     val startRun = rememberRunStarter(runs)
+    RunsRequest { onWindow(RunsWindow.Picker) }
     when (window) {
         RunsWindow.Picker -> RunsSheet(
             runs, pocket.runView.view,

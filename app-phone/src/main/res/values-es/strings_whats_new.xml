@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Nuevo</string>
+    <string name="whats_new_continue">Continuar</string>
+    <string name="whats_new_show_me">Muéstramelo</string>
+    <string name="whats_new_runs_title">Lecturas en la pestaña Biblia</string>
+    <string name="whats_new_runs_line1">Una lectura reúne todo lo que escuchas de la Biblia bajo un color.</string>
+    <string name="whats_new_runs_line2">Empieza una lectura nueva con otro color cuando quieras. La anterior se guarda.</string>
+    <string name="whats_new_runs_line3">Mira atrás cuando quieras lo que escuchaste el año pasado o en tu última lectura: ⋮ › Lecturas.</string>
+</resources>

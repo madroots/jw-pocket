@@ -3,44 +3,67 @@ package app.jwpocket.core.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The Bible language picked from the Bible tab's chip, and the recently read ones it remembers. */
+/** The Bible language picked from the Bible tab's chip, counted with the other language picks; "What's new" cards seen. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class SettingsRepositoryTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
+    private val prefs get() = context.getSharedPreferences(SettingsRepository.PREFS, Context.MODE_PRIVATE)
 
     @Before
     fun clean() {
-        context.getSharedPreferences(SettingsRepository.PREFS, Context.MODE_PRIVATE).edit().clear().commit()
+        prefs.edit().clear().commit()
     }
 
     @Test
-    fun recentBibleLanguagesAreNewestFirstOnceEachAndAtMostFour() {
+    fun bibleLanguagePicksCountWithTheOtherLanguagesMostUsedFirst() {
         val settings = SettingsRepository(context)
-        // Following the video language (English) until a language is picked.
+        // Following the video language (English) until a language is picked: English counts once when left.
         settings.setBibleLanguage("V")
         assertEquals("V", settings.current.bibleLanguageCode)
-        assertEquals(listOf("E"), settings.current.bibleRecent)
-        settings.setBibleLanguage("S")
-        settings.setBibleLanguage("E")
-        // English is read now, so it isn't "recent"; Slovak and Spanish are, newest first.
-        assertEquals(listOf("S", "V"), settings.current.bibleRecent)
-        listOf("X", "F", "G", "B").forEach(settings::setBibleLanguage)
-        assertEquals(listOf("G", "F", "X", "E"), settings.current.bibleRecent)
-        // Picking the language already read changes nothing.
-        settings.setBibleLanguage("B")
-        assertEquals(listOf("G", "F", "X", "E"), settings.current.bibleRecent)
+        assertEquals(listOf("V", "E"), settings.current.languagesByUse)
+        // Back and forth between Slovak and English, once German.
+        listOf("S", "E", "S", "E", "S", "X").forEach(settings::setBibleLanguage)
+        assertEquals(listOf("S", "E", "X", "V"), settings.current.languagesByUse)
+        // The Bible's picks and the subtitles' are the same counts: the subtitle lists pin the same two.
+        assertEquals(listOf("S", "E"), settings.current.pinnedLanguages)
+        settings.setSubtitleLanguage("X")
+        assertEquals(listOf("S", "E", "X", "V"), settings.current.languagesByUse)
+        settings.setSubtitleLanguage("X")
+        assertEquals(listOf("X", "S", "E", "V"), settings.current.languagesByUse)
 
         // Kept across starts.
         val again = SettingsRepository(context).current
-        assertEquals("B", again.bibleLanguage)
-        assertEquals(listOf("G", "F", "X", "E"), again.bibleRecent)
+        assertEquals("X", again.bibleLanguage)
+        assertEquals(listOf("X", "S", "E", "V"), again.languagesByUse)
+    }
+
+    @Test
+    fun recentBibleLanguagesOfTestBuildsCountOnceAfterTheOthers() {
+        prefs.edit().putString("language_uses", "F:2").putString("bible_recent", "S,F,V").putString("bible_language", "E").commit()
+        val settings = SettingsRepository(context)
+        assertEquals(listOf(LanguageUse("F", 2), LanguageUse("S", 1), LanguageUse("V", 1)), settings.current.languageUses)
+        // Saved the new way; the old key goes.
+        settings.setBibleLanguage("S")
+        assertEquals("S:2,E:1,F:2,V:1", prefs.getString("language_uses", null))
+        assertTrue(!prefs.contains("bible_recent"))
+    }
+
+    @Test
+    fun whatsNewCardsAreSeenOnceForGood() {
+        val settings = SettingsRepository(context)
+        assertTrue(settings.current.featuresSeen.isEmpty())
+        settings.markFeatureSeen("runs")
+        settings.markFeatureSeen("runs")
+        settings.markFeatureSeen("next")
+        assertEquals(setOf("runs", "next"), SettingsRepository(context).current.featuresSeen)
     }
 }

@@ -9,6 +9,6 @@
     <!-- Snackbar after picking a language. %1$s = the language ("English"). -->
     <string name="bible_language_changed">Bible in %1$s. Your heard chapters stay.</string>
     <!-- Headings in the language list. -->
-    <string name="language_recent">Recently used</string>
+    <string name="language_most_used">Most used</string>
     <string name="language_all">All languages</string>
 </resources>

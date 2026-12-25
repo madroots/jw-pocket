@@ -171,8 +171,9 @@ private fun MenuEntry(
 }
 
 /**
- * Tap the chip: the Bible's language. Recently read languages on top, so switching back
- * and forth is two taps. Only the Bible changes; heard chapters count in every language.
+ * Tap the chip: the Bible's language. The most used languages on top (the same counts as the
+ * subtitle and player language lists), so switching back and forth is two taps. Only the
+ * Bible changes; heard chapters count in every language.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -186,7 +187,9 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
     // Sign languages have no Bible audio.
     val all = remember(languages) { languages.filterNot { it.isSignLanguage } }
     val current = settings.bibleLanguageCode
-    val recent = remember(all, settings.bibleRecent, current) { settings.bibleRecent.filter { it != current }.mapNotNull { code -> all.firstOrNull { it.code == code } } }
+    val mostUsed = remember(all, settings.languageUses, current) {
+        settings.languagesByUse.filter { it != current }.mapNotNull { code -> all.firstOrNull { it.code == code } }.take(MOST_USED_SHOWN)
+    }
     val q = LibraryRepository.normalize(query)
     val found = remember(all, q) {
         if (q.isEmpty()) all else all.filter { LibraryRepository.normalize(it.vernacular).contains(q) || LibraryRepository.normalize(it.name).contains(q) }
@@ -198,7 +201,7 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
         if (language.code != before.bibleLanguage) pocket.core.settings.setBibleLanguage(language.code)
         if (language.code != before.bibleLanguageCode) {
             snack.show(context.getString(R.string.bible_language_changed, language.vernacular), context.getString(R.string.runs_undo)) {
-                pocket.core.settings.update { it.copy(bibleLanguage = before.bibleLanguage, bibleRecent = before.bibleRecent) }
+                pocket.core.settings.update { it.copy(bibleLanguage = before.bibleLanguage, languageUses = before.languageUses) }
             }
         }
     }
@@ -228,9 +231,9 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
             }
             if (q.isEmpty()) {
                 all.firstOrNull { it.code == current }?.let { language -> item(key = "current") { LanguageRow(language, selected = true) { pick(language) } } }
-                if (recent.isNotEmpty()) {
-                    item { ListLabel(stringResource(R.string.language_recent)) }
-                    items(recent, key = { "recent-" + it.code }) { language -> LanguageRow(language, selected = false) { pick(language) } }
+                if (mostUsed.isNotEmpty()) {
+                    item { ListLabel(stringResource(R.string.language_most_used)) }
+                    items(mostUsed, key = { "used-" + it.code }) { language -> LanguageRow(language, selected = false) { pick(language) } }
                 }
                 item { ListLabel(stringResource(R.string.language_all)) }
             }
@@ -241,6 +244,9 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
         }
     }
 }
+
+/** The most used languages listed on top of the Bible language sheet (besides the one read now). */
+private const val MOST_USED_SHOWN = 3
 
 @Composable
 private fun ListLabel(text: String) {

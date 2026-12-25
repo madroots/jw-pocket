@@ -51,4 +51,8 @@ interface HistoryDao {
 
     @Query("DELETE FROM history")
     suspend fun clear()
+
+    /** Bible chapters only (History opened from the Bible tab); videos and audio stay. */
+    @Query("DELETE FROM history WHERE videoId LIKE 'bible:%'")
+    suspend fun clearBible()
 }

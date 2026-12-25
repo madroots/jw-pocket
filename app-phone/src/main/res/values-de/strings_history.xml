@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Bibel, Videos, Audio</string>
+    <string name="history_menu_detail">Gehörte Kapitel, nach Tagen</string>
     <string name="history_filter_all">Alle</string>
     <string name="history_today">Heute</string>
     <string name="history_yesterday">Gestern</string>
@@ -15,4 +15,10 @@
     <string name="history_search">Verlauf durchsuchen</string>
     <string name="history_nothing_found">Nichts gefunden</string>
     <string name="history_clear_message">Alles im Verlauf wird gelöscht. Fortsetzungspunkte, Gesehen-Markierungen und Bibel-Durchgänge bleiben.</string>
+    <string name="history_bible_subtitle">Nur Bibelkapitel</string>
+    <string name="history_clear_bible">Bibelkapitel löschen</string>
+    <string name="history_clear_bible_title">Bibelkapitel löschen?</string>
+    <string name="history_clear_bible_message">Die Bibelkapitel verschwinden aus dem Verlauf. Videos und Audio bleiben darin, ebenso Fortsetzungspunkte und Bibel-Durchgänge.</string>
+    <string name="history_bible_empty_title">Noch keine Bibelkapitel</string>
+    <string name="history_bible_empty_body">Kapitel, die du abspielst, erscheinen hier – das Neueste zuerst. Ein Tippen bringt dich genau an die Stelle zurück.</string>
 </resources>

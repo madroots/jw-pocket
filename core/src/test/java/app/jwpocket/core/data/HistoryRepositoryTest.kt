@@ -157,6 +157,16 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    fun clearingTheBibleHistoryKeepsVideosAndAudio(): Unit = runBlocking {
+        history.record(video, 10_000, 600_000, finished = false, at = DEC_24_2026_10H)
+        history.record(genesis1, 20_000, 300_000, finished = false, at = DEC_24_2026_11H)
+        history.record(genesis1, 30_000, 300_000, finished = false, at = DEC_25_2026_9H)
+        until { it.size == 3 }
+        history.clearBible()
+        assertEquals(listOf(video.id), until { it.size == 1 }.map { it.video.id })
+    }
+
+    @Test
     fun recentlyPlayedHasEachVideoOnceNewestFirstAndNoBible(): Unit = runBlocking {
         val song = Video(naturalKey = "pub-sjjm_E_1_AUDIO", title = "Song", duration = 200.0)
         history.record(video, 10_000, 600_000, finished = false, at = DEC_24_2026_10H)

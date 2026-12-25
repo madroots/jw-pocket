@@ -168,6 +168,22 @@ class ReadingRunsRepositoryTest {
     }
 
     @Test
+    fun aRunCanBeRenamedAndRecolouredAndKeepsItsChapters() = runBlocking {
+        runs.record(chapter("E", 1, 1), heardAt = JAN_2_2026).await()
+        val first = until { it.currentHeard.isNotEmpty() }.current!!
+        runs.startRun("2027", color = 2).await()
+        until { it.runs.size == 2 }
+        runs.edit(first.id, "  My first run ", color = 4).await()
+        var state = until { it.past.firstOrNull()?.name == "My first run" }
+        assertEquals(4, state.past.first().color)
+        assertEquals(1, state.count(first.id))
+        // An empty name keeps the old one; the current run can be edited too.
+        runs.edit(state.current!!.id, " ", color = 5).await()
+        state = until { it.current?.color == 5 }
+        assertEquals("2027", state.current!!.name)
+    }
+
+    @Test
     fun unmarkingCanBeUndone() = runBlocking {
         runs.record(chapter("E", 1, 1), heardAt = JAN_2_2026).await()
         until { it.currentHeard.isNotEmpty() }

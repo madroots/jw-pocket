@@ -75,7 +75,10 @@
         <item quantity="many">%d cap.</item>
         <item quantity="other">%d cap.</item>
     </plurals>
-    <string name="runs_new_run">Nuova lettura</string>
+    <string name="runs_new_run">Archivia questa lettura e iniziane una nuova</string>
+    <string name="runs_edit">Modifica %1$s</string>
+    <string name="runs_edit_title">Modifica lettura</string>
+    <string name="runs_save">Salva</string>
     <string name="runs_new_title">Iniziare una nuova lettura?</string>
     <string name="runs_new_body">Il tuo contatore riparte da %1$s. %2$s resta disponibile in ⋮ › %3$s, quando vuoi.</string>
     <string name="runs_new_body_first">Il tuo contatore riparte da %1$s.</string>

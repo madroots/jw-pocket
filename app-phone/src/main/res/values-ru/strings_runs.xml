@@ -82,7 +82,10 @@
         <item quantity="many">%d гл.</item>
         <item quantity="other">%d гл.</item>
     </plurals>
-    <string name="runs_new_run">Новое чтение</string>
+    <string name="runs_new_run">Архивировать это чтение и начать новое</string>
+    <string name="runs_edit">Изменить %1$s</string>
+    <string name="runs_edit_title">Изменить чтение</string>
+    <string name="runs_save">Сохранить</string>
     <string name="runs_new_title">Начать новое чтение?</string>
     <string name="runs_new_body">Счётчик начнётся с %1$s. %2$s сохранится — открыть можно в любой момент через ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Счётчик начнётся с %1$s.</string>

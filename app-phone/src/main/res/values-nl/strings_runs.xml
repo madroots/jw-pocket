@@ -69,7 +69,10 @@
         <item quantity="one">%d hfst.</item>
         <item quantity="other">%d hfst.</item>
     </plurals>
-    <string name="runs_new_run">Nieuwe ronde</string>
+    <string name="runs_new_run">Deze ronde archiveren en een nieuwe starten</string>
+    <string name="runs_edit">%1$s bewerken</string>
+    <string name="runs_edit_title">Ronde bewerken</string>
+    <string name="runs_save">Opslaan</string>
     <string name="runs_new_title">Nieuwe ronde starten?</string>
     <string name="runs_new_body">Je teller begint bij %1$s. %2$s blijft bewaard en staat altijd in ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Je teller begint bij %1$s.</string>

@@ -81,7 +81,10 @@
         <item quantity="many">%d rozdz.</item>
         <item quantity="other">%d rozdz.</item>
     </plurals>
-    <string name="runs_new_run">Nowe czytanie</string>
+    <string name="runs_new_run">Zarchiwizuj to czytanie i zacznij nowe</string>
+    <string name="runs_edit">Edytuj %1$s</string>
+    <string name="runs_edit_title">Edytuj czytanie</string>
+    <string name="runs_save">Zapisz</string>
     <string name="runs_new_title">Zacząć nowe czytanie?</string>
     <string name="runs_new_body">Licznik zacznie od %1$s. %2$s znajdziesz w każdej chwili w ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Licznik zacznie od %1$s.</string>

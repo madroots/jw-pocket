@@ -104,16 +104,17 @@ private enum class HistoryFilter(val kinds: Set<DownloadKind>) {
  * Everything played (Bible chapters, videos, audio), newest first, by day. Kept until
  * cleared. A tap goes back to where it stopped: a Bible chapter plays on in its book,
  * a video or song opens in the player at that point.
+ * [bibleOnly]: opened from the Bible tab, only Bible chapters (no filters; clearing takes out only them).
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun HistoryScreen(contentPadding: PaddingValues, onBack: () -> Unit, onOpenBible: () -> Unit, onOpenBook: (Int) -> Unit) {
+fun HistoryScreen(contentPadding: PaddingValues, bibleOnly: Boolean, onBack: () -> Unit, onOpenBible: () -> Unit, onOpenBook: (Int) -> Unit) {
     val pocket = LocalPocket.current
     val actions = LocalVideoActions.current
     val loaded by pocket.core.history.entries.collectAsState()
-    val entries = loaded.orEmpty()
+    val entries = remember(loaded, bibleOnly) { loaded.orEmpty().let { all -> if (bibleOnly) all.filter { DownloadKind.of(it.video) == DownloadKind.Bible } else all } }
     val runs by pocket.core.runs.state.collectAsState()
-    var filter by rememberSaveable { mutableStateOf(HistoryFilter.All) }
+    var filter by rememberSaveable { mutableStateOf(if (bibleOnly) HistoryFilter.Bible else HistoryFilter.All) }
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
@@ -142,18 +143,22 @@ fun HistoryScreen(contentPadding: PaddingValues, onBack: () -> Unit, onOpenBible
 
     Column(Modifier.fillMaxSize()) {
         HistoryTopBar(
+            subtitle = if (bibleOnly) stringResource(R.string.history_bible_subtitle) else null,
+            clearLabel = stringResource(if (bibleOnly) R.string.history_clear_bible else R.string.library_clear_history),
             searching = searching, query = query, onQuery = { query = it },
             onSearch = { searching = true }, onCloseSearch = { searching = false; query = "" },
             canClear = entries.isNotEmpty(), onClear = { confirmClear = true }, onBack = onBack,
         )
         if (loaded == null) return@Column
         if (entries.isEmpty()) {
-            EmptyState(Icons.Rounded.History, stringResource(R.string.history_empty_title), stringResource(R.string.history_empty_body), Modifier.padding(top = 64.dp)) {
+            if (bibleOnly) EmptyState(Icons.Rounded.History, stringResource(R.string.history_bible_empty_title), stringResource(R.string.history_bible_empty_body), Modifier.padding(top = 64.dp))
+            else EmptyState(Icons.Rounded.History, stringResource(R.string.history_empty_title), stringResource(R.string.history_empty_body), Modifier.padding(top = 64.dp)) {
                 TextButton(onClick = onOpenBible) { Text(stringResource(R.string.library_bible_open), color = Pocket.Accent) }
             }
             return@Column
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // From the Bible tab there is only the Bible: no filters.
+        if (!bibleOnly) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HistoryFilter.entries.forEach { f ->
                 val selected = filter == f
                 FilterChip(
@@ -189,10 +194,13 @@ fun HistoryScreen(contentPadding: PaddingValues, onBack: () -> Unit, onOpenBible
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text(stringResource(R.string.library_clear_history_title)) },
-            text = { Text(stringResource(R.string.history_clear_message)) },
+            title = { Text(stringResource(if (bibleOnly) R.string.history_clear_bible_title else R.string.library_clear_history_title)) },
+            text = { Text(stringResource(if (bibleOnly) R.string.history_clear_bible_message else R.string.history_clear_message)) },
             confirmButton = {
-                TextButton(onClick = { pocket.core.history.clear(); confirmClear = false }) { Text(stringResource(R.string.library_clear_history_confirm), color = Pocket.Accent) }
+                TextButton(onClick = {
+                    if (bibleOnly) pocket.core.history.clearBible() else pocket.core.history.clear()
+                    confirmClear = false
+                }) { Text(stringResource(R.string.library_clear_history_confirm), color = Pocket.Accent) }
             },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.common_cancel)) } },
             containerColor = Pocket.SurfaceHigh,
@@ -209,6 +217,8 @@ private fun filterLabel(filter: HistoryFilter): Int = when (filter) {
 
 @Composable
 private fun HistoryTopBar(
+    subtitle: String?,
+    clearLabel: String,
     searching: Boolean,
     query: String,
     onQuery: (String) -> Unit,
@@ -238,16 +248,19 @@ private fun HistoryTopBar(
                 modifier = Modifier.weight(1f).padding(end = 8.dp).focusRequester(focus),
             )
         } else {
-            Text(
-                stringResource(R.string.library_history), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
-            )
+            Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                Text(
+                    stringResource(R.string.library_history), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() },
+                )
+                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, stringResource(R.string.history_search)) }
             Box {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.common_more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Pocket.SurfaceHigh) {
                     DropdownMenuItem(
-                        text = { Text(stringResource(R.string.library_clear_history)) },
+                        text = { Text(clearLabel) },
                         enabled = canClear,
                         onClick = { menu = false; onClear() },
                     )

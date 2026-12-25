@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Nieuw</string>
+    <string name="whats_new_continue">Doorgaan</string>
+    <string name="whats_new_show_me">Laat zien</string>
+    <string name="whats_new_runs_title">Rondes op het Bijbel-tabblad</string>
+    <string name="whats_new_runs_line1">Een ronde bundelt alles wat je uit de Bijbel beluistert onder één kleur.</string>
+    <string name="whats_new_runs_line2">Start wanneer je wilt een nieuwe ronde in een andere kleur. De oude blijft bewaard.</string>
+    <string name="whats_new_runs_line3">Kijk altijd terug wat je vorig jaar of in je vorige ronde hebt beluisterd: ⋮ › Rondes.</string>
+</resources>

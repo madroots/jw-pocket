@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Nou</string>
+    <string name="whats_new_continue">Continuă</string>
+    <string name="whats_new_show_me">Arată-mi</string>
+    <string name="whats_new_runs_title">Citiri în fila Biblia</string>
+    <string name="whats_new_runs_line1">O citire adună tot ce asculți din Biblie sub o singură culoare.</string>
+    <string name="whats_new_runs_line2">Începe oricând o citire nouă cu altă culoare. Cea veche se păstrează.</string>
+    <string name="whats_new_runs_line3">Privește oricând înapoi la ce ai ascultat anul trecut sau în ultima citire: ⋮ › Citiri.</string>
+</resources>

@@ -114,4 +114,9 @@ class HistoryRepository(
     fun clear() {
         writes.trySend { dao.clear() }
     }
+
+    /** Takes every Bible chapter out of History; videos and audio stay. */
+    fun clearBible() {
+        writes.trySend { dao.clearBible() }
+    }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Nowość</string>
+    <string name="whats_new_continue">Dalej</string>
+    <string name="whats_new_show_me">Pokaż</string>
+    <string name="whats_new_runs_title">Czytania na karcie Biblia</string>
+    <string name="whats_new_runs_line1">Czytanie zbiera wszystko, czego słuchasz z Biblii, pod jednym kolorem.</string>
+    <string name="whats_new_runs_line2">W każdej chwili zacznij nowe czytanie w innym kolorze. Poprzednie zostaje.</string>
+    <string name="whats_new_runs_line3">Zawsze możesz zobaczyć, co było wysłuchane w zeszłym roku lub w poprzednim czytaniu: ⋮ › Czytania.</string>
+</resources>

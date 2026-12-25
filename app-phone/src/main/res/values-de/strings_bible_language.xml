@@ -4,6 +4,6 @@
     <string name="bible_language_note">Nur für die Bibel. Gehörte Kapitel zählen in jeder Sprache.</string>
     <string name="bible_language_chip">Sprache der Bibel: %1$s</string>
     <string name="bible_language_changed">Bibel: %1$s. Deine gehörten Kapitel bleiben erhalten.</string>
-    <string name="language_recent">Zuletzt verwendet</string>
+    <string name="language_most_used">Am häufigsten verwendet</string>
     <string name="language_all">Alle Sprachen</string>
 </resources>

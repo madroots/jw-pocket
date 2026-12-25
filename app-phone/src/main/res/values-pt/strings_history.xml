@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Bíblia, vídeos, áudio</string>
+    <string name="history_menu_detail">Capítulos ouvidos, por dia</string>
     <string name="history_filter_all">Tudo</string>
     <string name="history_today">Hoje</string>
     <string name="history_yesterday">Ontem</string>
@@ -15,4 +15,10 @@
     <string name="history_search">Pesquisar no histórico</string>
     <string name="history_nothing_found">Nada encontrado</string>
     <string name="history_clear_message">Todo o histórico é apagado. Pontos de retomada, marcas de assistido e leituras da Bíblia continuam.</string>
+    <string name="history_bible_subtitle">Só capítulos da Bíblia</string>
+    <string name="history_clear_bible">Limpar capítulos da Bíblia</string>
+    <string name="history_clear_bible_title">Limpar capítulos da Bíblia?</string>
+    <string name="history_clear_bible_message">Os capítulos da Bíblia saem do histórico. Vídeos e áudios continuam nele, assim como os pontos de retomada e as leituras da Bíblia.</string>
+    <string name="history_bible_empty_title">Ainda não há capítulos da Bíblia</string>
+    <string name="history_bible_empty_body">Os capítulos que você reproduzir aparecem aqui, os mais recentes primeiro. Um toque leva você de volta ao ponto exato.</string>
 </resources>

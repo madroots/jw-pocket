@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Neu</string>
+    <string name="whats_new_continue">Weiter</string>
+    <string name="whats_new_show_me">Zeig es mir</string>
+    <string name="whats_new_runs_title">Durchgänge im Bibel-Tab</string>
+    <string name="whats_new_runs_line1">Ein Durchgang fasst alles, was du in der Bibel hörst, unter einer Farbe zusammen.</string>
+    <string name="whats_new_runs_line2">Starte jederzeit einen neuen Durchgang in einer anderen Farbe. Der alte bleibt erhalten.</string>
+    <string name="whats_new_runs_line3">Schau jederzeit zurück, was du letztes Jahr oder im letzten Durchgang gehört hast: ⋮ › Durchgänge.</string>
+</resources>

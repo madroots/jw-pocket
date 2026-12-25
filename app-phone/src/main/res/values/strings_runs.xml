@@ -48,7 +48,12 @@
         <item quantity="one">%2$d, %1$d chapter heard</item>
         <item quantity="other">%2$d, %1$d chapters heard</item>
     </plurals>
-    <string name="runs_new_run">New run</string>
+    <!-- The Runs sheet's button: the current run is kept as it is (archived) and a new one starts at 0. -->
+    <string name="runs_new_run">Archive this run and start a new one</string>
+    <!-- The pencil on each run in the Runs sheet (screen readers: "Edit Run 2025"), and its dialog. -->
+    <string name="runs_edit">Edit %1$s</string>
+    <string name="runs_edit_title">Edit run</string>
+    <string name="runs_save">Save</string>
     <string name="runs_start_new">Start a new run</string>
 
     <!-- The New run dialog. -->

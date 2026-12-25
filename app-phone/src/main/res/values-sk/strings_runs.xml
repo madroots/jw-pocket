@@ -81,7 +81,10 @@
         <item quantity="many">%d kap.</item>
         <item quantity="other">%d kap.</item>
     </plurals>
-    <string name="runs_new_run">Nové čítanie</string>
+    <string name="runs_new_run">Archivovať toto čítanie a začať nové</string>
+    <string name="runs_edit">Upraviť %1$s</string>
+    <string name="runs_edit_title">Upraviť čítanie</string>
+    <string name="runs_save">Uložiť</string>
     <string name="runs_new_title">Začať nové čítanie?</string>
     <string name="runs_new_body">Počítadlo začne od %1$s. %2$s zostáva k dispozícii kedykoľvek v ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Počítadlo začne od %1$s.</string>

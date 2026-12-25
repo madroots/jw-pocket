@@ -76,6 +76,8 @@ sealed interface RunView {
 @Stable
 class RunViewHolder {
     var view: RunView by mutableStateOf(RunView.Current)
+    /** The Runs sheet was asked for from outside the Bible tab ("Show me" on the What's new card): the Bible screen shown opens it. */
+    var runsRequested: Boolean by mutableStateOf(false)
 }
 
 /** Short messages at the bottom, with an optional action (Undo); they outlive the screen that showed them. */
