@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Meghallgatott fejezetek, naponként</string>
+    <string name="history_menu_detail">Fejezetek naponként</string>
     <string name="history_filter_all">Összes</string>
     <string name="history_today">Ma</string>
     <string name="history_yesterday">Tegnap</string>

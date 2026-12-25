@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Gehörte Kapitel, nach Tagen</string>
+    <string name="history_menu_detail">Kapitel nach Tagen</string>
     <string name="history_filter_all">Alle</string>
     <string name="history_today">Heute</string>
     <string name="history_yesterday">Gestern</string>

@@ -26,24 +26,24 @@ class SettingsRepositoryTest {
     @Test
     fun bibleLanguagePicksCountWithTheOtherLanguagesMostUsedFirst() {
         val settings = SettingsRepository(context)
-        // Following the video language (English) until a language is picked: English counts once when left.
+        // Following the video language (English) until a language is picked.
         settings.setBibleLanguage("V")
         assertEquals("V", settings.current.bibleLanguageCode)
-        assertEquals(listOf("V", "E"), settings.current.languagesByUse)
-        // Back and forth between Slovak and English, once German.
+        assertEquals(listOf("V"), settings.current.languagesByUse)
+        // Back and forth between Spanish and English (the video language, never counted, like in the player), once German.
         listOf("S", "E", "S", "E", "S", "X").forEach(settings::setBibleLanguage)
-        assertEquals(listOf("S", "E", "X", "V"), settings.current.languagesByUse)
+        assertEquals("X", settings.current.bibleLanguage)
+        assertEquals(listOf("S", "X", "V"), settings.current.languagesByUse)
         // The Bible's picks and the subtitles' are the same counts: the subtitle lists pin the same two.
-        assertEquals(listOf("S", "E"), settings.current.pinnedLanguages)
+        assertEquals(listOf("S", "X"), settings.current.pinnedLanguages)
         settings.setSubtitleLanguage("X")
-        assertEquals(listOf("S", "E", "X", "V"), settings.current.languagesByUse)
         settings.setSubtitleLanguage("X")
-        assertEquals(listOf("X", "S", "E", "V"), settings.current.languagesByUse)
+        assertEquals(listOf("X", "S", "V"), settings.current.languagesByUse)
 
         // Kept across starts.
         val again = SettingsRepository(context).current
         assertEquals("X", again.bibleLanguage)
-        assertEquals(listOf("X", "S", "E", "V"), again.languagesByUse)
+        assertEquals(listOf("X", "S", "V"), again.languagesByUse)
     }
 
     @Test
@@ -53,8 +53,12 @@ class SettingsRepositoryTest {
         assertEquals(listOf(LanguageUse("F", 2), LanguageUse("S", 1), LanguageUse("V", 1)), settings.current.languageUses)
         // Saved the new way; the old key goes.
         settings.setBibleLanguage("S")
-        assertEquals("S:2,E:1,F:2,V:1", prefs.getString("language_uses", null))
+        assertEquals("S:2,F:2,V:1", prefs.getString("language_uses", null))
         assertTrue(!prefs.contains("bible_recent"))
+
+        // Saved before 1.11 (recent subtitles only) and by a test build: both count once, subtitles first; the video language (English) doesn't.
+        prefs.edit().clear().putString("subtitle_recent", "F,D").putString("bible_recent", "S,E,F").commit()
+        assertEquals(listOf(LanguageUse("F", 1), LanguageUse("D", 1), LanguageUse("S", 1)), SettingsRepository(context).current.languageUses)
     }
 
     @Test

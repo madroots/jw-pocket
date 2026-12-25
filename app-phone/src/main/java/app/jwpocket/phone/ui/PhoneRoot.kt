@@ -119,6 +119,8 @@ class PhoneUiState {
     var fullscreen by mutableStateOf(false)
     /** A video whose details a tapped notification asked for; cleared once shown. */
     var openDetails by mutableStateOf<Video?>(null)
+    /** The launch animation is over (or didn't play): cards may show now, never over it. */
+    var launched by mutableStateOf(false)
 }
 
 /** [icon] for the tab you're on, [outlined] for the others. */
@@ -315,11 +317,13 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
 
         if (!themePicked) ThemePickerDialog { palette -> pocket.core.settings.update { it.copy(theme = palette.key) } }
 
-        // A feature new since the last version: one card, once (after the theme and any update question).
-        WhatsNew(enabled = themePicked && !updates.showDialog && updates.downloadProgress == null) { action ->
+        // A feature new since the last version: one card, once (after the launch animation, the theme and any update question).
+        WhatsNew(enabled = ui.launched && themePicked && !updates.showDialog && updates.downloadProgress == null) { action ->
             when (action) {
                 FeatureAction.BibleRuns -> {
+                    details = null
                     ui.expanded = false
+                    setFullscreen(false)
                     tab = Tab.Bible
                     nav.navigate(Tab.Bible.route) {
                         popUpTo(nav.graph.startDestinationId) { saveState = true }
@@ -396,9 +400,9 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
             restoreState = true
         }
     }
-    // History once on the stack: from a book opened in History, ⋮ › History goes back to it.
-    val openHistory: () -> Unit = { nav.navigate("history") { popUpTo("history") { inclusive = true }; launchSingleTop = true } }
-    // The Bible tab's ⋮ › History: the same screen with Bible chapters only.
+    // Library › Recently played › History: everything played.
+    val openHistory: () -> Unit = { nav.navigate("history") { launchSingleTop = true } }
+    // The Bible tab's ⋮ › History, Bible chapters only. Once on the stack: from a book opened in it, ⋮ › History goes back to it.
     val openBibleHistory: () -> Unit = { nav.navigate("history/bible") { popUpTo("history/bible") { inclusive = true }; launchSingleTop = true } }
     NavHost(
         nav,

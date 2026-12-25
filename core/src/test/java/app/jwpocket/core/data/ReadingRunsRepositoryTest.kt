@@ -171,7 +171,7 @@ class ReadingRunsRepositoryTest {
     fun aRunCanBeRenamedAndRecolouredAndKeepsItsChapters() = runBlocking {
         runs.record(chapter("E", 1, 1), heardAt = JAN_2_2026).await()
         val first = until { it.currentHeard.isNotEmpty() }.current!!
-        runs.startRun("2027", color = 2).await()
+        val started = runs.startRun("2027", color = 2).await()
         until { it.runs.size == 2 }
         runs.edit(first.id, "  My first run ", color = 4).await()
         var state = until { it.past.firstOrNull()?.name == "My first run" }
@@ -181,6 +181,12 @@ class ReadingRunsRepositoryTest {
         runs.edit(state.current!!.id, " ", color = 5).await()
         state = until { it.current?.color == 5 }
         assertEquals("2027", state.current!!.name)
+        // Undo of the new run (while its snackbar still shows) keeps the edit of the run before it.
+        runs.undoStart(started).await()
+        state = until { it.runs.size == 1 }
+        assertEquals("My first run", state.current!!.name)
+        assertEquals(4, state.current!!.color)
+        assertNull(state.current!!.endedAt)
     }
 
     @Test

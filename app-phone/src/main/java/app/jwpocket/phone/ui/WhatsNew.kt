@@ -1,6 +1,5 @@
 package app.jwpocket.phone.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -60,7 +59,7 @@ internal enum class FeatureAction {
 }
 
 /**
- * A feature greeted once with a What's new card: its [key] (saved once seen, so never reuse one),
+ * A feature greeted once with a What's new card: its [key] (saved once seen, so never reuse one; no commas),
  * a picture ([art]), a [title], two or three short [lines], and what "Show me" opens
  * ([action]; null = only Continue).
  */
@@ -69,6 +68,7 @@ internal class FeatureNews(
     val key: String,
     val art: @Composable () -> Unit,
     @StringRes val title: Int,
+    /** String resources. */
     val lines: List<Int>,
     val action: FeatureAction? = null,
 )
@@ -88,16 +88,18 @@ internal val FEATURE_NEWS = listOf(
 )
 
 /**
- * The first What's new card not seen yet, once [enabled] (no other window asks first). Continue,
- * Back or Show me puts it away for good. A fresh install has nothing new: every card counts as seen.
+ * The first What's new card not seen yet, once [enabled] (the launch animation is over and no other
+ * window asks first). Continue, Back or Show me puts it away for good. A fresh install has nothing
+ * new: every card counts as seen (saved once enabled, i.e. after the theme was picked, so this never
+ * saves settings before the first start has matched the video language).
  */
 @Composable
 internal fun WhatsNew(enabled: Boolean, onAction: (FeatureAction) -> Unit) {
     val pocket = LocalPocket.current
     val settings = pocket.core.settings
     val seen by settings.settings.collectAsState()
-    LaunchedEffect(Unit) {
-        if (settings.firstRun) FEATURE_NEWS.forEach { if (it.key !in settings.current.featuresSeen) settings.markFeatureSeen(it.key) }
+    LaunchedEffect(enabled) {
+        if (enabled && settings.firstRun) FEATURE_NEWS.forEach { if (it.key !in settings.current.featuresSeen) settings.markFeatureSeen(it.key) }
     }
     if (!enabled || settings.firstRun) return
     val news = FEATURE_NEWS.firstOrNull { it.key !in seen.featuresSeen } ?: return
@@ -111,8 +113,8 @@ internal fun WhatsNew(enabled: Boolean, onAction: (FeatureAction) -> Unit) {
 /** One card: the picture, "New", the title, its lines, Continue (and Show me). */
 @Composable
 private fun WhatsNewCard(news: FeatureNews, onContinue: () -> Unit, onAction: (FeatureAction) -> Unit) {
+    // Back closes it like Continue.
     Dialog(onDismissRequest = onContinue, properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false)) {
-        BackHandler(onBack = onContinue)
         Column(
             Modifier.padding(24.dp).widthIn(max = 420.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Pocket.SurfaceHigh)
                 .verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 16.dp),

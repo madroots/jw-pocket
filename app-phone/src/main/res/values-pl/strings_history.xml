@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Wysłuchane rozdziały, według dni</string>
+    <string name="history_menu_detail">Rozdziały według dni</string>
     <string name="history_filter_all">Wszystko</string>
     <string name="history_today">Dzisiaj</string>
     <string name="history_yesterday">Wczoraj</string>

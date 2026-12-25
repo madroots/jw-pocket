@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Прослухані розділи за днями</string>
+    <string name="history_menu_detail">Розділи за днями</string>
     <string name="history_filter_all">Усе</string>
     <string name="history_today">Сьогодні</string>
     <string name="history_yesterday">Учора</string>

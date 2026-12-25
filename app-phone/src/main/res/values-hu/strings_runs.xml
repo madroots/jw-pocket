@@ -69,7 +69,7 @@
         <item quantity="one">%d fej.</item>
         <item quantity="other">%d fej.</item>
     </plurals>
-    <string name="runs_new_run">Az olvasás archiválása és új kezdése</string>
+    <string name="runs_new_run">Az olvasás archiválása és egy új indítása</string>
     <string name="runs_edit">%1$s szerkesztése</string>
     <string name="runs_edit_title">Olvasás szerkesztése</string>
     <string name="runs_save">Mentés</string>

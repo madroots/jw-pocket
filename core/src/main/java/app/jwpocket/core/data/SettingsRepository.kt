@@ -107,18 +107,10 @@ class SettingsRepository(context: Context) {
     fun setLanguage(code: String, name: String) = update { it.copy(languageCode = code, languageName = name) }
 
     /**
-     * The Bible is read in [code] from now on. The pick counts in [Settings.languageUses], like
-     * subtitle picks; the language left counts once too when it never did (the video language
-     * followed so far), so switching back is on top of the list.
+     * The Bible is read in [code] from now on. The pick counts in [Settings.languageUses] like a
+     * language picked in the player: the video language doesn't count (lists offer it anyway).
      */
-    fun setBibleLanguage(code: String) = update {
-        val left = it.bibleLanguageCode
-        val counted = if (left != code && it.languageUses.none { use -> use.code == left }) it.copy(languageUses = withUse(it, left)) else it
-        counted.copy(bibleLanguage = code, languageUses = withUse(counted, code))
-    }
-
-    /** The "What's new" card [key] was shown: never again. */
-    fun markFeatureSeen(key: String) = update { it.copy(featuresSeen = it.featuresSeen + key) }
+    fun setBibleLanguage(code: String) = update { it.copy(bibleLanguage = code, languageUses = withPick(it, code)) }
 
     /** Default subtitles: null = follow the video language, [Settings.SUBTITLES_OFF], or a language. */
     fun setSubtitleLanguage(choice: String?) = update {
@@ -127,9 +119,16 @@ class SettingsRepository(context: Context) {
     }
 
     /** A language picked for one video in the player: counts toward the languages pinned at the top, like subtitle picks. */
-    fun recordLanguageUse(code: String) = update {
-        if (code == it.languageCode) it else it.copy(languageUses = withUse(it, code))
+    fun recordLanguageUse(code: String) = update { it.copy(languageUses = withPick(it, code)) }
+
+    /** "What's new" cards: [key] was shown, never again. Keys are saved comma-joined. */
+    fun markFeatureSeen(key: String) = update {
+        require(',' !in key) { "A feature key can't hold a comma: $key" }
+        it.copy(featuresSeen = it.featuresSeen + key)
     }
+
+    /** A language picked for something (a video, the Bible): counted, unless it's the video language anyway. */
+    private fun withPick(s: Settings, code: String): List<LanguageUse> = if (code == s.languageCode) s.languageUses else withUse(s, code)
 
     private fun withUse(s: Settings, code: String): List<LanguageUse> {
         val count = s.languageUses.firstOrNull { it.code == code }?.count ?: 0
@@ -191,7 +190,8 @@ class SettingsRepository(context: Context) {
 
     /**
      * "S:3,F:1"; before 1.11 only the recent codes were kept ("S,F"), each counted once. Test builds
-     * of the Bible tab kept recent Bible languages apart ("bible_recent"): they count once each, after the others.
+     * of the Bible tab kept recent Bible languages apart ("bible_recent"): they count once each, after the others
+     * (not the video language, which never counts).
      */
     private fun readUses(): List<LanguageUse> {
         val uses = prefs.getString("language_uses", null)?.split(',')?.mapNotNull { entry ->
@@ -199,7 +199,9 @@ class SettingsRepository(context: Context) {
             val count = entry.substringAfter(':', "").toIntOrNull() ?: return@mapNotNull null
             LanguageUse(code, count).takeIf { code.isNotBlank() }
         } ?: prefs.getString("subtitle_recent", "").orEmpty().split(',').filter { it.isNotBlank() }.map { LanguageUse(it, 1) }
-        val bible = prefs.getString("bible_recent", null).orEmpty().split(',').filter { code -> code.isNotBlank() && uses.none { it.code == code } }
+        val videoLanguage = prefs.getString("language_code", null) ?: Settings.ENGLISH
+        val bible = prefs.getString("bible_recent", null).orEmpty().split(',')
+            .filter { code -> code.isNotBlank() && code != videoLanguage && uses.none { it.code == code } }
         return (uses + bible.distinct().map { LanguageUse(it, 1) }).take(MAX_USES)
     }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Capitole ascultate, pe zile</string>
+    <string name="history_menu_detail">Capitole pe zile</string>
     <string name="history_filter_all">Toate</string>
     <string name="history_today">Astăzi</string>
     <string name="history_yesterday">Ieri</string>

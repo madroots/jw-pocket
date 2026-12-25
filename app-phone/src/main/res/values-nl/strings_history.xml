@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Beluisterde hoofdstukken, per dag</string>
+    <string name="history_menu_detail">Hoofdstukken per dag</string>
     <string name="history_filter_all">Alles</string>
     <string name="history_today">Vandaag</string>
     <string name="history_yesterday">Gisteren</string>

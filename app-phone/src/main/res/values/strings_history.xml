@@ -2,7 +2,7 @@
 <resources>
     <!-- History: everything played (Bible chapters, videos, audio), by day, kept until cleared. Its title is library_history. -->
     <!-- Under "History" in the Bible tab's ⋮ menu. -->
-    <string name="history_menu_detail">Chapters you heard, by day</string>
+    <string name="history_menu_detail">Chapters you played, by day</string>
     <!-- Filter showing everything (next to Bible, Videos, Audio). -->
     <string name="history_filter_all">All</string>
     <!-- Day headings: "Today", "Yesterday · Wed 23 Dec". -->

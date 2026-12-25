@@ -152,7 +152,7 @@ private fun MenuEntry(
         text = {
             Column {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, maxLines = 1)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
         leadingIcon = { Icon(icon, null, tint = iconTint) },
@@ -172,8 +172,8 @@ private fun MenuEntry(
 
 /**
  * Tap the chip: the Bible's language. The most used languages on top (the same counts as the
- * subtitle and player language lists), so switching back and forth is two taps. Only the
- * Bible changes; heard chapters count in every language.
+ * subtitle and player language lists) with the video language, so switching back and forth is
+ * two taps. Only the Bible changes; heard chapters count in every language.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -187,8 +187,10 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
     // Sign languages have no Bible audio.
     val all = remember(languages) { languages.filterNot { it.isSignLanguage } }
     val current = settings.bibleLanguageCode
-    val mostUsed = remember(all, settings.languageUses, current) {
-        settings.languagesByUse.filter { it != current }.mapNotNull { code -> all.firstOrNull { it.code == code } }.take(MOST_USED_SHOWN)
+    val mostUsed = remember(all, settings.languageUses, settings.languageCode, current) {
+        // The video language never counts (as in the player), but it's always one tap away.
+        (settings.languagesByUse.filter { it != current }.take(MOST_USED_SHOWN) + settings.languageCode).distinct()
+            .filter { it != current }.mapNotNull { code -> all.firstOrNull { it.code == code } }
     }
     val q = LibraryRepository.normalize(query)
     val found = remember(all, q) {
@@ -245,7 +247,7 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
     }
 }
 
-/** The most used languages listed on top of the Bible language sheet (besides the one read now). */
+/** The most used languages listed on top of the Bible language sheet (besides the one read now and the video language). */
 private const val MOST_USED_SHOWN = 3
 
 @Composable

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Capitoli ascoltati, per giorno</string>
+    <string name="history_menu_detail">Capitoli per giorno</string>
     <string name="history_filter_all">Tutto</string>
     <string name="history_today">Oggi</string>
     <string name="history_yesterday">Ieri</string>

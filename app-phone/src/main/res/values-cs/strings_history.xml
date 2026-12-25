@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_menu_detail">Vyslechnuté kapitoly po dnech</string>
+    <string name="history_menu_detail">Kapitoly po dnech</string>
     <string name="history_filter_all">Vše</string>
     <string name="history_today">Dnes</string>
     <string name="history_yesterday">Včera</string>

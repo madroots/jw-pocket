@@ -114,7 +114,8 @@ class ReadingRunsRepository(
         }
         dao.deleteChapters(started.runId)
         dao.deleteRun(started.runId)
-        started.previous?.let { dao.updateRun(it) }
+        // Current again, as it is now: a rename or recolour made meanwhile stays.
+        previous?.let { dao.run(it.id)?.let { now -> dao.updateRun(now.copy(endedAt = it.endedAt)) } }
     }
 
     /** Renames and recolours a run (past or current); an empty [name] keeps the old one. Its chapters stay. */

@@ -121,6 +121,9 @@ import java.util.TimeZone
 
 private val TOTAL = RunsState.TOTAL_CHAPTERS
 
+/** " / 1189" that never breaks from the count before it. */
+private val OF_TOTAL = "\u00A0/\u00A0$TOTAL"
+
 /** Calendar days from [startMs] to [endMs], both days counted (a run started and finished on one day: 1). */
 private fun calendarDays(startMs: Long, endMs: Long, zone: TimeZone): Int {
     fun epochDay(ms: Long) = Math.floorDiv(ms + zone.getOffset(ms), 24L * 60 * 60_000)
@@ -282,7 +285,7 @@ internal fun PastFrame(modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
         val width = FRAME_WIDTH.toPx()
         if (corners == null) {
-            // Corners unknown (before Android 12): a frame that fades inwards, so a rounded screen cutting its corners off doesn't show.
+            // Corners unknown: a frame that fades inwards, so a rounded screen cutting its corners off doesn't show.
             drawSoftFrame(color, width * 2.5f)
         } else {
             drawPath(framePath(size, corners, origin, width), color, style = Stroke(width))
@@ -293,28 +296,37 @@ internal fun PastFrame(modifier: Modifier = Modifier) {
 private val FRAME_WIDTH = 4.dp
 
 /**
- * The display's corners, in window pixels: for each (top left, top right, bottom right, bottom left) the
- * centre of its arc and its radius; a square corner has radius 0. Null when the system doesn't say (before
- * Android 12). Read again when the window's insets change (turned, folded, another display).
+ * The display's rounded corners, in window pixels: for each (top left, top right, bottom right, bottom left)
+ * the centre of its arc and its radius (0 = square). Null when the system names no rounded corner at all:
+ * before Android 12, and on phones that don't report theirs (some do, round as they are), which Android
+ * can't tell from a square screen. Read again when the window's insets change (turned, folded, another display).
  */
 @Composable
 private fun rememberScreenCorners(): List<ScreenCorner>? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
     val view = LocalView.current
-    var corners by remember(view) { mutableStateOf(screenCorners(view.rootWindowInsets)) }
+    var corners by remember(view) { mutableStateOf(ScreenCorners.of(view.rootWindowInsets)) }
     DisposableEffect(view) {
-        val listener = View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> corners = screenCorners(v.rootWindowInsets) }
+        val listener = View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> corners = ScreenCorners.of(v.rootWindowInsets) }
         view.addOnLayoutChangeListener(listener)
         onDispose { view.removeOnLayoutChangeListener(listener) }
     }
     return corners
 }
 
+/** The Android 12+ calls on their own, so older phones never load a class that names RoundedCorner. */
 @RequiresApi(Build.VERSION_CODES.S)
-private fun screenCorners(insets: WindowInsets?): List<ScreenCorner> =
-    listOf(RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT, RoundedCorner.POSITION_BOTTOM_RIGHT, RoundedCorner.POSITION_BOTTOM_LEFT).map { position ->
-        insets?.getRoundedCorner(position)?.let { ScreenCorner(Offset(it.center.x.toFloat(), it.center.y.toFloat()), it.radius.toFloat()) } ?: ScreenCorner.SQUARE
+private object ScreenCorners {
+    private val POSITIONS = intArrayOf(
+        RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT, RoundedCorner.POSITION_BOTTOM_RIGHT, RoundedCorner.POSITION_BOTTOM_LEFT,
+    )
+
+    fun of(insets: WindowInsets?): List<ScreenCorner>? {
+        val corners = POSITIONS.map { position -> insets?.getRoundedCorner(position) }
+        if (corners.all { it == null }) return null
+        return corners.map { corner -> corner?.let { ScreenCorner(Offset(it.center.x.toFloat(), it.center.y.toFloat()), it.radius.toFloat()) } ?: ScreenCorner.SQUARE }
     }
+}
 
 /** A corner of the display: the centre of its arc (window pixels) and its radius (0 = square). Compared by value: a layout with the same corners redraws nothing. */
 @Immutable
@@ -523,7 +535,7 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
                 color = runColor(current?.color ?: RunColors.FIRST),
                 title = stringResource(R.string.runs_now),
                 tag = current?.let { runLabel(it).uppercase(locale()) },
-                detail = "${current?.let { runs.count(it.id) } ?: 0} / $TOTAL" + (current?.let { " · " + stringResource(R.string.runs_since, format.format(Date(it.startedAt))) } ?: ""),
+                detail = "${current?.let { runs.count(it.id) } ?: 0}$OF_TOTAL" + (current?.let { " · " + stringResource(R.string.runs_since, format.format(Date(it.startedAt))) } ?: ""),
                 trailing = null,
                 selected = view == RunView.Current,
                 onClick = { onView(RunView.Current) },
@@ -539,7 +551,7 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
                         color = runColor(run.color),
                         title = runTitle(run),
                         tag = null,
-                        detail = runDates(run) + " · " + if (count >= TOTAL) stringResource(R.string.runs_whole_bible) else "$count / $TOTAL",
+                        detail = runDates(run) + " · " + if (count >= TOTAL) stringResource(R.string.runs_whole_bible) else "$count$OF_TOTAL",
                         trailing = stringResource(R.string.common_percent, count * 100 / TOTAL),
                         selected = view == RunView.Run(run.id),
                         onClick = { onView(RunView.Run(run.id)) },
@@ -570,7 +582,11 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
             ) {
                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.runs_new_run), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
+                // Before the first chapter there is no run yet, so nothing to archive.
+                Text(
+                    stringResource(if (current != null) R.string.runs_new_run else R.string.runs_start_new),
+                    style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false),
+                )
             }
         }
     }
@@ -823,9 +839,9 @@ internal fun rememberRunStarter(runs: RunsState): (String, Int) -> Unit {
 /** Which Runs window is open on a Bible screen. */
 internal enum class RunsWindow { Picker, NewRun }
 
-/** The Runs sheet asked for from outside (What's new › Show me): [onOpen] opens it on this Bible screen. */
+/** The Runs sheet asked for from outside (What's new › Show me, which opens the Bible tab at its start): [onOpen] opens it. */
 @Composable
-private fun RunsRequest(onOpen: () -> Unit) {
+internal fun RunsRequest(onOpen: () -> Unit) {
     val holder = LocalPocket.current.runView
     LaunchedEffect(holder.runsRequested) {
         if (holder.runsRequested) {
@@ -843,7 +859,6 @@ private fun RunsRequest(onOpen: () -> Unit) {
 internal fun RunsWindows(window: RunsWindow?, runs: RunsState, onWindow: (RunsWindow?) -> Unit) {
     val pocket = LocalPocket.current
     val startRun = rememberRunStarter(runs)
-    RunsRequest { onWindow(RunsWindow.Picker) }
     when (window) {
         RunsWindow.Picker -> RunsSheet(
             runs, pocket.runView.view,

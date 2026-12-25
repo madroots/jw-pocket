@@ -218,6 +218,7 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit, onOpen
     }
 
     RunsWindows(window, runs) { window = it }
+    RunsRequest { window = RunsWindow.Picker }
 }
 
 private fun LazyGridScope.full(content: @Composable () -> Unit) = item(span = { GridItemSpan(maxLineSpan) }) { content() }

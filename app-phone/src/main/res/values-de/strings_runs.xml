@@ -69,7 +69,7 @@
         <item quantity="one">%d Kap.</item>
         <item quantity="other">%d Kap.</item>
     </plurals>
-    <string name="runs_new_run">Diesen Durchgang archivieren und neu beginnen</string>
+    <string name="runs_new_run">Diesen Durchgang archivieren und einen neuen beginnen</string>
     <string name="runs_edit">%1$s bearbeiten</string>
     <string name="runs_edit_title">Durchgang bearbeiten</string>
     <string name="runs_save">Speichern</string>
