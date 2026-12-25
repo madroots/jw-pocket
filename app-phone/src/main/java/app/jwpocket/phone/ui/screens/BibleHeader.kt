@@ -285,7 +285,7 @@ internal fun BibleTitleRow(
             Text(
                 title, style = if (onBack != null) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                 fontWeight = if (onBack != null) FontWeight.Bold else null, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
+                modifier = if (title.isNotEmpty()) Modifier.semantics { heading() } else Modifier,
             )
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary)
         }

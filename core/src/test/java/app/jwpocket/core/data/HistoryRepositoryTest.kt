@@ -97,23 +97,37 @@ class HistoryRepositoryTest {
         until { it.size == 2 }
         history.clear()
         until { it.isEmpty() }
-        // Heard again in the same run: the run and the resume point don't change, but History has it.
+        // Heard again in the same run (the player saves on the way, then at the end): the run and the resume point don't change, but History has it.
+        progress.save(genesis1, 120_000, 300_000)
         progress.save(genesis1, 299_000, 300_000)
-        assertEquals(genesis1.id, until { it.isNotEmpty() }.single().video.id)
+        assertEquals(true, until { it.singleOrNull()?.state?.finished == true }.single().state.finished)
     }
 
     @Test
     fun savingTheSameSpotAgainLeavesHistoryAlone(): Unit = runBlocking {
-        progress.save(video, 90_000, 600_000)
-        val first = until { it.singleOrNull()?.state?.positionMs == 90_000L }.single().state.updatedAt
-        withTimeout(5_000) { progress.states.first { it[video.id]?.positionMs == 90_000L } }
-        Thread.sleep(20)
-        // A pause or the app closing saves the same spot again: History keeps the time it was really played.
-        progress.save(video, 90_000, 600_000)
-        // Written after it (one queue): once this is in, the save above was handled.
+        // A chapter heard in this run, started again: its progress row isn't updated, so only History's own memory knows the spot.
+        progress.save(genesis1, 299_000, 300_000)
+        withTimeout(5_000) { runs.state.first { it.currentHeard.isNotEmpty() } }
+        withTimeout(5_000) { progress.states.first { it[genesis1.id]?.finished == true } }
+        until { it.isNotEmpty() }
+        history.clear()
+        until { it.isEmpty() }
         progress.save(genesis1, 60_000, 300_000)
-        val entries = until { it.size == 2 }
-        assertEquals(first, entries.first { it.video.id == video.id }.state.updatedAt)
+        val paused = until { it.singleOrNull()?.state?.positionMs == 60_000L }.single().state.updatedAt
+        Thread.sleep(20)
+        // A pause, then the app closing, saves the same spot again: History keeps the time it was really played.
+        progress.save(genesis1, 60_000, 300_000)
+        // Paused in the last seconds of a video, then closed: the same.
+        progress.save(video, 590_000, 600_000)
+        val ended = until { it.size == 2 }.first { it.video.id == video.id }.state.updatedAt
+        Thread.sleep(20)
+        progress.save(video, 590_000, 600_000)
+        // Written after them (one queue): once this is in, the saves above were handled.
+        val other = Video(naturalKey = "pub-o_E_1_VIDEO", title = "Other", duration = 100.0)
+        progress.save(other, 50_000, 100_000)
+        val entries = until { it.size == 3 }
+        assertEquals(paused, entries.first { it.video.id == genesis1.id }.state.updatedAt)
+        assertEquals(ended, entries.first { it.video.id == video.id }.state.updatedAt)
     }
 
     @Test

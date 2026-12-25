@@ -99,11 +99,11 @@ class ProgressRepository(
         if (durationMs <= 0) return
         val chapter = ChapterRef.of(video)
         val finished = positionMs >= durationMs * 0.95 || durationMs - positionMs < 20_000
-        // Not when nothing moved (a pause or the app closing saves the same spot again, maybe on a later day).
-        // Reaching the end always counts: it may be a hearing again (the player doesn't save twice at an end).
+        // Not when nothing moved (a pause, then the app closing, saves the same spot again, maybe on a later day).
+        // At the end the saved row says 0: only the spot recorded last tells a second save from a hearing again.
         val spot = positionMs to finished
         val saved = states.value[video.id]
-        val moved = finished || (recorded[video.id] != spot && (saved == null || saved.positionMs != positionMs || saved.finished))
+        val moved = recorded[video.id] != spot && (finished || saved == null || saved.positionMs != positionMs || saved.finished)
         if (moved && (finished || positionMs >= 5_000)) {
             recorded[video.id] = spot
             history?.record(video, positionMs, durationMs, finished)

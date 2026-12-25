@@ -193,7 +193,7 @@ class DatabaseMigrationTest {
     fun migration2To3SkipsBrokenRowsKeepsTheNewestOfADayAndUsesTheLocalDay() {
         createVersion2(
             // Nothing readable: left out, the migration goes on.
-            "INSERT INTO progress VALUES ('broken', 'not json', 0, 1000, 0, $MAR_10_2025)",
+            "INSERT INTO progress VALUES ('broken', 'not json', 0, 1000, 1, $MAR_10_2025)",
             // Genesis 3 again under its own key, 3 h after the 1.12.0 row on the same day, stopped at 2:00: the newer one wins.
             "INSERT INTO progress VALUES ('bible:S:1:3', '{\"naturalKey\":\"bible:S:1:3\",\"title\":\"x\"}', 120000, 300000, 0, ${FEB_1_2025 + 3 * HOUR})",
             // Started for 3 s (or set back to the start by "not heard"): the app wouldn't record it either.

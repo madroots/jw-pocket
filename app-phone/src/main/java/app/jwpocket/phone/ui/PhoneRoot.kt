@@ -405,8 +405,8 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
             // A Bible entry plays on in its book, on the Bible tab.
             HistoryScreen(
                 padding, onBack = { nav.popBackStack() },
-                // Opened from the Bible tab: back to it (bringing the tab back would bring History back too).
-                onOpenBible = { if (!nav.popBackStack("bible", inclusive = false)) openBible() },
+                // The Bible tab, at its start (its saved stack may hold History itself).
+                onOpenBible = { openBible(); nav.popBackStack("bible", inclusive = false) },
                 onOpenBook = { book -> openBible(); nav.navigate("bible/$book") { launchSingleTop = true } },
             )
         }
