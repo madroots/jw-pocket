@@ -272,9 +272,9 @@
 "runs_delete" = "Supprimer la lecture";
 "runs_delete_body" = "Ses chapitres écoutés sont retirés de cette lecture. L'historique est conservé.";
 "runs_delete_confirm" = "Supprimer";
-"runs_delete_made_current" = "%1$@ redevient votre lecture en cours.";
+"runs_delete_made_current" = "Vous continuerez avec la lecture « %1$@ ».";
 "runs_delete_title" = "Supprimer la lecture « %1$@ » ?";
-"runs_deleted" = "%1$@ supprimée";
+"runs_deleted" = "Lecture « %1$@ » supprimée";
 "runs_dismiss" = "Ignorer";
 "runs_earlier" = "Lectures précédentes";
 "runs_edit" = "Modifier %1$@";

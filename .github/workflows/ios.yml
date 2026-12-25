@@ -51,6 +51,8 @@ jobs:
             xcrun simctl terminate "$DEVICE" app.jwpocket || true
             xcrun simctl launch "$DEVICE" app.jwpocket -AppleLanguages "(en)" -shotTheme charcoal "$@"
             sleep 15
+            # Every launch must still be running (a crash in any of them fails the run).
+            xcrun simctl spawn "$DEVICE" launchctl list | grep -i jwpocket || { echo "The app crashed with: $*"; ls ~/Library/Logs/DiagnosticReports/ || true; exit 1; }
           }
           for tab in home browse bible search library; do
             shot -shotTab $tab
@@ -74,8 +76,13 @@ jobs:
           runs 9-delete-undo -shotDeleteRun done
           runs 10-history -shotRoute bibleHistory
           runs 11-whats-new -shotWhatsNew YES
-          # Still running after all that?
-          xcrun simctl spawn "$DEVICE" launchctl list | grep -i jwpocket || { echo "The app is not running: it crashed"; ls ~/Library/Logs/DiagnosticReports/ || true; exit 1; }
+          runs 12-delete-confirmed -shotRunsWindow picker -shotEditRun past -shotDeleteRun confirm
+          runs 13-run-started -shotStartRun YES
+          # An update from 1.19: its saved progress becomes the first run and fills History (-shotLegacy writes it first).
+          shot -shotTab bible -shotLegacy YES; xcrun simctl io "$DEVICE" screenshot shots/update-1-bible.png
+          shot -shotTab bible -shotLegacy YES -shotRunsWindow picker; xcrun simctl io "$DEVICE" screenshot shots/update-2-runs.png
+          shot -shotTab library -shotLegacy YES -shotRoute history; xcrun simctl io "$DEVICE" screenshot shots/update-3-history.png
+          shot -shotTab bible -shotLegacy YES -shotRoute bibleBook:1; xcrun simctl io "$DEVICE" screenshot shots/update-4-genesis.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:

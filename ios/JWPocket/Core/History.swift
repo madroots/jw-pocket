@@ -3,9 +3,20 @@ import Observation
 
 /// A local date as yyyyMMdd (20261225): History's days. Always the Gregorian calendar.
 enum HistoryDay {
+    /// The Gregorian calendar in the phone's time zone now (made once: dates are counted often).
+    private static let calendar = Calendar(identifier: .gregorian)
+
     static func of(_ ms: Int64) -> Int {
-        let d = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: Date(timeIntervalSince1970: Double(ms) / 1000))
+        var cal = calendar
+        cal.timeZone = TimeZone.current
+        let d = cal.dateComponents([.year, .month, .day], from: Date(timeIntervalSince1970: Double(ms) / 1000))
         return (d.year ?? 0) * 10_000 + (d.month ?? 0) * 100 + (d.day ?? 0)
+    }
+
+    /// The day before [day].
+    static func before(_ day: Int) -> Int {
+        let cal = Calendar(identifier: .gregorian)
+        return of(Int64((cal.date(byAdding: .day, value: -1, to: date(day)) ?? date(day)).timeIntervalSince1970 * 1000))
     }
 
     /// Noon of [day], for showing it.
@@ -37,7 +48,7 @@ final class HistoryStore {
     /// Changes only when that list does, not with every position.
     private(set) var recentVideos: [Video] = []
     private let file = JSONFile<Saved>("history.json")
-    @ObservationIgnored private var writePending = false
+    @ObservationIgnored private var pendingWrite: DispatchWorkItem?
     private static let recentLimit = 20
 
     /// [progress]: what was saved before History existed; the first time, it fills History.
@@ -48,6 +59,8 @@ final class HistoryStore {
             }
             .sorted { $0.state.updatedAt > $1.state.updatedAt }
         } else {
+            // A history.json that can't be read is kept aside, never overwritten.
+            if file.exists { file.setAside() }
             // As the app records: played to the end, or past the first 5 s.
             entries = progress.filter { $0.updatedAt > 0 && ($0.finished || $0.positionMs >= 5_000) }.map { s in
                 HistoryEntry(day: HistoryDay.of(s.updatedAt), state: WatchState(video: s.video, positionMs: s.finished ? s.durationMs : s.positionMs,
@@ -70,20 +83,26 @@ final class HistoryStore {
         if list.map(\.id) != recentVideos.map(\.id) { recentVideos = list }
     }
 
-    private func changed() {
+    /// Saves soon: [urgent] changes (a new entry, played to the end, removed) within a second; a position
+    /// that moved on (every few seconds while something plays) within half a minute, with the ones after it.
+    /// Going to the background saves at once.
+    private func changed(urgent: Bool = true) {
         updateRecent()
-        guard !writePending else { return }
-        writePending = true
-        // Positions come every few seconds while something plays: one write for a few of them.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.flush() }
+        if pendingWrite != nil && !urgent { return }
+        pendingWrite?.cancel()
+        let write = DispatchWorkItem { [weak self] in self?.flush() }
+        pendingWrite = write
+        DispatchQueue.main.asyncAfter(deadline: .now() + (urgent ? 1 : 30), execute: write)
     }
 
     /// Writes History now (also when the app goes to the background).
     func flush() {
-        writePending = false
+        pendingWrite?.cancel()
+        pendingWrite = nil
         var videos: [String: Video] = [:]
         let rows = entries.map { e -> Row in
-            videos[e.video.id] = e.video
+            // Newest first: each video is kept as it was played last (its links and title then).
+            if videos[e.video.id] == nil { videos[e.video.id] = e.video }
             return Row(v: e.video.id, d: e.day, p: e.state.positionMs, l: e.state.durationMs, f: e.state.finished, u: e.state.updatedAt)
         }
         file.write(Saved(videos: videos, rows: rows))
@@ -94,12 +113,12 @@ final class HistoryStore {
     func record(_ video: Video, positionMs: Int64, durationMs: Int64, finished: Bool, at: Int64 = nowMs()) {
         let day = HistoryDay.of(at)
         let old = entries.firstIndex { $0.day == day && $0.video.id == video.id }
-        let ended = finished || (old.map { entries[$0].state.finished } ?? false)
+        let wasEnded = old.map { entries[$0].state.finished } ?? false
         if let old { entries.remove(at: old) }
         let entry = HistoryEntry(day: day, state: WatchState(video: video, positionMs: finished ? durationMs : positionMs,
-                                                            durationMs: durationMs, finished: ended, updatedAt: at))
+                                                            durationMs: durationMs, finished: finished || wasEnded, updatedAt: at))
         entries.insert(entry, at: entries.firstIndex { $0.state.updatedAt <= at } ?? entries.endIndex)
-        changed()
+        changed(urgent: old == nil || (finished && !wasEnded))
     }
 
     /// Takes [videoId] out of History, every day.

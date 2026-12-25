@@ -41,12 +41,14 @@ struct HistoryView: View {
         let chosen = filter ?? (bibleOnly ? .bible : .all)
         let q = normalizeText(query)
         let shown = entries.filter { chosen.contains(DownloadKind.of($0.video)) && (q.isEmpty || normalizeText($0.video.title).contains(q)) }
+        // By day, newest day first (a time-zone change can mix their order).
         var days: [(Int, [HistoryEntry])] = []
+        var at: [Int: Int] = [:]
         for entry in shown {
-            if days.last?.0 == entry.day { days[days.count - 1].1.append(entry) } else { days.append((entry.day, [entry])) }
+            if let i = at[entry.day] { days[i].1.append(entry) } else { at[entry.day] = days.count; days.append((entry.day, [entry])) }
         }
         let today = HistoryDay.of(nowMs())
-        let yesterday = HistoryDay.of(nowMs() - 24 * 60 * 60_000)
+        let yesterday = HistoryDay.before(today)
         let bibleTint = runColor(app.runs.state.current?.color ?? RunColors.first)
 
         return ScrollView {
@@ -181,12 +183,13 @@ private struct HistoryRow: View {
     let action: () -> Void
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
+    /// Its verses, once that language's Bible is loaded (until then the row shows the time).
+    @State var chapter: BibleChapter?
 
     var body: some View {
         let state = entry.state
         let video = entry.video
         let kind = DownloadKind.of(video)
-        let chapter = kind == .bible ? app.bible.chapter(video.id) : nil
         let whereText: String = {
             if state.finished { return t(kind == .bible ? "history_heard_end" : "history_played_end") }
             if let chapter { return t("history_stopped_verse", chapter.verseAt(state.positionMs), formatTimeLeft(state.remainingMs)) }
@@ -231,7 +234,10 @@ private struct HistoryRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // Its verses, once that language's Bible is loaded (until then the row shows the time).
-        .task(id: video.id) { if kind == .bible, chapter == nil { _ = await app.bible.chapterOf(video) } }
+        .task(id: video.id) {
+            guard kind == .bible else { return }
+            chapter = app.bible.chapter(video.id)
+            if chapter == nil { chapter = await app.bible.chapterOf(video) }
+        }
     }
 }

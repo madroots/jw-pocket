@@ -272,9 +272,9 @@
 "runs_delete" = "Olvasás törlése";
 "runs_delete_body" = "Az ebben meghallgatott fejezetek kikerülnek ebből az olvasásból. Az előzmények megmaradnak.";
 "runs_delete_confirm" = "Törlés";
-"runs_delete_made_current" = "Újra ez lesz az aktuális olvasásod: %1$@.";
+"runs_delete_made_current" = "Ezzel az olvasással folytatod: %1$@.";
 "runs_delete_title" = "Törlöd ezt az olvasást: %1$@?";
-"runs_deleted" = "Törölve: %1$@";
+"runs_deleted" = "Olvasás törölve: %1$@";
 "runs_dismiss" = "Elvetés";
 "runs_earlier" = "Korábbi olvasások";
 "runs_edit" = "%1$@ szerkesztése";

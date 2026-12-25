@@ -110,14 +110,15 @@ struct RootView: View {
     /// `-shotDetails YES` opens the second-newest video's details sheet.
     /// Runs: `-shotRuns demo` fills two runs (and History); `-shotRunsView past | year` looks back at the
     /// earlier run or this year; `-shotRunsWindow picker | newRun` opens a Runs window; `-shotEditRun past`
-    /// opens the earlier run's pencil, `-shotDeleteRun ask` asks to delete it and `-shotDeleteRun done` deletes it
-    /// (the Undo message stays); `-shotWhatsNew YES` shows the What's new card; `-shotRoute history | bibleHistory`.
+    /// opens the earlier run's pencil, `-shotDeleteRun ask` asks to delete it and `-shotDeleteRun confirm` confirms
+    /// (the windows close, the Undo message stays); `-shotStartRun YES` starts a new run (Undo message); `-shotWhatsNew YES` shows the What's new card; `-shotRoute history | bibleHistory`.
     private func screenshotSetup() async {
         let d = UserDefaults.standard
         if let theme = d.string(forKey: "shotTheme") {
             // Settings saved by earlier shots keep the card away; screenshots show it only when asked.
             let seen: Set<String> = d.bool(forKey: "shotWhatsNew") ? [] : Set(WhatsNew.all.map(\.key))
-            app.settings.update { $0.theme = theme; $0.featuresSeen = seen }
+            app.settings.update { $0.theme = theme }
+            app.settings.setFeaturesSeen(seen)
         }
         if d.string(forKey: "shotRuns") == "demo" {
             app.runs.loadDemo()
@@ -149,13 +150,21 @@ struct RootView: View {
             if d.string(forKey: "shotEditRun") == "past", let past = runs.past.first {
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                 app.ui.runs.editing = past.id
-                if d.string(forKey: "shotDeleteRun") == "ask" {
+                if d.string(forKey: "shotDeleteRun") == "ask" || d.string(forKey: "shotDeleteRun") == "confirm" {
                     try? await Task.sleep(nanoseconds: 1_500_000_000)
                     app.ui.runs.confirmingDelete = true
                 }
             }
         }
-        if d.string(forKey: "shotDeleteRun") == "done", let past = runs.past.first { app.deleteRun(past) }
+        if d.bool(forKey: "shotStartRun") {
+            // What the New run window's Start does (the Undo message stays).
+            app.startRun(runs.defaultName(RunsState.yearOf(nowMs()) + 1), color: runs.nextColor())
+        }
+        if d.string(forKey: "shotDeleteRun") == "confirm", let past = runs.past.first {
+            // What the alert's Delete does, with the Runs sheet and the edit window open.
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            app.confirmDeleteRun(past)
+        }
         let play = d.string(forKey: "shotPlay")
         let details = d.bool(forKey: "shotDetails")
         guard play != nil || details else { return }
@@ -267,8 +276,10 @@ private struct SnackBar: View {
         .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
         .padding(.horizontal, 12).padding(.bottom, 8)
         .task(id: snack.id) {
-            guard !snack.sticky else { return }
-            try? await Task.sleep(nanoseconds: snack.action == nil ? 4_000_000_000 : 6_000_000_000)
+            UIAccessibility.post(notification: .announcement, argument: snack.message)
+            // VoiceOver users get time to reach Undo: the message stays until the next one.
+            guard !snack.sticky, !UIAccessibility.isVoiceOverRunning else { return }
+            try? await Task.sleep(nanoseconds: snack.long ? 10_000_000_000 : snack.action == nil ? 4_000_000_000 : 6_000_000_000)
             if app.ui.snack?.id == snack.id { app.ui.snack = nil }
         }
     }

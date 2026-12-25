@@ -270,11 +270,11 @@
 "runs_complete_label" = "Celá Bible vyslechnuta";
 "runs_complete_title" = "Čtení „%1$@“ je dokončeno";
 "runs_delete" = "Smazat čtení";
-"runs_delete_body" = "Jeho vyslechnuté kapitoly z tohoto čtení zmizí. Historie zůstane.";
+"runs_delete_body" = "Vyslechnuté kapitoly z tohoto čtení zmizí. Historie zůstane.";
 "runs_delete_confirm" = "Smazat";
-"runs_delete_made_current" = "%1$@ se znovu stane aktuálním.";
+"runs_delete_made_current" = "Pokračovat budete ve čtení „%1$@“.";
 "runs_delete_title" = "Smazat čtení „%1$@“?";
-"runs_deleted" = "Smazáno: %1$@";
+"runs_deleted" = "Čtení „%1$@“ bylo smazáno";
 "runs_dismiss" = "Zavřít";
 "runs_earlier" = "Dřívější čtení";
 "runs_edit" = "Upravit %1$@";

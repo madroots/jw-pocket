@@ -270,11 +270,11 @@
 "runs_complete_label" = "Hele Bijbel beluisterd";
 "runs_complete_title" = "%1$@ is voltooid";
 "runs_delete" = "Ronde verwijderen";
-"runs_delete_body" = "De beluisterde hoofdstukken worden uit deze ronde gehaald. Geschiedenis blijft bewaard.";
+"runs_delete_body" = "De beluisterde hoofdstukken worden uit deze ronde gehaald. De geschiedenis blijft bewaard.";
 "runs_delete_confirm" = "Verwijderen";
-"runs_delete_made_current" = "%1$@ wordt weer je huidige ronde.";
+"runs_delete_made_current" = "Je gaat dan verder met %1$@.";
 "runs_delete_title" = "Wil je %1$@ verwijderen?";
-"runs_deleted" = "%1$@ verwijderd";
+"runs_deleted" = "Verwijderd: %1$@";
 "runs_dismiss" = "Sluiten";
 "runs_earlier" = "Eerdere rondes";
 "runs_edit" = "%1$@ bewerken";

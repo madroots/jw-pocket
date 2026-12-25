@@ -12,6 +12,9 @@ import xml.etree.ElementTree as ET
 
 MODULES = ["app-phone/src/main/res", "core/src/main/res", "media/src/main/res"]
 LANGS = ["en", "cs", "sk", "de", "es", "fr", "it", "pt", "pl", "nl", "hu", "ro", "ru", "uk"]
+# Plurals whose count Android doesn't pass as an argument ("days · ended %1$s"); iOS passes the count
+# first (tp), so their texts take each argument one place later.
+COUNT_NOT_PASSED = {"runs_days_ended", "runs_days_finished"}
 
 
 def android_to_ios(text: str) -> str:
@@ -67,10 +70,10 @@ def write(out: str, lang: str, strings, plurals):
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n')
         for k in sorted(plurals):
             items = plurals[k]
-            # Android passes only the other arguments when the count isn't shown ("days · ended %1$s"); iOS
-            # passes the count first (tp): those texts take each argument one place later.
-            if not any(re.search(r"%(1\$)?d", v) for v in items.values()) and any("%" in v for v in items.values()):
-                items = {q: re.sub(r"%(\d+)\$", lambda m: f"%{int(m.group(1)) + 1}$", v).replace("%@", "%2$@") for q, v in items.items()}
+            if k in COUNT_NOT_PASSED:
+                if any(re.search(r"%(\d+\$)?d|%@", v) for v in items.values()):
+                    sys.exit(f"{lang} {k}: expected only positional %n$@ arguments, got {items}")
+                items = {q: re.sub(r"%(\d+)\$", lambda m: f"%{int(m.group(1)) + 1}$", v) for q, v in items.items()}
                 outer = "%1$#@v@"
             # Positional texts ("%1$d videos · %2$@") keep positions; plain ones ("%d songs") don't.
             else:

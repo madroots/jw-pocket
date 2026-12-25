@@ -270,11 +270,11 @@
 "runs_complete_label" = "Tutta la Bibbia ascoltata";
 "runs_complete_title" = "Lettura «%1$@» completata";
 "runs_delete" = "Elimina lettura";
-"runs_delete_body" = "I capitoli ascoltati vengono tolti da questa lettura. La cronologia resta.";
+"runs_delete_body" = "I capitoli ascoltati vengono tolti da questa lettura. La cronologia viene conservata.";
 "runs_delete_confirm" = "Elimina";
-"runs_delete_made_current" = "%1$@ torna a essere la tua lettura attuale.";
+"runs_delete_made_current" = "Continuerai con la lettura «%1$@».";
 "runs_delete_title" = "Eliminare la lettura «%1$@»?";
-"runs_deleted" = "%1$@ eliminata";
+"runs_deleted" = "Lettura «%1$@» eliminata";
 "runs_dismiss" = "Ignora";
 "runs_earlier" = "Letture precedenti";
 "runs_edit" = "Modifica %1$@";

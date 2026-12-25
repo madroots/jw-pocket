@@ -272,9 +272,9 @@
 "runs_delete" = "Durchgang löschen";
 "runs_delete_body" = "Die darin gehörten Kapitel werden aus diesem Durchgang entfernt. Der Verlauf bleibt erhalten.";
 "runs_delete_confirm" = "Löschen";
-"runs_delete_made_current" = "%1$@ ist dann wieder dein aktueller Durchgang.";
+"runs_delete_made_current" = "Du machst dann im Durchgang „%1$@“ weiter.";
 "runs_delete_title" = "Durchgang „%1$@“ löschen?";
-"runs_deleted" = "%1$@ gelöscht";
+"runs_deleted" = "Durchgang „%1$@“ gelöscht";
 "runs_dismiss" = "Schließen";
 "runs_earlier" = "Frühere Durchgänge";
 "runs_edit" = "%1$@ bearbeiten";

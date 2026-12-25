@@ -147,7 +147,8 @@ struct BibleActions: View {
                     } icon: { Image(systemName: "clock.arrow.circlepath") }
                 }
             } label: {
-                Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold)).foregroundStyle(c.textPrimary)
+                // Upright, like the ⋮ the texts name ("⋮ › Runs").
+                Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold)).rotationEffect(.degrees(90)).foregroundStyle(c.textPrimary)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(t("common_more"))
@@ -423,11 +424,16 @@ struct BibleBookView: View {
                         .contextMenu { chapterMenu(chapter, state, all, runs) }
                     }
                 }
-                HStack(spacing: 14) {
-                    Legend(label: lens.heardLabel) { RoundedRectangle(cornerRadius: 3).fill(fill).frame(width: 12, height: 12) }
-                    Legend(label: t("bible_legend_started")) { Capsule().fill(c.accent).frame(width: 12, height: 3) }
-                    Legend(label: t("bible_legend_downloaded")) { Image(systemName: "arrow.down").font(.system(size: 10)).foregroundStyle(c.textMuted) }
-                    Legend(label: t("bible_legend_playing")) { Image(systemName: "waveform").font(.system(size: 10)).foregroundStyle(c.accent) }
+                // One row when it fits; two when the run's name or the language makes it long.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 14) { legendHeard(lens, fill); legendOthers() }
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 14) { legendHeard(lens, fill); Legend(label: t("bible_legend_started")) { Capsule().fill(c.accent).frame(width: 12, height: 3) } }
+                        HStack(spacing: 14) {
+                            Legend(label: t("bible_legend_downloaded")) { Image(systemName: "arrow.down").font(.system(size: 10)).foregroundStyle(c.textMuted) }
+                            Legend(label: t("bible_legend_playing")) { Image(systemName: "waveform").font(.system(size: 10)).foregroundStyle(c.accent) }
+                        }
+                    }
                 }
                 .padding(.top, 12)
                 Text(t("bible_hold_hint")).font(.pBodySmall).foregroundStyle(c.textMuted)
@@ -444,6 +450,16 @@ struct BibleBookView: View {
         } message: {
             Text(t("bible_download_body", missing.count, formatBytes(missing.reduce(0) { $0 + ($1.video.files?.first?.filesize ?? 0) })))
         }
+    }
+
+    private func legendHeard(_ lens: GridLens, _ fill: Color) -> some View {
+        Legend(label: lens.heardLabel) { RoundedRectangle(cornerRadius: 3).fill(fill).frame(width: 12, height: 12) }
+    }
+
+    @ViewBuilder private func legendOthers() -> some View {
+        Legend(label: t("bible_legend_started")) { Capsule().fill(c.accent).frame(width: 12, height: 3) }
+        Legend(label: t("bible_legend_downloaded")) { Image(systemName: "arrow.down").font(.system(size: 10)).foregroundStyle(c.textMuted) }
+        Legend(label: t("bible_legend_playing")) { Image(systemName: "waveform").font(.system(size: 10)).foregroundStyle(c.accent) }
     }
 
     /// Held chapter: when and in which language it was heard in each run, continue or start over, mark

@@ -46,8 +46,6 @@ struct Settings: Codable, Equatable {
     var runOfferYear: Int = 0
     /// The run whose "Whole Bible heard" card was put away; 0 = none.
     var runCompleteSeen: Int64 = 0
-    /// The "What's new" cards already shown (their keys).
-    var featuresSeen: Set<String> = []
 
     /// Every language picked, the most used first (the more recent first on a tie).
     var languagesByUse: [String] {
@@ -92,7 +90,6 @@ struct Settings: Codable, Equatable {
         theme = try? c.decodeIfPresent(String.self, forKey: .theme)
         runOfferYear = (try? c.decodeIfPresent(Int.self, forKey: .runOfferYear)) ?? 0
         runCompleteSeen = (try? c.decodeIfPresent(Int64.self, forKey: .runCompleteSeen)) ?? 0
-        featuresSeen = (try? c.decodeIfPresent(Set<String>.self, forKey: .featuresSeen)) ?? []
     }
 }
 
@@ -145,8 +142,24 @@ final class SettingsStore {
         update { s in s.languageUses = Self.withPick(s, code) }
     }
 
+    /// The "What's new" cards already shown (their keys). Saved on their own, so marking them on a fresh
+    /// install's first start doesn't save the settings (that start is still the first run if it ends early).
+    private(set) var featuresSeen: Set<String> = Set(UserDefaults.standard.stringArray(forKey: SettingsStore.featuresKey) ?? [])
+    private static let featuresKey = "jw_pocket.features_seen"
+
     /// "What's new" cards: [keys] were shown (or are old news), never again.
-    func markFeaturesSeen(_ keys: [String]) { update { $0.featuresSeen.formUnion(keys) } }
+    func markFeaturesSeen(_ keys: [String]) {
+        featuresSeen.formUnion(keys)
+        UserDefaults.standard.set(featuresSeen.sorted(), forKey: Self.featuresKey)
+    }
+
+    #if DEBUG
+    /// Screenshots: show the cards again (or not).
+    func setFeaturesSeen(_ keys: Set<String>) {
+        featuresSeen = keys
+        UserDefaults.standard.set(featuresSeen.sorted(), forKey: Self.featuresKey)
+    }
+    #endif
 
     func setAppLanguage(_ tag: String?) {
         update { $0.appLanguage = tag }

@@ -270,11 +270,11 @@
 "runs_complete_label" = "Cała Biblia wysłuchana";
 "runs_complete_title" = "Czytanie „%1$@” ukończone";
 "runs_delete" = "Usuń czytanie";
-"runs_delete_body" = "Wysłuchane rozdziały znikną z tego czytania. Historia zostanie.";
+"runs_delete_body" = "Wysłuchane rozdziały znikną z tego czytania. Historia zostanie zachowana.";
 "runs_delete_confirm" = "Usuń";
-"runs_delete_made_current" = "%1$@ znów stanie się bieżącym.";
+"runs_delete_made_current" = "Będziesz kontynuować czytanie „%1$@”.";
 "runs_delete_title" = "Usunąć czytanie „%1$@”?";
-"runs_deleted" = "Usunięto: %1$@";
+"runs_deleted" = "Usunięto czytanie „%1$@”";
 "runs_dismiss" = "Zamknij";
 "runs_earlier" = "Wcześniejsze czytania";
 "runs_edit" = "Edytuj %1$@";

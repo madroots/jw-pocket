@@ -272,9 +272,9 @@
 "runs_delete" = "Excluir leitura";
 "runs_delete_body" = "Os capítulos ouvidos saem desta leitura. O histórico é mantido.";
 "runs_delete_confirm" = "Excluir";
-"runs_delete_made_current" = "%1$@ volta a ser sua leitura atual.";
+"runs_delete_made_current" = "Você vai continuar com a leitura “%1$@”.";
 "runs_delete_title" = "Excluir a leitura “%1$@”?";
-"runs_deleted" = "%1$@ excluída";
+"runs_deleted" = "Leitura “%1$@” excluída";
 "runs_dismiss" = "Dispensar";
 "runs_earlier" = "Leituras anteriores";
 "runs_edit" = "Editar %1$@";

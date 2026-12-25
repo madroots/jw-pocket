@@ -91,6 +91,7 @@ struct Snack: Identifiable {
     let message: String
     var action: String? = nil
     var onAction: (() -> Void)? = nil
+    var long = false
     var sticky = false
 }
 
@@ -128,6 +129,9 @@ final class AppModel {
         subtitles = SubtitleRepository(api: api)
         bible = BibleRepository(api: api, dir: Self.notBackedUp("bible"))
         tips = LanguageTips(settings: settings)
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotLegacy") { Self.writeLegacyProgress() }
+        #endif
         // Progress saved before runs and History existed fills both, once.
         let saved = ProgressStore.load()
         runs = RunsStore(progress: saved, firstRunName: t("runs_first_run"))
@@ -146,6 +150,31 @@ final class AppModel {
             try? files.removeItem(at: files.temporaryDirectory.appendingPathComponent("shared", isDirectory: true))
         }
     }
+
+    #if DEBUG
+    /// Screenshots (`-shotLegacy YES`): what an iPhone with 1.19 has saved, without runs.json and history.json,
+    /// so the run shows how an update moves it: Genesis 1 heard in English and later in Spanish (one chapter,
+    /// the earliest date), Genesis 2 marked by hand (no date), Genesis 3 a minute in, and a video half watched.
+    private static func writeLegacyProgress() {
+        let day: Int64 = 86_400_000
+        let start = Int64(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2025, month: 3, day: 2, hour: 9))!.timeIntervalSince1970 * 1000)
+        func chapter(_ language: String, _ n: Int) -> Video {
+            Video(naturalKey: "bible:\(language):1:\(n)", languageAgnosticNaturalKey: "bible:1:\(n)", primaryCategory: "bible", title: "Genesis \(n)", duration: 300,
+                  files: [MediaFile(progressiveDownloadURL: "https://example.org/\(language)\(n).mp3", label: Video.audioQuality, filesize: 1, subtitles: nil, mimetype: "audio/mpeg")])
+        }
+        let video = Video(naturalKey: "pub-legacy_1_VIDEO", title: "Legacy video", duration: 600)
+        let progress = [
+            WatchState(video: chapter("E", 1), positionMs: 0, durationMs: 300_000, finished: true, updatedAt: start),
+            WatchState(video: chapter("S", 1), positionMs: 0, durationMs: 300_000, finished: true, updatedAt: start + 40 * day),
+            WatchState(video: chapter("E", 2), positionMs: 0, durationMs: 300_000, finished: true, updatedAt: 0),
+            WatchState(video: chapter("E", 3), positionMs: 60_000, durationMs: 300_000, finished: false, updatedAt: start + 41 * day),
+            WatchState(video: video, positionMs: 300_000, durationMs: 600_000, finished: false, updatedAt: start + 42 * day),
+        ]
+        JSONFile<[WatchState]>("progress.json").replaceNow(progress)
+        JSONFile<[Int]>("runs.json").replaceNow(nil)
+        JSONFile<[Int]>("history.json").replaceNow(nil)
+    }
+    #endif
 
     /// A folder in Application Support for what can be downloaded again (API copies, Bible
     /// texts): kept offline, but left out of iCloud backups so they don't fill them.
@@ -192,13 +221,14 @@ final class AppModel {
     }
 
     /// Shows [message] at the bottom; [action] (Undo) runs [onAction].
-    func snack(_ message: String, action: String? = nil, onAction: (() -> Void)? = nil) {
+    /// [long]: for undoing something bigger (a deleted run).
+    func snack(_ message: String, action: String? = nil, long: Bool = false, onAction: (() -> Void)? = nil) {
         #if DEBUG
         let sticky = UserDefaults.standard.string(forKey: "shotTheme") != nil
         #else
         let sticky = false
         #endif
-        ui.snack = Snack(message: message, action: action, onAction: onAction, sticky: sticky)
+        ui.snack = Snack(message: message, action: action, onAction: onAction, long: long, sticky: sticky)
     }
 
     /// Starts a run with an Undo message ("2027 started. 2026 stays blue."); back to now.
@@ -212,23 +242,35 @@ final class AppModel {
         if now.month == 1, let year = now.year { settings.update { $0.runOfferYear = year } }
         let message = ending.map { t("runs_started", newName, $0.name, runColourName($0.color)) } ?? t("runs_started_first", newName)
         snack(message, action: t("runs_undo")) { [weak self] in
-            guard let self else { return }
-            self.runs.undoStart(started)
+            guard let self, self.runs.undoStart(started) else { return }
+            // Looking at the run that is current again: that's now.
+            if let old = ending, self.ui.runs.view == .run(old.id) { self.ui.runs.view = .current }
             // Its name now (it may have been renamed meanwhile).
             if let old = ending { self.snack(t("runs_back_to", self.runs.state.run(old.id)?.name ?? old.name)) }
         }
     }
 
-    /// Deletes a run with an Undo message ("Run 2025 deleted"). Looking at the deleted run, or at the run
-    /// that is current again, goes back to now.
+    /// "Delete run …?" › Delete: the edit window and the Runs sheet close (the Undo message shows under them), the run goes.
+    func confirmDeleteRun(_ run: ReadingRun) {
+        ui.runs.confirmingDelete = false
+        ui.runs.editing = nil
+        ui.runs.window = nil
+        deleteRun(run)
+    }
+
+    /// Deletes a run with an Undo message ("Deleted run 2025", for longer than the others). Looking at the
+    /// deleted run, at the run that is current again, or at a year it emptied, goes back to now.
     func deleteRun(_ run: ReadingRun) {
-        let title = runTitle(run)
+        let label = runLabel(run)
         guard let deleted = runs.delete(run.id) else { return }
-        if case .run(let id) = ui.runs.view, id == deleted.run.id || id == deleted.madeCurrent { ui.runs.view = .current }
-        snack(t("runs_deleted", title), action: t("runs_undo")) { [weak self] in
-            guard let self else { return }
-            self.runs.undoDelete(deleted)
-            if deleted.madeCurrent != nil { self.snack(t("runs_back_to", run.name)) }
+        switch ui.runs.view {
+        case .run(let id) where id == deleted.run.id || id == deleted.madeCurrent: ui.runs.view = .current
+        case .year(let year) where runs.state.yearHeard(year).isEmpty: ui.runs.view = .current
+        default: break
+        }
+        snack(t("runs_deleted", label), action: t("runs_undo"), long: true) { [weak self] in
+            guard let self, self.runs.undoDelete(deleted), deleted.madeCurrent != nil else { return }
+            self.snack(t("runs_back_to", run.name))
         }
     }
 

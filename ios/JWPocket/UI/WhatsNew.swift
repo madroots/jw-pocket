@@ -35,7 +35,7 @@ struct WhatsNewOverlay: View {
     @Environment(\.pocket) private var c
 
     var body: some View {
-        if let news = WhatsNew.all.first(where: { !app.settings.current.featuresSeen.contains($0.key) }) {
+        if let news = WhatsNew.all.first(where: { !app.settings.featuresSeen.contains($0.key) }) {
             ZStack {
                 Color.black.opacity(0.5).ignoresSafeArea()
                 GeometryReader { g in
@@ -45,6 +45,9 @@ struct WhatsNewOverlay: View {
                     .scrollBounceBehavior(.basedOnSize)
                 }
             }
+            .accessibilityAddTraits(.isModal)
+            // The escape gesture puts it away like Continue.
+            .accessibilityAction(.escape) { app.settings.markFeaturesSeen([news.key]) }
             .transition(.opacity)
         }
     }

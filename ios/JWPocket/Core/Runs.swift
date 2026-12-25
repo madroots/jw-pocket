@@ -77,6 +77,9 @@ struct RunsState: Equatable {
     let current: ReadingRun?
     /// Chapters heard in the current run.
     let currentHeard: Set<Int>
+    /// Chapters heard (with a date) in each calendar year, in any run, and on how many days.
+    private let byYear: [Int: Set<Int>]
+    private let daysByYear: [Int: Int]
 
     init(runs: [ReadingRun], marks: [Int64: [Int: RunMark]]) {
         let sorted = runs.sorted { $0.startedAt != $1.startedAt ? $0.startedAt < $1.startedAt : $0.id < $1.id }
@@ -85,6 +88,19 @@ struct RunsState: Equatable {
         allMarks = marks
         current = now
         currentHeard = now.map { Set((marks[$0.id] ?? [:]).keys) } ?? []
+        // Counted once here (runs change rarely), not on every redraw of a year view.
+        var years: [Int: Set<Int>] = [:]
+        var days: [Int: Set<Int>] = [:]
+        for run in marks.values {
+            for (key, mark) in run {
+                guard let at = mark.heardAt else { continue }
+                let day = HistoryDay.of(at)
+                years[day / 10_000, default: []].insert(key)
+                days[day / 10_000, default: []].insert(day)
+            }
+        }
+        byYear = years
+        daysByYear = days.mapValues(\.count)
     }
 
     /// Ended runs, newest first.
@@ -102,31 +118,13 @@ struct RunsState: Equatable {
     func heardSince(_ runId: Int64, _ since: Int64) -> Int { marks(runId).values.filter { ($0.heardAt ?? .min) >= since }.count }
 
     /// Calendar years with a chapter heard (with a date) in any run, oldest first.
-    func years() -> [Int] {
-        var years = Set<Int>()
-        for run in allMarks.values { for mark in run.values { if let at = mark.heardAt { years.insert(Self.yearOf(at)) } } }
-        return years.sorted()
-    }
+    func years() -> [Int] { byYear.keys.sorted() }
 
     /// Days of calendar [year] on which a chapter was heard (with a date), in any run.
-    func yearDays(_ year: Int) -> Int {
-        var days = Set<Int>()
-        for run in allMarks.values {
-            for mark in run.values {
-                if let at = mark.heardAt, Self.yearOf(at) == year { days.insert(HistoryDay.of(at)) }
-            }
-        }
-        return days.count
-    }
+    func yearDays(_ year: Int) -> Int { daysByYear[year] ?? 0 }
 
     /// Chapters heard in calendar [year] in any run, each once. Chapters marked by hand have no date and aren't in any year.
-    func yearHeard(_ year: Int) -> Set<Int> {
-        var keys = Set<Int>()
-        for run in allMarks.values {
-            for (key, mark) in run { if let at = mark.heardAt, Self.yearOf(at) == year { keys.insert(key) } }
-        }
-        return keys
-    }
+    func yearHeard(_ year: Int) -> Set<Int> { byYear[year] ?? [] }
 
     /// Every run [key] was heard in, newest run first, with when and in which language.
     func history(_ key: Int) -> [(ReadingRun, RunMark)] {
@@ -138,9 +136,7 @@ struct RunsState: Equatable {
 
     func defaultName(_ year: Int) -> String { RunNames.defaultName(year, runs.map(\.name)) }
 
-    static func yearOf(_ ms: Int64) -> Int {
-        Calendar(identifier: .gregorian).component(.year, from: Date(timeIntervalSince1970: Double(ms) / 1000))
-    }
+    static func yearOf(_ ms: Int64) -> Int { HistoryDay.of(ms) / 10_000 }
 
     static func == (a: RunsState, b: RunsState) -> Bool { a.runs == b.runs && a.allMarks == b.allMarks }
 }
@@ -198,6 +194,9 @@ final class RunsStore {
     @ObservationIgnored private var runs: [ReadingRun] = []
     @ObservationIgnored private var marks: [Int64: [Int: RunMark]] = [:]
     @ObservationIgnored private var nextId: Int64 = 1
+    /// The last delete of the current run, while it can still be undone, and every chapter recorded since
+    /// (heard again in the run made current too, where it changed nothing): Undo counts them in the restored run.
+    @ObservationIgnored private var pending: (deleted: DeletedRun, recorded: [(key: Int, mark: RunMark)])?
     private let file = JSONFile<Saved>("runs.json")
 
     /// [progress]: what was saved before runs existed; the first time, it becomes the first run.
@@ -207,6 +206,8 @@ final class RunsStore {
             runs = saved.runs
             for row in saved.chapters { marks[row.run, default: [:]][row.key] = RunMark(heardAt: row.at, language: row.lang) }
         } else {
+            // A runs.json that can't be read is kept aside, never overwritten.
+            if file.exists { file.setAside() }
             let seed = RunSeed.marks(progress)
             if !seed.isEmpty {
                 let run = ReadingRun(id: nextId, name: RunSeed.name(seed, fallback: firstRunName), color: RunColors.first,
@@ -246,6 +247,7 @@ final class RunsStore {
     /// [chapter] was heard to the end ([heardAt]), or marked as heard by hand (nil): it counts in the
     /// current run, once, whatever the language.
     func record(_ chapter: ChapterRef, heardAt: Int64?) {
+        pending?.recorded.append((chapter.key, RunMark(heardAt: heardAt, language: chapter.language)))
         let before = runs.count
         let run = currentRun()
         if let mark = RunMark.merge(marks[run.id]?[chapter.key], heardAt, chapter.language) {
@@ -273,6 +275,7 @@ final class RunsStore {
 
     /// Ends the current run and starts [name] in [color]: its counter starts at 0.
     func startRun(_ name: String, color: Int) -> StartedRun {
+        pending = nil
         let at = nowMs()
         let previous = state.current
         if let previous, let i = index(previous.id) { runs[i].endedAt = at }
@@ -286,13 +289,17 @@ final class RunsStore {
     }
 
     /// Back to before [started]: the new run goes, the previous one is current again. Chapters heard
-    /// in the new run meanwhile count in the previous one (where not heard yet).
-    func undoStart(_ started: StartedRun) {
-        guard index(started.runId) != nil else { return }
+    /// in the new run meanwhile count in the previous one (where not heard yet). False (nothing changed)
+    /// when the new run isn't the current one any more or the one before was deleted meanwhile, or for
+    /// the very first run once chapters were heard in it.
+    @discardableResult
+    func undoStart(_ started: StartedRun) -> Bool {
+        guard state.current?.id == started.runId else { return false }
         let added = marks[started.runId] ?? [:]
         if let previous = started.previous {
             // The run before was deleted meanwhile: there is nothing to go back to, the new run stays.
-            guard let i = index(previous.id) else { return }
+            guard let i = index(previous.id) else { return false }
+            pending = nil
             var into = marks[previous.id] ?? [:]
             for (key, mark) in added {
                 // Not heard there yet: it counts; marked there by hand: it takes the date it was heard with.
@@ -307,11 +314,12 @@ final class RunsStore {
             runs[i].endedAt = previous.endedAt
         } else if !added.isEmpty {
             // The first run: chapters heard in it meanwhile would count nowhere, so it stays.
-            return
+            return false
         }
         marks[started.runId] = nil
         runs.removeAll { $0.id == started.runId }
         commit()
+        return true
     }
 
     /// Renames and recolours a run (past or current); an empty [name] keeps the old one. Its chapters stay.
@@ -337,34 +345,39 @@ final class RunsStore {
         if let previous, let i = index(previous.id) { runs[i].endedAt = nil }
         marks[runId] = nil
         runs.removeAll { $0.id == runId }
+        if previous != nil { pending = (deleted: deleted, recorded: []) } else { pending = nil }
         commit()
         return deleted
     }
 
     /// Back to before [deleted]: the run returns with its name, colour and chapters. A deleted current
     /// run is current again, and chapters heard meanwhile (they counted in the run made current) count
-    /// in it. Does nothing when it is back already, or when the current run changed meanwhile.
-    func undoDelete(_ deleted: DeletedRun) {
-        guard index(deleted.run.id) == nil else { return }
-        var meanwhile: [Int: RunMark] = [:]
+    /// in it. False (nothing changed) when it is back already, or when the current run changed meanwhile.
+    @discardableResult
+    func undoDelete(_ deleted: DeletedRun) -> Bool {
+        guard index(deleted.run.id) == nil else { return false }
+        let logged = pending.flatMap { $0.deleted.run.id == deleted.run.id ? $0.recorded : nil } ?? []
+        var meanwhile: [(key: Int, mark: RunMark)] = []
         if let previous = deleted.previous {
-            guard state.current?.id == previous.id, let i = index(previous.id) else { return }
+            guard state.current?.id == previous.id, let i = index(previous.id) else { return false }
+            pending = nil
             // Ended again, as it was: a rename or recolour made meanwhile stays.
             runs[i].endedAt = previous.endedAt
             var now = marks[previous.id] ?? [:]
             for (key, mark) in now where deleted.previousChapters[key] != mark {
-                meanwhile[key] = mark
+                meanwhile.append((key, mark))
                 now[key] = deleted.previousChapters[key]
             }
             marks[previous.id] = now
         }
         runs.append(deleted.run)
         var chapters = deleted.chapters
-        for (key, mark) in meanwhile {
+        for (key, mark) in meanwhile + logged {
             if let merged = RunMark.merge(chapters[key], mark.heardAt, mark.language) { chapters[key] = merged }
         }
         marks[deleted.run.id] = chapters
         commit()
+        return true
     }
 
     #if DEBUG

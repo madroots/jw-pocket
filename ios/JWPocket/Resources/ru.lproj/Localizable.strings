@@ -272,9 +272,9 @@
 "runs_delete" = "Удалить чтение";
 "runs_delete_body" = "Прослушанные главы будут убраны из этого чтения. История сохранится.";
 "runs_delete_confirm" = "Удалить";
-"runs_delete_made_current" = "%1$@ снова станет текущим.";
+"runs_delete_made_current" = "Вы продолжите чтение «%1$@».";
 "runs_delete_title" = "Удалить чтение «%1$@»?";
-"runs_deleted" = "Удалено: %1$@";
+"runs_deleted" = "Чтение «%1$@» удалено";
 "runs_dismiss" = "Закрыть";
 "runs_earlier" = "Прошлые чтения";
 "runs_edit" = "Изменить %1$@";

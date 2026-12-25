@@ -54,7 +54,8 @@ enum RunDates {
         let key = template + "|" + L10n.language
         let f = formatters[key] ?? {
             let f = DateFormatter()
-            f.locale = L10n.locale
+            // The app's language with the phone's region ("6 Jan 2025" for English in Britain).
+            f.locale = Locale(identifier: L10n.language + (Locale.current.region.map { "_" + $0.identifier } ?? ""))
             f.setLocalizedDateFormatFromTemplate(template)
             formatters[key] = f
             return f
@@ -94,7 +95,8 @@ struct GridLens {
     static func of(_ runs: RunsState, _ view: RunView, _ c: PocketPalette) -> GridLens {
         switch view {
         case .run(let id):
-            if let run = runs.run(id) { return GridLens(view: view, heard: Set(runs.marks(id).keys), color: runColor(run.color), run: run, year: nil, legend: run.name) }
+            // A run current again (Undo) is now.
+            if let run = runs.run(id), !run.isCurrent { return GridLens(view: view, heard: Set(runs.marks(id).keys), color: runColor(run.color), run: run, year: nil, legend: run.name) }
         case .year(let year):
             return GridLens(view: view, heard: runs.yearHeard(year), color: yearColor(c), run: nil, year: year, legend: String(year))
         case .current:
@@ -109,7 +111,7 @@ struct GridLens {
 /// The colour of the frame round the screen while looking back; nil = now (no frame).
 func pastColor(_ runs: RunsState, _ view: RunView, _ c: PocketPalette) -> Color? {
     switch view {
-    case .run(let id): return runs.run(id).map { runColor($0.color) }
+    case .run(let id): return runs.run(id).flatMap { $0.isCurrent ? nil : runColor($0.color) }
     case .year: return yearColor(c)
     case .current: return nil
     }
@@ -185,20 +187,24 @@ enum ScreenCorners {
 
     static let radius: Double? = {
         let screen = UIScreen.main
-        let size = screen.bounds.size
-        let points = "\(Int(min(size.width, size.height)))x\(Int(max(size.width, size.height)))"
-        let pixels = Int(max(screen.nativeBounds.width, screen.nativeBounds.height))
-        switch points {
-        // Home button: square corners.
-        case "320x568", "375x667", "414x736": return 0
-        case "375x812": return pixels == 2340 ? 44 : 39   // 12 mini, 13 mini; X, XS, 11 Pro
-        case "414x896": return pixels == 1792 ? 41.5 : 39 // XR, 11; XS Max, 11 Pro Max
-        case "390x844": return 47.33                       // 12, 12 Pro, 13, 13 Pro, 14, 16e
-        case "428x926": return 53.33                       // 12 Pro Max, 13 Pro Max, 14 Plus
-        case "393x852", "430x932": return 55               // 14 Pro (Max), 15, 15 Plus, 15 Pro (Max), 16, 16 Plus
-        case "402x874", "440x956": return 62               // 16 Pro, 16 Pro Max, 17, 17 Pro (Max)
+        // By the panel's pixels, so Display Zoom (fewer, bigger points) doesn't fool it.
+        let native = screen.nativeBounds.size
+        let corner: Double
+        switch Int(max(native.width, native.height)) {
+        case 1136, 1334, 1920, 2208: return 0   // Home button: square corners.
+        case 2436, 2688: corner = 39            // X, XS, 11 Pro; XS Max, 11 Pro Max
+        case 1792: corner = 41.5                // XR, 11
+        case 2340: corner = 44                  // 12 mini, 13 mini
+        case 2532: corner = 47.33               // 12, 12 Pro, 13, 13 Pro, 14, 16e
+        case 2778: corner = 53.33               // 12 Pro Max, 13 Pro Max, 14 Plus
+        case 2556, 2796: corner = 55            // 14 Pro (Max), 15, 15 Plus, 15 Pro (Max), 16, 16 Plus
+        case 2622, 2868: corner = 62            // 16 Pro, 16 Pro Max, 17, 17 Pro (Max)
         default: return nil
         }
+        // Points at the standard size, then as many as the screen shows now (zoomed: fewer).
+        let standard = Double(min(native.width, native.height)) / Double(screen.nativeScale)
+        let now = Double(min(screen.bounds.width, screen.bounds.height))
+        return standard > 0 ? corner * now / standard : corner
     }()
 }
 
@@ -217,7 +223,7 @@ struct StatBox: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .lastTextBaseline, spacing: 4) {
                 Text(value).font(.pTitleLarge).foregroundStyle(c.textPrimary)
-                if ofTotal { Text("/ \(total)").font(.pBodySmall).foregroundStyle(c.textSecondary) }
+                if ofTotal { Text(verbatim: "/ \(total)").font(.pBodySmall).foregroundStyle(c.textSecondary) }
             }
             HStack(spacing: 5) {
                 if let dot { Circle().fill(dot).frame(width: 8, height: 8) }
@@ -533,6 +539,8 @@ struct NewRunSheet: View {
     @Environment(\.pocket) private var c
     @State var name = ""
     @State var color = -1
+    /// Started already (a double tap, or Return and a tap while the window closes, starts one run).
+    @State var started = false
 
     var body: some View {
         let runs = app.runs.state
@@ -541,6 +549,8 @@ struct NewRunSheet: View {
         let year = (now.year ?? 2026) + (now.month == 12 ? 1 : 0)
         let ending = runs.current
         let start = {
+            guard !started else { return }
+            started = true
             let clean = name.trimmingCharacters(in: .whitespaces)
             app.startRun(clean.isEmpty ? runs.defaultName(year) : clean, color: color < 0 ? runs.nextColor() : color)
             app.ui.runs.window = nil
@@ -628,20 +638,17 @@ struct EditRunSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(t("common_cancel")) { ui.editing = nil }.foregroundStyle(c.textSecondary) }
             }
         }
+        // Cancel in the alert stays neutral next to the red Delete (the accent can be red too).
+        .tint(c.textPrimary)
         .onAppear { if name.isEmpty { name = run.name } }
         .presentationDetents([.medium, .large])
         .presentationBackground(c.surfaceHigh)
         .alert(t("runs_delete_title", runLabel(run)), isPresented: Binding(get: { ui.confirmingDelete }, set: { ui.confirmingDelete = $0 })) {
-            Button(t("runs_delete_confirm"), role: .destructive) {
-                ui.confirmingDelete = false
-                ui.editing = nil
-                // The Undo message shows under the sheet: close it.
-                ui.window = nil
-                app.deleteRun(run)
-            }
+            Button(t("runs_delete_confirm"), role: .destructive) { app.confirmDeleteRun(run) }
             Button(t("common_cancel"), role: .cancel) {}
         } message: {
-            let madeCurrent = run.isCurrent ? runs.runs.last(where: { $0.id != run.id }).map { t("runs_delete_made_current", runTitle($0)) } : nil
+            // The run current again (RunsStore.delete picks it the same way: the newest other run).
+            let madeCurrent = run.isCurrent ? runs.runs.last(where: { $0.id != run.id }).map { t("runs_delete_made_current", runLabel($0)) } : nil
             Text([t("runs_delete_body"), madeCurrent].compactMap { $0 }.joined(separator: " "))
         }
     }

@@ -272,9 +272,9 @@
 "runs_delete" = "Odstrániť čítanie";
 "runs_delete_body" = "Vypočuté kapitoly z tohto čítania zmiznú. História zostane.";
 "runs_delete_confirm" = "Odstrániť";
-"runs_delete_made_current" = "%1$@ sa znova stane aktuálnym.";
+"runs_delete_made_current" = "Pokračovať budete v čítaní „%1$@“.";
 "runs_delete_title" = "Odstrániť čítanie „%1$@“?";
-"runs_deleted" = "Odstránené: %1$@";
+"runs_deleted" = "Čítanie „%1$@“ bolo odstránené";
 "runs_dismiss" = "Zavrieť";
 "runs_earlier" = "Predchádzajúce čítania";
 "runs_edit" = "Upraviť %1$@";

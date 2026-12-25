@@ -272,9 +272,9 @@
 "runs_delete" = "Видалити читання";
 "runs_delete_body" = "Прослухані розділи буде прибрано з цього читання. Історія збережеться.";
 "runs_delete_confirm" = "Видалити";
-"runs_delete_made_current" = "%1$@ знову стане поточним.";
+"runs_delete_made_current" = "Ви продовжите читання «%1$@».";
 "runs_delete_title" = "Видалити читання «%1$@»?";
-"runs_deleted" = "Видалено: %1$@";
+"runs_deleted" = "Читання «%1$@» видалено";
 "runs_dismiss" = "Закрити";
 "runs_earlier" = "Попередні читання";
 "runs_edit" = "Змінити %1$@";

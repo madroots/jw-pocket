@@ -32,10 +32,30 @@ final class JSONFile<T: Codable> {
         return try? JSONDecoder().decode(T.self, from: data)
     }
 
+    /// Whether the file is there (read() also says nil for one that can't be decoded).
+    var exists: Bool { FileManager.default.fileExists(atPath: url.path) }
+
+    /// Keeps a file that can't be read as "<name>.broken" instead of overwriting it.
+    func setAside() {
+        let broken = url.appendingPathExtension("broken")
+        try? FileManager.default.removeItem(at: broken)
+        try? FileManager.default.moveItem(at: url, to: broken)
+    }
+
+    #if DEBUG
+    /// Screenshots: writes at once (the stores read it right after), or removes the file (nil).
+    func replaceNow(_ value: T?) {
+        if let value, let data = try? JSONEncoder().encode(value) { try? data.write(to: url, options: .atomic) } else { try? FileManager.default.removeItem(at: url) }
+    }
+    #endif
+
+    /// Encodes and writes [value] on the file's own queue, in the order of the calls.
     func write(_ value: T) {
-        guard let data = try? JSONEncoder().encode(value) else { return }
         let url = self.url
-        queue.async { try? data.write(to: url, options: .atomic) }
+        queue.async {
+            guard let data = try? JSONEncoder().encode(value) else { return }
+            try? data.write(to: url, options: .atomic)
+        }
     }
 }
 
