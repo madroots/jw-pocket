@@ -7,7 +7,9 @@ import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -97,7 +99,7 @@ class HistoryRepository(
 
     /** Videos and audio played, each once, newest first (no Bible chapters): Library's Recently played. */
     fun recentVideos(limit: Int): Flow<List<Video>> =
-        dao.observeRecentVideos(limit).map { rows -> rows.mapNotNull { it.videoJson.toVideo() }.distinctBy { it.id } }
+        dao.observeRecentVideos(limit).map { rows -> rows.mapNotNull { it.videoJson.toVideo() }.distinctBy { it.id } }.flowOn(Dispatchers.Default)
 
     /** Takes [videoId] out of History, every day. */
     fun remove(videoId: String) {

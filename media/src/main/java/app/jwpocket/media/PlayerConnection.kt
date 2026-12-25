@@ -238,7 +238,8 @@ class PlayerConnection internal constructor(
         pendingChapter = scope.launch {
             val language = ChapterRef.of(video)?.language
             val row = language?.let { core.bible.books(it) }?.flatMap { book -> book.chapters.map { it.video } } ?: listOf(video)
-            play(video, row, startAtMs = startAtMs)
+            // The chapter as the Bible has it now (its links can move), else as History kept it.
+            play(row.firstOrNull { it.id == video.id } ?: video, row, startAtMs = startAtMs)
         }
     }
 

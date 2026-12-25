@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 
 /** How far the person got in a video. */
 data class WatchState(
@@ -81,6 +82,9 @@ class ProgressRepository(
 
     fun resumePositionMs(videoId: String): Long = states.value[videoId]?.takeIf { it.canResume }?.positionMs ?: 0L
 
+    /** The spot (position, finished) last put in History for each video in this process. */
+    private val recorded = ConcurrentHashMap<String, Pair<Long, Boolean>>()
+
     /**
      * Records a position. Under 5 s nothing is worth resuming; within the last
      * 5 % (or 20 s) the video counts as finished and leaves Continue Watching.
@@ -96,9 +100,14 @@ class ProgressRepository(
         val chapter = ChapterRef.of(video)
         val finished = positionMs >= durationMs * 0.95 || durationMs - positionMs < 20_000
         // Not when nothing moved (a pause or the app closing saves the same spot again, maybe on a later day).
+        // Reaching the end always counts: it may be a hearing again (the player doesn't save twice at an end).
+        val spot = positionMs to finished
         val saved = states.value[video.id]
-        val moved = saved == null || saved.positionMs != positionMs || saved.finished != finished
-        if (moved && (finished || positionMs >= 5_000)) history?.record(video, positionMs, durationMs, finished)
+        val moved = finished || (recorded[video.id] != spot && (saved == null || saved.positionMs != positionMs || saved.finished))
+        if (moved && (finished || positionMs >= 5_000)) {
+            recorded[video.id] = spot
+            history?.record(video, positionMs, durationMs, finished)
+        }
         val runsNow = runs.state.value
         if (chapter != null && chapter.key in runsNow.currentHeard && states.value[video.id]?.finished == true) {
             val byHand = runsNow.current?.let { runsNow.marks(it.id)[chapter.key]?.heardAt == null } == true

@@ -85,7 +85,11 @@ internal class Migration2To3(private val zone: () -> TimeZone = TimeZone::getDef
         db.compileStatement(
             "INSERT OR REPLACE INTO history (videoId, day, videoJson, positionMs, durationMs, finished, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)"
         ).use { insert ->
-            db.query("SELECT videoJson, positionMs, durationMs, finished, updatedAt FROM progress WHERE updatedAt > 0 ORDER BY updatedAt").use { c ->
+            // As the app records: played to the end, or past the first 5 s.
+            db.query(
+                "SELECT videoJson, positionMs, durationMs, finished, updatedAt FROM progress " +
+                    "WHERE updatedAt > 0 AND (finished = 1 OR positionMs >= 5000) ORDER BY updatedAt"
+            ).use { c ->
                 while (c.moveToNext()) {
                     // By the video's own id: rows 1.12.0 saved under a language-free Bible key belong to their language.
                     val json = c.getString(0)

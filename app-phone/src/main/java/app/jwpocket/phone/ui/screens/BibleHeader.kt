@@ -37,6 +37,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +91,8 @@ private fun LanguageChip(onClick: () -> Unit) {
     val languages by pocket.core.languages.languages.collectAsState()
     val code = settings.bibleLanguageCode
     val language = remember(languages, code) { languages.firstOrNull { it.code == code } }
+    // The list didn't load at start (offline): try again, so the chip shows "SK", not the JW code.
+    LaunchedEffect(languages.isEmpty()) { if (languages.isEmpty()) pocket.core.languages.load(settings.languageCode) }
     val description = stringResource(R.string.bible_language_chip, language?.vernacular ?: pocket.core.languages.name(code))
     // 48 dp to touch, a compact pill to see.
     Box(
@@ -282,6 +285,7 @@ internal fun BibleTitleRow(
             Text(
                 title, style = if (onBack != null) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                 fontWeight = if (onBack != null) FontWeight.Bold else null, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
             )
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary)
         }

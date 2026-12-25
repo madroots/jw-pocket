@@ -103,6 +103,20 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    fun savingTheSameSpotAgainLeavesHistoryAlone(): Unit = runBlocking {
+        progress.save(video, 90_000, 600_000)
+        val first = until { it.singleOrNull()?.state?.positionMs == 90_000L }.single().state.updatedAt
+        withTimeout(5_000) { progress.states.first { it[video.id]?.positionMs == 90_000L } }
+        Thread.sleep(20)
+        // A pause or the app closing saves the same spot again: History keeps the time it was really played.
+        progress.save(video, 90_000, 600_000)
+        // Written after it (one queue): once this is in, the save above was handled.
+        progress.save(genesis1, 60_000, 300_000)
+        val entries = until { it.size == 2 }
+        assertEquals(first, entries.first { it.video.id == video.id }.state.updatedAt)
+    }
+
+    @Test
     fun clearingHistoryKeepsResumePointsAndRuns(): Unit = runBlocking {
         progress.save(video, 90_000, 600_000)
         progress.save(genesis1, 299_000, 300_000)

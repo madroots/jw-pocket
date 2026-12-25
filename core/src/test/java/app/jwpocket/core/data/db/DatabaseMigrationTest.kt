@@ -196,6 +196,8 @@ class DatabaseMigrationTest {
             "INSERT INTO progress VALUES ('broken', 'not json', 0, 1000, 0, $MAR_10_2025)",
             // Genesis 3 again under its own key, 3 h after the 1.12.0 row on the same day, stopped at 2:00: the newer one wins.
             "INSERT INTO progress VALUES ('bible:S:1:3', '{\"naturalKey\":\"bible:S:1:3\",\"title\":\"x\"}', 120000, 300000, 0, ${FEB_1_2025 + 3 * HOUR})",
+            // Started for 3 s (or set back to the start by "not heard"): the app wouldn't record it either.
+            "INSERT INTO progress VALUES ('pub-w_E_1_VIDEO', '{\"naturalKey\":\"pub-w_E_1_VIDEO\",\"title\":\"Brief\"}', 3000, 600000, 0, $MAR_10_2025)",
             // 23:30 UTC on 9 Mar is already 10 Mar in Bratislava.
             "INSERT INTO progress VALUES ('pub-z_E_1_VIDEO', '{\"naturalKey\":\"pub-z_E_1_VIDEO\",\"title\":\"Late\"}', 30000, 600000, 0, ${MAR_10_2025 - HOUR / 2})",
         )
@@ -208,7 +210,7 @@ class DatabaseMigrationTest {
         assertEquals(listOf(20250201L, 120000L, 0L), rows["bible:S:1:3"])
         assertEquals(20250310L, rows.getValue("pub-z_E_1_VIDEO")[0])
         // The progress table keeps every row, the broken one too.
-        db.query("SELECT COUNT(*) FROM progress").use { it.moveToFirst(); assertEquals(7, it.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM progress").use { it.moveToFirst(); assertEquals(8, it.getInt(0)) }
         db.close()
     }
 

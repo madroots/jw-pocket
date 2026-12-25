@@ -403,7 +403,12 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
         }
         composable("history") {
             // A Bible entry plays on in its book, on the Bible tab.
-            HistoryScreen(padding, onBack = { nav.popBackStack() }, onOpenBible = openBible, onOpenBook = { book -> openBible(); nav.navigate("bible/$book") { launchSingleTop = true } })
+            HistoryScreen(
+                padding, onBack = { nav.popBackStack() },
+                // Opened from the Bible tab: back to it (bringing the tab back would bring History back too).
+                onOpenBible = { if (!nav.popBackStack("bible", inclusive = false)) openBible() },
+                onOpenBook = { book -> openBible(); nav.navigate("bible/$book") { launchSingleTop = true } },
+            )
         }
         composable("search") { SearchScreen(padding) { openCategory(it.key) } }
         composable("library") {
