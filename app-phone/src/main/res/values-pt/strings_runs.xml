@@ -95,7 +95,7 @@
     <string name="runs_delete">Excluir leitura</string>
     <string name="runs_delete_title">Excluir a leitura “%1$s”?</string>
     <string name="runs_delete_body">Os capítulos ouvidos saem desta leitura. O histórico é mantido.</string>
-    <string name="runs_delete_made_current">%1$s volta a ser sua leitura atual.</string>
+    <string name="runs_delete_made_current">Você vai continuar com a leitura “%1$s”.</string>
     <string name="runs_delete_confirm">Excluir</string>
-    <string name="runs_deleted">%1$s excluída</string>
+    <string name="runs_deleted">Leitura “%1$s” excluída</string>
 </resources>

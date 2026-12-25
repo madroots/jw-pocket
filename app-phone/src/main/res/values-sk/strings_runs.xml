@@ -101,7 +101,7 @@
     <string name="runs_delete">Odstrániť čítanie</string>
     <string name="runs_delete_title">Odstrániť čítanie „%1$s“?</string>
     <string name="runs_delete_body">Vypočuté kapitoly z tohto čítania zmiznú. História zostane.</string>
-    <string name="runs_delete_made_current">%1$s sa znova stane aktuálnym.</string>
+    <string name="runs_delete_made_current">Pokračovať budete v čítaní „%1$s“.</string>
     <string name="runs_delete_confirm">Odstrániť</string>
-    <string name="runs_deleted">Odstránené: %1$s</string>
+    <string name="runs_deleted">Čítanie „%1$s“ bolo odstránené</string>
 </resources>

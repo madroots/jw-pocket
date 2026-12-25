@@ -84,7 +84,7 @@ enum class PocketPalette(
         background = Color(0xFFF5F2EC), surface = Color(0xFFECE7DE), surfaceHigh = Color(0xFFE4DED2), surfaceHighest = Color(0xFFD8D0C1),
         accent = Color(0xFF24457E), onAccent = Color.White, success = Color(0xFF2E8B57),
         textPrimary = Color(0xFF1B1E25), textSecondary = Color(0xFF565C68), textMuted = Color(0xFF8B909A),
-        outline = Color(0xFFB9B1A2), outlineVariant = Color(0xFFD6CFC1), error = Color(0xFFC62828),
+        outline = Color(0xFFB9B1A2), outlineVariant = Color(0xFFD6CFC1), error = Color(0xFFB3261E),
     );
 
     companion object {

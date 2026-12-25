@@ -87,7 +87,7 @@
     <string name="runs_delete">Durchgang löschen</string>
     <string name="runs_delete_title">Durchgang „%1$s“ löschen?</string>
     <string name="runs_delete_body">Die darin gehörten Kapitel werden aus diesem Durchgang entfernt. Der Verlauf bleibt erhalten.</string>
-    <string name="runs_delete_made_current">%1$s ist dann wieder dein aktueller Durchgang.</string>
+    <string name="runs_delete_made_current">Du machst dann im Durchgang „%1$s“ weiter.</string>
     <string name="runs_delete_confirm">Löschen</string>
-    <string name="runs_deleted">%1$s gelöscht</string>
+    <string name="runs_deleted">Durchgang „%1$s“ gelöscht</string>
 </resources>

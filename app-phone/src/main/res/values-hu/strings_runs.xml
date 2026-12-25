@@ -87,7 +87,7 @@
     <string name="runs_delete">Olvasás törlése</string>
     <string name="runs_delete_title">Törlöd ezt az olvasást: %1$s?</string>
     <string name="runs_delete_body">Az ebben meghallgatott fejezetek kikerülnek ebből az olvasásból. Az előzmények megmaradnak.</string>
-    <string name="runs_delete_made_current">Újra ez lesz az aktuális olvasásod: %1$s.</string>
+    <string name="runs_delete_made_current">Ezzel az olvasással folytatod: %1$s.</string>
     <string name="runs_delete_confirm">Törlés</string>
-    <string name="runs_deleted">Törölve: %1$s</string>
+    <string name="runs_deleted">Olvasás törölve: %1$s</string>
 </resources>

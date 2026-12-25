@@ -140,9 +140,9 @@
     <string name="runs_delete_title">Delete %1$s?</string>
     <!-- "History" is the list of what was played (⋮ › History); it doesn't change. -->
     <string name="runs_delete_body">Its heard chapters are removed from this run. History is kept.</string>
-    <!-- Added when the current run is deleted. %1$s = the run before it, on its own ("Run 2025", runs_run_year_title). -->
-    <string name="runs_delete_made_current">%1$s becomes your current run again.</string>
+    <!-- Added when the current run is deleted. %1$s = the run before it, inside a sentence (runs_run_year): "You'll continue with run 2025." -->
+    <string name="runs_delete_made_current">You\'ll continue with %1$s.</string>
     <string name="runs_delete_confirm">Delete</string>
-    <!-- Snackbar with Undo. %1$s = the run on its own ("Run 2025", runs_run_year_title). -->
-    <string name="runs_deleted">%1$s deleted</string>
+    <!-- Snackbar with Undo. %1$s = the run inside a sentence (runs_run_year): "Deleted run 2025". -->
+    <string name="runs_deleted">Deleted %1$s</string>
 </resources>

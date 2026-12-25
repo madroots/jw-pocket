@@ -93,8 +93,8 @@
     <string name="runs_run_year_title">Lettura %1$s</string>
     <string name="runs_delete">Elimina lettura</string>
     <string name="runs_delete_title">Eliminare la lettura «%1$s»?</string>
-    <string name="runs_delete_body">I capitoli ascoltati vengono tolti da questa lettura. La cronologia resta.</string>
-    <string name="runs_delete_made_current">%1$s torna a essere la tua lettura attuale.</string>
+    <string name="runs_delete_body">I capitoli ascoltati vengono tolti da questa lettura. La cronologia viene conservata.</string>
+    <string name="runs_delete_made_current">Continuerai con la lettura «%1$s».</string>
     <string name="runs_delete_confirm">Elimina</string>
-    <string name="runs_deleted">%1$s eliminata</string>
+    <string name="runs_deleted">Lettura «%1$s» eliminata</string>
 </resources>

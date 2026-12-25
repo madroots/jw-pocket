@@ -100,8 +100,8 @@
     <string name="runs_run_year_title">Czytanie %1$s</string>
     <string name="runs_delete">Usuń czytanie</string>
     <string name="runs_delete_title">Usunąć czytanie „%1$s”?</string>
-    <string name="runs_delete_body">Wysłuchane rozdziały znikną z tego czytania. Historia zostanie.</string>
-    <string name="runs_delete_made_current">%1$s znów stanie się bieżącym.</string>
+    <string name="runs_delete_body">Wysłuchane rozdziały znikną z tego czytania. Historia zostanie zachowana.</string>
+    <string name="runs_delete_made_current">Będziesz kontynuować czytanie „%1$s”.</string>
     <string name="runs_delete_confirm">Usuń</string>
-    <string name="runs_deleted">Usunięto: %1$s</string>
+    <string name="runs_deleted">Usunięto czytanie „%1$s”</string>
 </resources>

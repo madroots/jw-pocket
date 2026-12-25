@@ -114,6 +114,7 @@ import app.jwpocket.phone.ui.LocalPocket
 import app.jwpocket.phone.ui.LocalSnackbar
 import app.jwpocket.phone.ui.RunView
 import app.jwpocket.phone.ui.theme.Pocket
+import kotlinx.coroutines.flow.first
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -610,25 +611,30 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
         }
     }
 
-    // The run may be gone meanwhile (an Undo of its start): then there is nothing to edit.
+    // The run may be gone meanwhile (an Undo of its start, a delete): then there is nothing to edit.
     editing?.let { id -> runs.runs.firstOrNull { it.id == id } }?.let { run ->
         EditRunDialog(
             runs, run,
             onSave = { name, color -> pocket.core.runs.edit(run.id, name, color); editing = null },
-            // The only run can't be deleted.
-            onDelete = if (runs.runs.size > 1) ({ editing = null; deleting = run.id }) else null,
+            // The only run can't be deleted. The confirm opens over this dialog: Cancel comes back to it as it was.
+            onDelete = if (runs.runs.size > 1) ({ deleting = run.id }) else null,
             onDismiss = { editing = null },
         )
     }
 
-    deleting?.let { id -> runs.runs.firstOrNull { it.id == id } }?.takeIf { runs.runs.size > 1 }?.let { run ->
-        val title = runTitle(run)
+    val toDelete = deleting?.let { id -> runs.runs.firstOrNull { it.id == id } }?.takeIf { runs.runs.size > 1 }
+    // Gone meanwhile, or now the only run: forget it, so the dialog doesn't come back later.
+    LaunchedEffect(runs) { if (deleting != null && runs !== RunsState.EMPTY && toDelete == null) deleting = null }
+    toDelete?.let { run ->
+        val label = runLabel(run)
         DeleteRunDialog(
-            run, label = runLabel(run),
-            madeCurrent = if (run.isCurrent) runs.runs.lastOrNull { it.id != run.id }?.let { runTitle(it) } else null,
+            run, label = label,
+            // The run current again (ReadingRunsRepository.delete picks it the same way: the newest other run).
+            madeCurrent = if (run.isCurrent) runs.runs.lastOrNull { it.id != run.id }?.let { runLabel(it) } else null,
             onDelete = {
                 deleting = null
-                deleteRun(run, title)
+                editing = null
+                deleteRun(run, label)
                 // The Undo snackbar shows under the sheet: close it.
                 onDismiss()
             },
@@ -647,7 +653,7 @@ private fun SectionTitle(text: String) {
 
 /**
  * A row of the Runs sheet: the run's colour (a check when it's the one shown), its name, dates and count,
- * and a pencil ([onEdit], read out as [editLabel]) to rename and recolour it.
+ * and a pencil ([onEdit], read out as [editLabel]) to rename, recolour or delete it.
  */
 @Composable
 private fun PickRow(
@@ -775,11 +781,13 @@ private fun EditRunDialog(runs: RunsState, run: ReadingRun, onSave: (name: Strin
                 Text(stringResource(R.string.runs_colour_this), style = MaterialTheme.typography.labelLarge, color = Pocket.TextSecondary, modifier = Modifier.padding(top = 16.dp, bottom = 6.dp))
                 Swatches(color, runs.runs.filter { it.id != run.id }.associate { it.color to it.name }) { color = it }
                 if (onDelete != null) {
-                    val danger = MaterialTheme.colorScheme.error
-                    TextButton(onClick = onDelete, modifier = Modifier.padding(top = 12.dp).offset(x = (-12).dp)) {
-                        Icon(Icons.Rounded.Delete, null, tint = danger, modifier = Modifier.size(20.dp))
+                    TextButton(
+                        onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.padding(top = 12.dp).offset(x = (-12).dp),
+                    ) {
+                        Icon(Icons.Rounded.Delete, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.runs_delete), color = danger)
+                        Text(stringResource(R.string.runs_delete))
                     }
                 }
             }
@@ -796,13 +804,13 @@ private fun EditRunDialog(runs: RunsState, run: ReadingRun, onSave: (name: Strin
 
 /**
  * "Delete run 2025?": its heard chapters go, History stays. [label] is the run inside a sentence (runLabel);
- * [madeCurrent] the run that becomes current again when the current run is deleted.
+ * [madeCurrent] the run that becomes current again when the current run is deleted (runLabel too).
  */
 @Composable
 private fun DeleteRunDialog(run: ReadingRun, label: String, madeCurrent: String?, onDelete: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.runs_delete_title, label)) },
+        title = { Text(stringResource(R.string.runs_delete_title, label), textAlign = TextAlign.Center) },
         text = {
             Text(
                 listOfNotNull(stringResource(R.string.runs_delete_body), madeCurrent?.let { stringResource(R.string.runs_delete_made_current, it) }).joinToString(" "),
@@ -810,7 +818,9 @@ private fun DeleteRunDialog(run: ReadingRun, label: String, madeCurrent: String?
             )
         },
         confirmButton = {
-            TextButton(onClick = onDelete) { Text(stringResource(R.string.runs_delete_confirm), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                Text(stringResource(R.string.runs_delete_confirm), fontWeight = FontWeight.Bold)
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Pocket.TextSecondary) } },
         icon = { Box(Modifier.size(28.dp).clip(CircleShape).background(runColor(run.color))) },
@@ -898,7 +908,7 @@ internal fun rememberRunStarter(runs: RunsState): (String, Int) -> Unit {
                     ?: context.getString(R.string.runs_started_first, name)
                 snack.show(message, context.getString(R.string.runs_undo)) {
                     snack.later {
-                        pocket.core.runs.undoStart(undo).await()
+                        if (!pocket.core.runs.undoStart(undo).await()) return@later
                         // Its name now (it may have been renamed meanwhile).
                         ending?.let { old ->
                             val name = pocket.core.runs.state.value.runs.firstOrNull { it.id == old.id }?.name ?: old.name
@@ -912,8 +922,8 @@ internal fun rememberRunStarter(runs: RunsState): (String, Int) -> Unit {
 }
 
 /**
- * Deletes a run ([title]: its name on its own, "Run 2025") with an Undo snackbar ("Run 2025 deleted").
- * Looking at the deleted run, or at the run that is current again, goes back to now.
+ * Deletes a run ([label]: the run inside a sentence, see runLabel) with an Undo snackbar ("Deleted run 2025").
+ * Looking at the deleted run, at the run that is current again, or at a year it emptied, goes back to now.
  */
 @Composable
 internal fun rememberRunDeleter(): (ReadingRun, String) -> Unit {
@@ -921,16 +931,19 @@ internal fun rememberRunDeleter(): (ReadingRun, String) -> Unit {
     val snack = LocalSnackbar.current
     val context = LocalContext.current
     return remember(pocket, snack) {
-        { run, title ->
+        { run, label ->
             val deleting = pocket.core.runs.delete(run.id)
             snack.later {
                 val deleted = deleting.await() ?: return@later
+                val runs = pocket.core.runs.state.first { state -> state.runs.none { it.id == deleted.runId } }
                 val view = pocket.runView.view
-                if (view is RunView.Run && (view.id == deleted.runId || view.id == deleted.madeCurrent)) pocket.runView.view = RunView.Current
-                snack.show(context.getString(R.string.runs_deleted, title), context.getString(R.string.runs_undo)) {
+                val emptied = view is RunView.Year && runs.yearHeard(view.year, TimeZone.getDefault()).isEmpty()
+                if (emptied || view is RunView.Run && (view.id == deleted.runId || view.id == deleted.madeCurrent)) pocket.runView.view = RunView.Current
+                snack.show(context.getString(R.string.runs_deleted, label), context.getString(R.string.runs_undo), long = true) {
                     snack.later {
-                        pocket.core.runs.undoDelete(deleted).await()
-                        if (deleted.madeCurrent != null) snack.show(context.getString(R.string.runs_back_to, run.name))
+                        if (pocket.core.runs.undoDelete(deleted).await() && deleted.madeCurrent != null) {
+                            snack.show(context.getString(R.string.runs_back_to, run.name))
+                        }
                     }
                 }
             }

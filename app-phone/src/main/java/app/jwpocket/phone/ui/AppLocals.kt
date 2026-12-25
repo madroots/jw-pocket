@@ -96,10 +96,14 @@ class PocketSnackbar(private val host: SnackbarHostState, private val scope: Cor
         }
     }
 
-    fun show(message: String, action: String? = null, onAction: () -> Unit = {}) {
+    /** [long]: for undoing something bigger (a deleted run), where 4 seconds is short. */
+    fun show(message: String, action: String? = null, long: Boolean = false, onAction: () -> Unit = {}) {
         scope.launch {
             host.currentSnackbarData?.dismiss()
-            val result = host.showSnackbar(message, actionLabel = action, withDismissAction = false, duration = SnackbarDuration.Short)
+            val result = host.showSnackbar(
+                message, actionLabel = action, withDismissAction = false,
+                duration = if (long) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
             if (result == SnackbarResult.ActionPerformed) onAction()
         }
     }
