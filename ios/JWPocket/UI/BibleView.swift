@@ -191,16 +191,16 @@ struct BibleLanguageSheet: View {
 
         return NavigationStack {
             List {
-                Section {
+                SwiftUI.Section {
                     Text(t("bible_language_note")).font(.pBody).foregroundStyle(c.textSecondary).listRowBackground(c.surface)
                 }
                 if q.isEmpty {
                     if let lang = bible(current) { row(lang, selected: true) }
                     if !mostUsed.isEmpty {
-                        Section(t("language_most_used")) { ForEach(mostUsed) { row($0, selected: false) } }
+                        SwiftUI.Section(t("language_most_used")) { ForEach(mostUsed) { row($0, selected: false) } }
                     }
                 }
-                Section(q.isEmpty ? t("language_all") : "") {
+                SwiftUI.Section(q.isEmpty ? t("language_all") : "") {
                     ForEach(found) { row($0, selected: $0.code == current) }
                 }
             }
@@ -453,7 +453,7 @@ struct BibleBookView: View {
         let current = runs.current
         let heard = runs.currentHeard.contains(chapter.key)
         Text(status(heard, current, state))
-        Section(t("runs_heard_section")) {
+        SwiftUI.Section(t("runs_heard_section")) {
             let history = runs.history(chapter.key)
             if history.isEmpty { Text(t("runs_not_heard_any")) }
             ForEach(history, id: \.0.id) { item in
