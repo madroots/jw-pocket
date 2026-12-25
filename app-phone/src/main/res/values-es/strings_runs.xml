@@ -91,4 +91,10 @@
     </plurals>
     <string name="runs_back_to_now">Volver al presente</string>
     <string name="runs_run_year_title">Lectura %1$s</string>
+    <string name="runs_delete">Eliminar lectura</string>
+    <string name="runs_delete_title">¿Eliminar la lectura «%1$s»?</string>
+    <string name="runs_delete_body">Sus capítulos escuchados se quitan de esta lectura. El historial se conserva.</string>
+    <string name="runs_delete_made_current">%1$s vuelve a ser tu lectura actual.</string>
+    <string name="runs_delete_confirm">Eliminar</string>
+    <string name="runs_deleted">%1$s eliminada</string>
 </resources>

@@ -63,6 +63,9 @@ interface RunDao {
     @Query("SELECT * FROM reading_run WHERE id = :id")
     suspend fun run(id: Long): RunEntity?
 
+    @Query("SELECT * FROM reading_run")
+    suspend fun runs(): List<RunEntity>
+
     @Query("SELECT name FROM reading_run")
     suspend fun names(): List<String>
 

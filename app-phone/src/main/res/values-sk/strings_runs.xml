@@ -98,4 +98,10 @@
     </plurals>
     <string name="runs_back_to_now">Späť do súčasnosti</string>
     <string name="runs_run_year_title">Čítanie %1$s</string>
+    <string name="runs_delete">Odstrániť čítanie</string>
+    <string name="runs_delete_title">Odstrániť čítanie „%1$s“?</string>
+    <string name="runs_delete_body">Vypočuté kapitoly z tohto čítania zmiznú. História zostane.</string>
+    <string name="runs_delete_made_current">%1$s sa znova stane aktuálnym.</string>
+    <string name="runs_delete_confirm">Odstrániť</string>
+    <string name="runs_deleted">Odstránené: %1$s</string>
 </resources>

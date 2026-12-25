@@ -134,4 +134,15 @@
         <item quantity="one">%2$d chapters in %1$d day · %3$s – %4$s</item>
         <item quantity="other">%2$d chapters in %1$d days · %3$s – %4$s</item>
     </plurals>
+    <!-- Delete run, in the Edit run dialog (the only run can't be deleted), and its confirmation. -->
+    <string name="runs_delete">Delete run</string>
+    <!-- %1$s = the run inside a sentence (runs_run_year): "Delete run 2025?". -->
+    <string name="runs_delete_title">Delete %1$s?</string>
+    <!-- "History" is the list of what was played (⋮ › History); it doesn't change. -->
+    <string name="runs_delete_body">Its heard chapters are removed from this run. History is kept.</string>
+    <!-- Added when the current run is deleted. %1$s = the run before it, on its own ("Run 2025", runs_run_year_title). -->
+    <string name="runs_delete_made_current">%1$s becomes your current run again.</string>
+    <string name="runs_delete_confirm">Delete</string>
+    <!-- Snackbar with Undo. %1$s = the run on its own ("Run 2025", runs_run_year_title). -->
+    <string name="runs_deleted">%1$s deleted</string>
 </resources>

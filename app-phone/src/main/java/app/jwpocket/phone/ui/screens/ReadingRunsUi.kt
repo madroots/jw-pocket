@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material3.AlertDialog
@@ -525,7 +527,7 @@ private val ON_RUN_COLOR = Color(0xFF14161B)
 /**
  * ⋮ › Runs: Now, the runs before it and the calendar years (a tap looks back at it:
  * the screens show what was heard then), and "Archive this run and start a new one".
- * Each run's pencil renames and recolours it; looking back changes nothing.
+ * Each run's pencil renames, recolours or deletes it; looking back changes nothing.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -535,6 +537,8 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
     val years = remember(runs) { runs.years(zone).reversed().map { it to runs.yearHeard(it, zone).size } }
     val format = rememberDateFormat("dMMMyyyy")
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
+    val deleteRun = rememberRunDeleter()
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Pocket.Surface) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 20.dp).selectableGroup()) {
@@ -611,7 +615,24 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
         EditRunDialog(
             runs, run,
             onSave = { name, color -> pocket.core.runs.edit(run.id, name, color); editing = null },
+            // The only run can't be deleted.
+            onDelete = if (runs.runs.size > 1) ({ editing = null; deleting = run.id }) else null,
             onDismiss = { editing = null },
+        )
+    }
+
+    deleting?.let { id -> runs.runs.firstOrNull { it.id == id } }?.takeIf { runs.runs.size > 1 }?.let { run ->
+        val title = runTitle(run)
+        DeleteRunDialog(
+            run, label = runLabel(run),
+            madeCurrent = if (run.isCurrent) runs.runs.lastOrNull { it.id != run.id }?.let { runTitle(it) } else null,
+            onDelete = {
+                deleting = null
+                deleteRun(run, title)
+                // The Undo snackbar shows under the sheet: close it.
+                onDismiss()
+            },
+            onDismiss = { deleting = null },
         )
     }
 }
@@ -735,9 +756,12 @@ internal fun NewRunDialog(runs: RunsState, onStart: (name: String, color: Int) -
     )
 }
 
-/** The pencil on a run in the Runs sheet: its name and colour, in the app's own colours like the New run dialog. */
+/**
+ * The pencil on a run in the Runs sheet: its name and colour, in the app's own colours like the New run dialog,
+ * and Delete run ([onDelete]; null for the only run).
+ */
 @Composable
-private fun EditRunDialog(runs: RunsState, run: ReadingRun, onSave: (name: String, color: Int) -> Unit, onDismiss: () -> Unit) {
+private fun EditRunDialog(runs: RunsState, run: ReadingRun, onSave: (name: String, color: Int) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
     var name by rememberSaveable(run.id) { mutableStateOf(run.name) }
     var color by rememberSaveable(run.id) { mutableIntStateOf(run.color) }
     // An empty name keeps the old one.
@@ -750,6 +774,14 @@ private fun EditRunDialog(runs: RunsState, run: ReadingRun, onSave: (name: Strin
                 RunNameField(name, onChange = { name = it }, onDone = save)
                 Text(stringResource(R.string.runs_colour_this), style = MaterialTheme.typography.labelLarge, color = Pocket.TextSecondary, modifier = Modifier.padding(top = 16.dp, bottom = 6.dp))
                 Swatches(color, runs.runs.filter { it.id != run.id }.associate { it.color to it.name }) { color = it }
+                if (onDelete != null) {
+                    val danger = MaterialTheme.colorScheme.error
+                    TextButton(onClick = onDelete, modifier = Modifier.padding(top = 12.dp).offset(x = (-12).dp)) {
+                        Icon(Icons.Rounded.Delete, null, tint = danger, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.runs_delete), color = danger)
+                    }
+                }
             }
         },
         confirmButton = {
@@ -758,6 +790,30 @@ private fun EditRunDialog(runs: RunsState, run: ReadingRun, onSave: (name: Strin
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Pocket.TextSecondary) } },
+        containerColor = Pocket.SurfaceHigh,
+    )
+}
+
+/**
+ * "Delete run 2025?": its heard chapters go, History stays. [label] is the run inside a sentence (runLabel);
+ * [madeCurrent] the run that becomes current again when the current run is deleted.
+ */
+@Composable
+private fun DeleteRunDialog(run: ReadingRun, label: String, madeCurrent: String?, onDelete: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.runs_delete_title, label)) },
+        text = {
+            Text(
+                listOfNotNull(stringResource(R.string.runs_delete_body), madeCurrent?.let { stringResource(R.string.runs_delete_made_current, it) }).joinToString(" "),
+                style = MaterialTheme.typography.bodyMedium, color = Pocket.TextSecondary,
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDelete) { Text(stringResource(R.string.runs_delete_confirm), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Pocket.TextSecondary) } },
+        icon = { Box(Modifier.size(28.dp).clip(CircleShape).background(runColor(run.color))) },
         containerColor = Pocket.SurfaceHigh,
     )
 }
@@ -848,6 +904,33 @@ internal fun rememberRunStarter(runs: RunsState): (String, Int) -> Unit {
                             val name = pocket.core.runs.state.value.runs.firstOrNull { it.id == old.id }?.name ?: old.name
                             snack.show(context.getString(R.string.runs_back_to, name))
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Deletes a run ([title]: its name on its own, "Run 2025") with an Undo snackbar ("Run 2025 deleted").
+ * Looking at the deleted run, or at the run that is current again, goes back to now.
+ */
+@Composable
+internal fun rememberRunDeleter(): (ReadingRun, String) -> Unit {
+    val pocket = LocalPocket.current
+    val snack = LocalSnackbar.current
+    val context = LocalContext.current
+    return remember(pocket, snack) {
+        { run, title ->
+            val deleting = pocket.core.runs.delete(run.id)
+            snack.later {
+                val deleted = deleting.await() ?: return@later
+                val view = pocket.runView.view
+                if (view is RunView.Run && (view.id == deleted.runId || view.id == deleted.madeCurrent)) pocket.runView.view = RunView.Current
+                snack.show(context.getString(R.string.runs_deleted, title), context.getString(R.string.runs_undo)) {
+                    snack.later {
+                        pocket.core.runs.undoDelete(deleted).await()
+                        if (deleted.madeCurrent != null) snack.show(context.getString(R.string.runs_back_to, run.name))
                     }
                 }
             }

@@ -197,6 +197,106 @@ class ReadingRunsRepositoryTest {
         assertNull(state.current!!.endedAt)
     }
 
+    private suspend fun historyNow(): List<HistoryEntry> = withTimeout(20_000) { history.entries.first { it != null }!! }
+
+    @Test
+    fun deletingAPastRunKeepsHistoryAndUndoBringsItBackWithItsChapters() = runBlocking {
+        val genesis1 = Video(naturalKey = "${Video.BIBLE_PREFIX}E:1:1", title = "Genesis 1", duration = 300.0)
+        progress.save(genesis1, 299_000, 300_000)
+        history.record(genesis1, 299_000, 300_000, finished = true, at = JAN_2_2026)
+        runs.record(chapter("E", 1, 2), heardAt = null).await()
+        val old = until { it.count(it.current?.id ?: -1) == 2 }.current!!
+        runs.edit(old.id, "My first run", color = 3).await()
+        clock = JAN_3_2026
+        runs.startRun("2027", color = 1).await()
+        runs.record(chapter("E", 2, 1), heardAt = JAN_3_2026).await()
+        var state = until { it.current?.id != old.id && it.currentHeard.isNotEmpty() }
+        val now = state.current!!
+        val before = state.runs.first { it.id == old.id }
+        val oldMarks = state.marks(old.id)
+        val logged = withTimeout(20_000) { history.entries.first { !it.isNullOrEmpty() }!! }
+
+        val deleted = runs.delete(old.id).await()!!
+        assertNull(deleted.madeCurrent)
+        state = until { it.runs.size == 1 }
+        assertEquals(now.id, state.current!!.id)
+        assertEquals(setOf(RunKey.of(2, 1)), state.currentHeard)
+        assertEquals(logged, historyNow())
+
+        runs.undoDelete(deleted).await()
+        state = until { it.runs.size == 2 }
+        assertEquals(before, state.runs.first { it.id == old.id })
+        assertEquals("My first run", before.name)
+        assertEquals(3, before.color)
+        assertEquals(oldMarks, state.marks(old.id))
+        assertEquals(now.id, state.current!!.id)
+        // A second Undo changes nothing.
+        runs.undoDelete(deleted).await()
+        assertEquals(logged, historyNow())
+    }
+
+    @Test
+    fun deletingTheCurrentRunMakesThePreviousOneCurrentAndUndoMovesChaptersHeardMeanwhile() = runBlocking {
+        runs.record(chapter("E", 1, 1), heardAt = JAN_2_2026).await()
+        runs.record(chapter("E", 1, 2), heardAt = null).await()
+        val old = until { it.count(it.current?.id ?: -1) == 2 }.current!!
+        clock = JAN_3_2026
+        runs.startRun("2027", color = 1).await()
+        runs.record(chapter("V", 1, 1), heardAt = JAN_3_2026).await()
+        var state = until { it.current?.id != old.id && it.currentHeard.isNotEmpty() }
+        val now = state.current!!
+        val nowMarks = state.marks(now.id)
+        history.record(Video(naturalKey = "${Video.BIBLE_PREFIX}V:1:1", title = "Genezis 1", duration = 300.0), 300_000, 300_000, finished = true, at = JAN_3_2026)
+        val logged = withTimeout(20_000) { history.entries.first { !it.isNullOrEmpty() }!! }
+
+        val deleted = runs.delete(now.id).await()!!
+        assertEquals(old.id, deleted.madeCurrent)
+        state = until { it.current?.id == old.id }
+        assertEquals(1, state.runs.size)
+        assertNull(state.current!!.endedAt)
+        assertEquals(setOf(RunKey.of(1, 1), RunKey.of(1, 2)), state.currentHeard)
+        assertEquals(logged, historyNow())
+
+        // While the Undo snackbar shows: heard in the run that is current again, which is renamed too.
+        runs.record(chapter("E", 3, 1), heardAt = JAN_3_2026).await()
+        runs.record(chapter("E", 1, 2), heardAt = JAN_3_2026).await()
+        runs.edit(old.id, "Renamed", color = 4).await()
+        until { it.current?.name == "Renamed" && it.currentHeard.size == 3 }
+
+        runs.undoDelete(deleted).await()
+        state = until { it.current?.id == now.id }
+        assertEquals(listOf(old.id, now.id), state.runs.map { it.id })
+        assertEquals("2027", state.current!!.name)
+        assertEquals(1, state.current!!.color)
+        val back = state.runs.first { it.id == old.id }
+        assertEquals("Renamed", back.name)
+        assertEquals(JAN_3_2026, back.endedAt)
+        // The run that was current again is as it was; what was heard meanwhile counts in the restored run.
+        assertEquals(mapOf(RunKey.of(1, 1) to RunMark(JAN_2_2026, "E"), RunKey.of(1, 2) to RunMark(null, "E")), state.marks(old.id))
+        assertEquals(nowMarks + mapOf(RunKey.of(3, 1) to RunMark(JAN_3_2026, "E"), RunKey.of(1, 2) to RunMark(JAN_3_2026, "E")), state.marks(now.id))
+        assertEquals(logged, historyNow())
+    }
+
+    @Test
+    fun theOnlyRunCantBeDeleted() = runBlocking {
+        runs.record(chapter("E", 1, 1), heardAt = JAN_2_2026).await()
+        val only = until { it.currentHeard.isNotEmpty() }.current!!
+        assertNull(runs.delete(only.id).await())
+        assertNull(runs.delete(9_999).await())
+        // Started and the old one deleted, the new one is now the only run.
+        val started = runs.startRun("2027", color = 1).await()
+        val deleted = runs.delete(only.id).await()!!
+        val state = until { it.runs.size == 1 && it.current?.id != only.id }
+        assertNull(runs.delete(state.current!!.id).await())
+        // Its chapter went with it.
+        assertEquals(emptyList<Pair<ReadingRun, RunMark>>(), state.history(RunKey.of(1, 1)))
+        // Undo of the start now has nothing to go back to: the new run stays.
+        runs.undoStart(started).await()
+        assertEquals(listOf(state.current!!.id), db.runs().runs().map { it.id })
+        runs.undoDelete(deleted).await()
+        assertEquals(2, until { it.runs.size == 2 }.runs.size)
+    }
+
     @Test
     fun unmarkingCanBeUndone() = runBlocking {
         runs.record(chapter("E", 1, 1), heardAt = JAN_2_2026).await()

@@ -84,4 +84,10 @@
     </plurals>
     <string name="runs_back_to_now">Terug naar nu</string>
     <string name="runs_run_year_title">Ronde %1$s</string>
+    <string name="runs_delete">Ronde verwijderen</string>
+    <string name="runs_delete_title">Wil je %1$s verwijderen?</string>
+    <string name="runs_delete_body">De beluisterde hoofdstukken worden uit deze ronde gehaald. Geschiedenis blijft bewaard.</string>
+    <string name="runs_delete_made_current">%1$s wordt weer je huidige ronde.</string>
+    <string name="runs_delete_confirm">Verwijderen</string>
+    <string name="runs_deleted">%1$s verwijderd</string>
 </resources>

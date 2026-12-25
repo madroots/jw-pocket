@@ -19,6 +19,22 @@ import java.util.TimeZone
 class StartedRun internal constructor(internal val runId: Long, internal val previous: RunEntity?)
 
 /**
+ * What [ReadingRunsRepository.delete] removed, to undo it: the run and its chapters, and, when it was
+ * the current run, the run made current instead ([previous], with its chapters as they were then).
+ */
+class DeletedRun internal constructor(
+    internal val run: RunEntity,
+    internal val chapters: List<RunChapterEntity>,
+    internal val previous: RunEntity?,
+    internal val previousChapters: List<RunChapterEntity>,
+) {
+    val runId: Long get() = run.id
+
+    /** The run that is current again because the current run was deleted; null when a past run was deleted. */
+    val madeCurrent: Long? get() = previous?.id
+}
+
+/**
  * Reading runs: each run counts every Bible chapter once, whatever the language.
  * Runs are started by hand; the very first one is made when the first chapter is heard.
  * Writes run in the app's scope (they finish even if the screen closes) and one at a time.
@@ -105,6 +121,8 @@ class ReadingRunsRepository(
      */
     fun undoStart(started: StartedRun): Deferred<Unit> = write {
         val previous = started.previous
+        // The run before was deleted meanwhile: there is nothing to go back to, the new run stays.
+        if (previous != null && dao.run(previous.id) == null) return@write
         if (previous == null) {
             // The first run: chapters heard in it meanwhile would count nowhere, so it stays.
             if (dao.chapters(started.runId).isNotEmpty()) return@write
@@ -122,5 +140,50 @@ class ReadingRunsRepository(
     fun edit(runId: Long, name: String, color: Int): Deferred<Unit> = write {
         val run = dao.run(runId) ?: return@write
         dao.updateRun(run.copy(name = name.trim().take(RunNames.MAX_LENGTH).ifEmpty { run.name }, color = RunColors.valid(color)))
+    }
+
+    /**
+     * Deletes [runId] with its heard chapters; History (a table of its own) stays. The only run
+     * can't be deleted (null). Deleting the current run makes the most recent earlier run current again.
+     */
+    fun delete(runId: Long): Deferred<DeletedRun?> = write {
+        val run = dao.run(runId) ?: return@write null
+        val others = dao.runs().filter { it.id != runId }
+        if (others.isEmpty()) return@write null
+        val previous = if (run.endedAt == null) others.maxWith(compareBy<RunEntity>({ it.startedAt }, { it.id })) else null
+        val deleted = DeletedRun(run, dao.chapters(runId), previous, previous?.let { dao.chapters(it.id) }.orEmpty())
+        previous?.let { dao.updateRun(it.copy(endedAt = null)) }
+        dao.deleteChapters(runId)
+        dao.deleteRun(runId)
+        deleted
+    }
+
+    /**
+     * Back to before [deleted]: the run returns with its name, colour and chapters. A deleted current run
+     * is current again, and chapters heard meanwhile (they counted in the run made current) count in it.
+     * Does nothing when it is back already, or when the current run changed meanwhile (a run was started).
+     */
+    fun undoDelete(deleted: DeletedRun): Deferred<Unit> = write {
+        if (dao.run(deleted.run.id) != null) return@write
+        val previous = deleted.previous
+        val meanwhile = if (previous != null) {
+            val now = dao.current()
+            if (now?.id != previous.id) return@write
+            // Ended again, as it is now: a rename or recolour made meanwhile stays.
+            dao.updateRun(now.copy(endedAt = previous.endedAt))
+            val before = deleted.previousChapters.associateBy { RunKey.of(it.book, it.chapter) }
+            dao.chapters(previous.id).filter { it != before[RunKey.of(it.book, it.chapter)] }.onEach { row ->
+                before[RunKey.of(row.book, row.chapter)]?.let { dao.putChapters(listOf(it)) } ?: dao.deleteChapter(previous.id, row.book, row.chapter)
+            }
+        } else emptyList()
+        dao.insertRun(deleted.run)
+        val chapters = deleted.chapters.associateByTo(HashMap()) { RunKey.of(it.book, it.chapter) }
+        meanwhile.forEach { row ->
+            val key = RunKey.of(row.book, row.chapter)
+            RunMark.merge(chapters[key]?.let { RunMark(it.heardAt, it.language) }, row.heardAt, row.language)?.let { mark ->
+                chapters[key] = RunChapterEntity(deleted.run.id, row.book, row.chapter, mark.heardAt, mark.language)
+            }
+        }
+        dao.putChapters(chapters.values.toList())
     }
 }

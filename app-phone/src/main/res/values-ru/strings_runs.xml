@@ -99,4 +99,10 @@
     </plurals>
     <string name="runs_back_to_now">Вернуться в настоящее</string>
     <string name="runs_run_year_title">Чтение %1$s</string>
+    <string name="runs_delete">Удалить чтение</string>
+    <string name="runs_delete_title">Удалить чтение «%1$s»?</string>
+    <string name="runs_delete_body">Прослушанные главы будут убраны из этого чтения. История сохранится.</string>
+    <string name="runs_delete_made_current">%1$s снова станет текущим.</string>
+    <string name="runs_delete_confirm">Удалить</string>
+    <string name="runs_deleted">Удалено: %1$s</string>
 </resources>
