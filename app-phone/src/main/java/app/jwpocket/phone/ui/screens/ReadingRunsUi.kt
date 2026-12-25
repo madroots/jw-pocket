@@ -641,7 +641,8 @@ private fun PickRowContent(color: Color, title: String, tag: String?, detail: St
                     modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(6.dp)).background(Pocket.SurfaceHighest).padding(horizontal = 7.dp, vertical = 3.dp),
                 )
             }
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Long dates (German, Hungarian) take a second line next to the pencil rather than losing the count.
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Pocket.TextSecondary, modifier = Modifier.padding(start = 8.dp))
     }
