@@ -49,7 +49,6 @@ data class ReadingRun(
     val color: Int,
     val startedAt: Long,
     val endedAt: Long?,
-    val showPrevious: Boolean,
 ) {
     val isCurrent: Boolean get() = endedAt == null
 }
@@ -70,7 +69,7 @@ data class RunMark(val heardAt: Long?, val language: String) {
     }
 }
 
-/** Every run and what was heard in each: the Bible tab, the Reading runs sheet and the chapter info read it. */
+/** Every run and what was heard in each: the Bible tab, the Runs sheet and the chapter info read it. */
 class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, RunMark>>) {
 
     /** Oldest first. */
@@ -78,9 +77,6 @@ class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, Ru
 
     /** The run chapters count toward now; null before the first chapter is ever heard. */
     val current: ReadingRun? = this.runs.lastOrNull { it.isCurrent }
-
-    /** The run before the current one. */
-    val previous: ReadingRun? = current?.let { c -> this.runs.getOrNull(this.runs.indexOf(c) - 1) }
 
     /** Ended runs, newest first. */
     val past: List<ReadingRun> get() = runs.filter { !it.isCurrent }.reversed()
@@ -97,12 +93,6 @@ class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, Ru
     /** When the last dated chapter of [runId] was heard; null if none has a date. */
     fun lastHeardAt(runId: Long): Long? = marks(runId).values.mapNotNull { it.heardAt }.maxOrNull()
 
-    /**
-     * The run whose chapters show as a faint stripe: the previous one, when the current
-     * run asks for it. Not after a complete run: every chapter would be striped, which says nothing.
-     */
-    val stripeRun: ReadingRun? = previous?.takeIf { current?.showPrevious == true && !isComplete(it.id) }
-
     /** Chapters heard (with a date) in [runId] since [sinceMs]. */
     fun heardSince(runId: Long, sinceMs: Long): Int = marks(runId).values.count { (it.heardAt ?: Long.MIN_VALUE) >= sinceMs }
 
@@ -110,6 +100,18 @@ class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, Ru
     fun years(zone: TimeZone): List<Int> {
         val calendar = Calendar.getInstance(zone)
         return marks.values.flatMap { it.values }.mapNotNullTo(HashSet()) { mark -> mark.heardAt?.let { yearOf(it, calendar) } }.sorted()
+    }
+
+    /** Days of calendar [year] on which a chapter was heard (with a date), in any run. */
+    fun yearDays(year: Int, zone: TimeZone): Int {
+        val calendar = Calendar.getInstance(zone)
+        val days = HashSet<Int>()
+        marks.values.forEach { run ->
+            run.values.forEach { mark ->
+                if (mark.heardAt != null && yearOf(mark.heardAt, calendar) == year) days += calendar.get(Calendar.DAY_OF_YEAR)
+            }
+        }
+        return days.size
     }
 
     /** Chapters heard in calendar [year] in any run, each once. Chapters marked by hand have no date and aren't in any year. */
@@ -156,7 +158,7 @@ class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, Ru
     }
 }
 
-internal fun RunEntity.toRun() = ReadingRun(id, name, RunColors.valid(color), startedAt, endedAt, showPrevious)
+internal fun RunEntity.toRun() = ReadingRun(id, name, RunColors.valid(color), startedAt, endedAt)
 
 object RunNames {
     /** Names are short: they sit next to counts and in the look-back bar. */

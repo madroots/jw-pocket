@@ -210,7 +210,7 @@ fun TvFavorites() {
 @Composable
 fun TvHistory() {
     val tv = LocalTv.current
-    val history by remember { tv.core.progress.history }.collectAsState(emptyList())
+    val history by remember { tv.core.progress.recent }.collectAsState(emptyList())
     val watched = stringResource(R.string.common_watched)
     TvVideoGrid(stringResource(R.string.nav_history), null, history.map { it.video }, stringResource(R.string.history_empty)) { v ->
         history.firstOrNull { it.video.id == v.id }?.let { if (it.finished) watched else null }

@@ -1,0 +1,113 @@
+package app.jwpocket.core.data
+
+import androidx.room.Room
+import androidx.room.withTransaction
+import androidx.test.core.app.ApplicationProvider
+import app.jwpocket.core.data.db.PocketDatabase
+import app.jwpocket.core.model.Video
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.util.TimeZone
+
+/** History on a real (in-memory) database: one entry per thing a day, kept, and separate from resume points and runs. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class HistoryRepositoryTest {
+
+    private val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), PocketDatabase::class.java).build()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val utc = TimeZone.getTimeZone("UTC")
+    private val runs = ReadingRunsRepository(db.runs(), scope, transaction = { block -> db.withTransaction { block() } }, zone = { utc })
+    private val history = HistoryRepository(db.history(), scope, zone = { utc })
+    private val progress = ProgressRepository(db.progress(), runs, history, scope)
+
+    private val video = Video(naturalKey = "pub-x_E_1_VIDEO", title = "A video", duration = 600.0)
+    private val genesis1 = Video(naturalKey = "${Video.BIBLE_PREFIX}E:1:1", title = "Genesis 1", duration = 300.0)
+
+    @After
+    fun close() {
+        scope.cancel()
+        db.close()
+    }
+
+    private suspend fun until(condition: (List<HistoryEntry>) -> Boolean): List<HistoryEntry> = withTimeout(5_000) { history.entries.first(condition) }
+
+    @Test
+    fun oneEntryPerThingADayWithWhereItStoppedThatDay() = runBlocking {
+        history.record(video, 60_000, 600_000, finished = false, at = DEC_24_2026_10H)
+        history.record(video, 120_000, 600_000, finished = false, at = DEC_24_2026_11H)
+        var entries = until { it.firstOrNull()?.state?.positionMs == 120_000L }
+        assertEquals(1, entries.size)
+        assertEquals(20261224, entries.single().day)
+
+        // The next day is a new entry; the day before stays as it was.
+        history.record(video, 300_000, 600_000, finished = false, at = DEC_25_2026_9H)
+        entries = until { it.size == 2 }
+        assertEquals(listOf(20261225 to 300_000L, 20261224 to 120_000L), entries.map { it.day to it.state.positionMs })
+    }
+
+    @Test
+    fun playedToTheEndStaysForTheDay() = runBlocking {
+        history.record(video, 600_000, 600_000, finished = true, at = DEC_24_2026_10H)
+        until { it.singleOrNull()?.state?.finished == true }
+        // The start heard again the same day: still "played to the end", and newest first.
+        history.record(video, 30_000, 600_000, finished = false, at = DEC_24_2026_11H)
+        val entry = until { it.singleOrNull()?.state?.updatedAt == DEC_24_2026_11H }.single()
+        assertEquals(true, entry.state.finished)
+    }
+
+    @Test
+    fun whatThePlayerSavesGoesIntoHistoryHearingsAgainIncluded(): Unit = runBlocking {
+        // Under 5 s: nothing worth keeping.
+        progress.save(video, 3_000, 600_000)
+        progress.save(video, 90_000, 600_000)
+        until { it.singleOrNull()?.state?.positionMs == 90_000L }
+
+        progress.save(genesis1, 299_000, 300_000)
+        withTimeout(5_000) { runs.state.first { it.currentHeard.isNotEmpty() } }
+        withTimeout(5_000) { progress.states.first { it[genesis1.id]?.finished == true } }
+        until { it.size == 2 }
+        history.clear()
+        until { it.isEmpty() }
+        // Heard again in the same run: the run and the resume point don't change, but History has it.
+        progress.save(genesis1, 299_000, 300_000)
+        assertEquals(genesis1.id, until { it.isNotEmpty() }.single().video.id)
+    }
+
+    @Test
+    fun clearingHistoryKeepsResumePointsAndRuns(): Unit = runBlocking {
+        progress.save(video, 90_000, 600_000)
+        progress.save(genesis1, 299_000, 300_000)
+        until { it.size == 2 }
+        withTimeout(5_000) { runs.state.first { it.currentHeard.isNotEmpty() } }
+        history.clear()
+        until { it.isEmpty() }
+        assertEquals(90_000L, progress.resumePositionMs(video.id))
+        assertEquals(setOf(RunKey.of(1, 1)), runs.state.value.currentHeard)
+
+        // Removing one thing takes it out of every day.
+        history.record(video, 10_000, 600_000, finished = false, at = DEC_24_2026_10H)
+        history.record(video, 20_000, 600_000, finished = false, at = DEC_25_2026_9H)
+        history.record(genesis1, 20_000, 300_000, finished = false, at = DEC_25_2026_9H)
+        until { it.size == 3 }
+        history.remove(video.id)
+        assertEquals(listOf(genesis1.id), until { it.size == 1 }.map { it.video.id })
+    }
+
+    private companion object {
+        const val DEC_24_2026_10H = 1798106400000L
+        const val DEC_24_2026_11H = 1798110000000L
+        const val DEC_25_2026_9H = 1798189200000L
+    }
+}

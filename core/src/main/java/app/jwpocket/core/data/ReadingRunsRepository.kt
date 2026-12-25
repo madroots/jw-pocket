@@ -18,9 +18,6 @@ import java.util.TimeZone
 /** What [ReadingRunsRepository.startRun] changed, to undo it. */
 class StartedRun internal constructor(internal val runId: Long, internal val previous: RunEntity?)
 
-/** A deleted run (or the cleared current run) with its chapters, to put back. */
-class DeletedRun internal constructor(internal val run: RunEntity, internal val chapters: List<RunChapterEntity>)
-
 /**
  * Reading runs: each run counts every Bible chapter once, whatever the language.
  * Runs are started by hand; the very first one is made when the first chapter is heard.
@@ -59,7 +56,7 @@ class ReadingRunsRepository(
         color = RunColors.FIRST,
         startedAt = now(),
         endedAt = null,
-        showPrevious = true,
+        showPrevious = false,
     ).let { it.copy(id = dao.insertRun(it)) }
 
     /**
@@ -93,12 +90,12 @@ class ReadingRunsRepository(
     }
 
     /** Ends the current run and starts [name] in [color]: its counter starts at 0. */
-    fun startRun(name: String, color: Int, showPrevious: Boolean): Deferred<StartedRun> = write {
+    fun startRun(name: String, color: Int): Deferred<StartedRun> = write {
         val previous = dao.current()
         val at = now()
         if (previous != null) dao.updateRun(previous.copy(endedAt = at))
         val clean = name.trim().take(RunNames.MAX_LENGTH).ifEmpty { RunNames.default(RunsState.yearOf(at, zone()), dao.names()) }
-        val id = dao.insertRun(RunEntity(name = clean, color = RunColors.valid(color), startedAt = at, endedAt = null, showPrevious = showPrevious))
+        val id = dao.insertRun(RunEntity(name = clean, color = RunColors.valid(color), startedAt = at, endedAt = null, showPrevious = false))
         StartedRun(id, previous)
     }
 
@@ -118,31 +115,5 @@ class ReadingRunsRepository(
         dao.deleteChapters(started.runId)
         dao.deleteRun(started.runId)
         started.previous?.let { dao.updateRun(it) }
-    }
-
-    fun rename(runId: Long, name: String): Deferred<Unit> = write {
-        val clean = name.trim().take(RunNames.MAX_LENGTH)
-        if (clean.isNotEmpty()) dao.run(runId)?.let { dao.updateRun(it.copy(name = clean)) }
-    }
-
-    fun recolor(runId: Long, color: Int): Deferred<Unit> = write {
-        dao.run(runId)?.let { dao.updateRun(it.copy(color = RunColors.valid(color))) }
-    }
-
-    /**
-     * Deletes a past run with its chapters. The current run is cleared instead (its
-     * counter starts again at 0, from today), so chapters always have a run to count in.
-     */
-    fun delete(runId: Long): Deferred<DeletedRun?> = write {
-        val run = dao.run(runId) ?: return@write null
-        val deleted = DeletedRun(run, dao.chapters(runId))
-        dao.deleteChapters(runId)
-        if (run.endedAt == null) dao.updateRun(run.copy(startedAt = now())) else dao.deleteRun(runId)
-        deleted
-    }
-
-    fun restore(deleted: DeletedRun): Deferred<Unit> = write {
-        dao.restoreRun(deleted.run)
-        dao.putChapters(deleted.chapters)
     }
 }

@@ -25,6 +25,8 @@ data class Settings(
     val languageUses: List<LanguageUse> = emptyList(),
     /** Language of the Bible tab and its reading; null = follow the video language, else a language picked (kept). */
     val bibleLanguage: String? = null,
+    /** Bible languages read before the current one, most recent first (the Bible tab's language list puts them on top). */
+    val bibleRecent: List<String> = emptyList(),
     val subtitleScale: Float = 1f,
     /** Keep playing (as audio) when the app goes to the background or the screen locks. */
     val backgroundPlayback: Boolean = true,
@@ -98,8 +100,11 @@ class SettingsRepository(context: Context) {
      */
     fun setLanguage(code: String, name: String) = update { it.copy(languageCode = code, languageName = name) }
 
-    /** null = follow the video language. */
-    fun setBibleLanguage(code: String?) = update { it.copy(bibleLanguage = code) }
+    /** The Bible is read in [code] from now on; the language it was read in so far goes first in [Settings.bibleRecent]. */
+    fun setBibleLanguage(code: String) = update {
+        if (code == it.bibleLanguageCode) it.copy(bibleLanguage = code)
+        else it.copy(bibleLanguage = code, bibleRecent = (listOf(it.bibleLanguageCode) + it.bibleRecent).filter { c -> c != code }.distinct().take(MAX_BIBLE_RECENT))
+    }
 
     /** Default subtitles: null = follow the video language, [Settings.SUBTITLES_OFF], or a language. */
     fun setSubtitleLanguage(choice: String?) = update {
@@ -130,6 +135,7 @@ class SettingsRepository(context: Context) {
         subtitleLanguage = prefs.getString("subtitle_language", null),
         languageUses = readUses(),
         bibleLanguage = prefs.getString("bible_language", null),
+        bibleRecent = prefs.getString("bible_recent", null).orEmpty().split(',').filter { it.isNotBlank() },
         subtitleScale = prefs.getFloat("subtitle_scale", 1f),
         backgroundPlayback = prefs.getBoolean("background_playback", true),
         autoPictureInPicture = prefs.getBoolean("auto_pip", true),
@@ -154,6 +160,7 @@ class SettingsRepository(context: Context) {
             .putString("language_uses", s.languageUses.joinToString(",") { "${it.code}:${it.count}" })
             .remove("subtitle_recent")
             .putString("bible_language", s.bibleLanguage)
+            .putString("bible_recent", s.bibleRecent.joinToString(","))
             .putFloat("subtitle_scale", s.subtitleScale)
             .putBoolean("background_playback", s.backgroundPlayback)
             .putBoolean("auto_pip", s.autoPictureInPicture)
@@ -184,5 +191,6 @@ class SettingsRepository(context: Context) {
         const val KEY_APP_LANGUAGE = "app_language"
         /** Languages remembered for the counts; enough that a once-a-year pick doesn't push out a favorite. */
         private const val MAX_USES = 12
+        private const val MAX_BIBLE_RECENT = 4
     }
 }

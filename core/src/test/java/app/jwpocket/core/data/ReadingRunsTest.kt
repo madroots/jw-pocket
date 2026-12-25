@@ -10,8 +10,7 @@ class ReadingRunsTest {
 
     private val utc = TimeZone.getTimeZone("UTC")
 
-    private fun run(id: Long, name: String, color: Int, start: Long, end: Long?, showPrevious: Boolean = true) =
-        ReadingRun(id, name, color, start, end, showPrevious)
+    private fun run(id: Long, name: String, color: Int, start: Long, end: Long?) = ReadingRun(id, name, color, start, end)
 
     @Test
     fun aChapterCountsOnceAndKeepsItsFirstHearing() {
@@ -42,26 +41,14 @@ class ReadingRunsTest {
         assertEquals(setOf(genesis1, genesis2), state.yearHeard(2025, utc))
         assertEquals(setOf(genesis1), state.yearHeard(2026, utc))
         assertEquals(emptySet<Int>(), state.yearHeard(2024, utc))
+        // Days listened in a year: 2 Jan, 10 Mar, 31 Dec (the hand-marked chapter has no day).
+        assertEquals(3, state.yearDays(2025, utc))
+        assertEquals(1, state.yearDays(2026, utc))
         // Hand-marked chapters still count in their run.
         assertEquals(3, state.count(1))
         // The newest run first.
         assertEquals(listOf(2L, 1L), state.history(genesis1).map { it.first.id })
         assertEquals(1, state.heardSince(2, JAN_1_2026))
-    }
-
-    @Test
-    fun theLastRunIsStripedOnlyWhenItAddsSomething() {
-        val genesis1 = RunKey.of(1, 1)
-        val partial = mapOf(1L to mapOf(genesis1 to RunMark(JAN_2_2025, "E")))
-        val runs = listOf(run(1, "Run 1", 1, JAN_2_2025, DEC_30_2025), run(2, "2026", 2, DEC_30_2025, null))
-        assertEquals(1L, RunsState(runs, partial).stripeRun?.id)
-        // Turned off for the current run.
-        assertNull(RunsState(listOf(runs[0], runs[1].copy(showPrevious = false)), partial).stripeRun)
-        // After the whole Bible every chapter would be striped: nothing is.
-        val whole = (1..RunsState.TOTAL_CHAPTERS).associate { it to RunMark(JAN_2_2025, "E") }
-        assertNull(RunsState(runs, mapOf(1L to whole)).stripeRun)
-        // The first run has nothing before it.
-        assertNull(RunsState(runs.take(1).map { it.copy(endedAt = null) }, partial).stripeRun)
     }
 
     @Test
@@ -72,7 +59,6 @@ class ReadingRunsTest {
         val state = RunsState(listOf(run(1, "a", 0, 1, 2), run(2, "b", 2, 2, null)), emptyMap())
         assertEquals(1, state.nextColor())
         assertEquals(2L, state.current?.id)
-        assertEquals(1L, state.previous?.id)
     }
 
     @Test
