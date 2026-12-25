@@ -254,7 +254,7 @@ private const val MOST_USED_SHOWN = 3
 @Composable
 private fun ListLabel(text: String) {
     Text(
-        text.uppercase(), style = MaterialTheme.typography.labelSmall, color = Pocket.TextMuted,
+        text.uppercase(locale()), style = MaterialTheme.typography.labelSmall, color = Pocket.TextMuted,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 4.dp).semantics { heading() },
     )
 }

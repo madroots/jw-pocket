@@ -619,7 +619,7 @@ internal fun RunsSheet(runs: RunsState, view: RunView, onView: (RunView) -> Unit
 @Composable
 private fun SectionTitle(text: String) {
     Text(
-        text.uppercase(), style = MaterialTheme.typography.labelSmall, color = Pocket.TextMuted,
+        text.uppercase(locale()), style = MaterialTheme.typography.labelSmall, color = Pocket.TextMuted,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 6.dp).semantics { heading() },
     )
 }

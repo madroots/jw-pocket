@@ -33,6 +33,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +41,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -98,10 +100,15 @@ internal fun WhatsNew(enabled: Boolean, onAction: (FeatureAction) -> Unit) {
     val pocket = LocalPocket.current
     val settings = pocket.core.settings
     val seen by settings.settings.collectAsState()
-    LaunchedEffect(Unit) {
-        if (settings.firstRun) settings.markFeaturesSeen(FEATURE_NEWS.map { it.key })
+    val context = LocalContext.current
+    // Nothing saved yet and never updated: a fresh install (an old version where nobody ever changed a setting saves nothing either).
+    val fresh = remember {
+        settings.firstRun && context.packageManager.getPackageInfo(context.packageName, 0).let { it.firstInstallTime == it.lastUpdateTime }
     }
-    if (!enabled || settings.firstRun) return
+    LaunchedEffect(Unit) {
+        if (fresh) settings.markFeaturesSeen(FEATURE_NEWS.map { it.key })
+    }
+    if (!enabled || fresh) return
     val news = FEATURE_NEWS.firstOrNull { it.key !in seen.featuresSeen } ?: return
     WhatsNewCard(
         news,

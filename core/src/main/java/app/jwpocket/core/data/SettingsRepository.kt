@@ -95,6 +95,8 @@ class SettingsRepository(context: Context) {
     val settings: StateFlow<Settings> = _settings.asStateFlow()
     val current: Settings get() = _settings.value
 
+    /** Synchronized with [markFeaturesSeen]: the first start's language match saves from another thread. */
+    @Synchronized
     fun update(transform: (Settings) -> Settings) {
         _settings.update(transform)
         write(_settings.value)
@@ -125,6 +127,7 @@ class SettingsRepository(context: Context) {
      * "What's new" cards: [keys] were shown (or are old news), never again. Keys are saved comma-joined.
      * Saves only this, so a fresh install's first start can call it without saving the rest (see [firstRun]).
      */
+    @Synchronized
     fun markFeaturesSeen(keys: Collection<String>) {
         require(keys.none { ',' in it }) { "A feature key can't hold a comma: $keys" }
         _settings.update { it.copy(featuresSeen = it.featuresSeen + keys) }
