@@ -9,5 +9,5 @@
     <string name="whats_new_runs_title">Runs on the Bible tab</string>
     <string name="whats_new_runs_line1">A run gathers everything you listen to in the Bible under one colour.</string>
     <string name="whats_new_runs_line2">Start a new run in another colour whenever you like. The old one is kept.</string>
-    <string name="whats_new_runs_line3">Look back any time at what you heard last year or in your last run: ⋮ › Runs.</string>
+    <string name="whats_new_runs_line3">Look back any time at what you heard last year or in your last run: ⋮\u00A0›\u00A0Runs.</string>
 </resources>

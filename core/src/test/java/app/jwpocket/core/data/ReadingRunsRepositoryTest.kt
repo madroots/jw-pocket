@@ -181,6 +181,14 @@ class ReadingRunsRepositoryTest {
         runs.edit(state.current!!.id, " ", color = 5).await()
         state = until { it.current?.color == 5 }
         assertEquals("2027", state.current!!.name)
+        // Too long a name is cut, an unknown colour falls back to a valid one, an unknown run changes nothing.
+        runs.edit(state.current!!.id, "x".repeat(RunNames.MAX_LENGTH + 6), color = 99).await()
+        state = until { it.current?.name?.length == RunNames.MAX_LENGTH }
+        assertEquals(RunColors.valid(99), state.current!!.color)
+        runs.edit(9_999, "Nobody", color = 1).await()
+        runs.edit(state.current!!.id, "2027", color = 5).await()
+        state = until { it.current?.name == "2027" }
+        assertEquals(listOf("2027", "My first run"), state.runs.map { it.name }.sorted())
         // Undo of the new run (while its snackbar still shows) keeps the edit of the run before it.
         runs.undoStart(started).await()
         state = until { it.runs.size == 1 }

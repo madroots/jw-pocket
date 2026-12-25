@@ -121,10 +121,14 @@ class SettingsRepository(context: Context) {
     /** A language picked for one video in the player: counts toward the languages pinned at the top, like subtitle picks. */
     fun recordLanguageUse(code: String) = update { it.copy(languageUses = withPick(it, code)) }
 
-    /** "What's new" cards: [key] was shown, never again. Keys are saved comma-joined. */
-    fun markFeatureSeen(key: String) = update {
-        require(',' !in key) { "A feature key can't hold a comma: $key" }
-        it.copy(featuresSeen = it.featuresSeen + key)
+    /**
+     * "What's new" cards: [keys] were shown (or are old news), never again. Keys are saved comma-joined.
+     * Saves only this, so a fresh install's first start can call it without saving the rest (see [firstRun]).
+     */
+    fun markFeaturesSeen(keys: Collection<String>) {
+        require(keys.none { ',' in it }) { "A feature key can't hold a comma: $keys" }
+        _settings.update { it.copy(featuresSeen = it.featuresSeen + keys) }
+        prefs.edit().putString(KEY_FEATURES_SEEN, _settings.value.featuresSeen.sorted().joinToString(",")).apply()
     }
 
     /** A language picked for something (a video, the Bible): counted, unless it's the video language anyway. */
@@ -158,7 +162,7 @@ class SettingsRepository(context: Context) {
         theme = prefs.getString("theme", null),
         runOfferYear = prefs.getInt("run_offer_year", 0),
         runCompleteSeen = prefs.getLong("run_complete_seen", 0),
-        featuresSeen = prefs.getString("features_seen", null).orEmpty().split(',').filter { it.isNotBlank() }.toSet(),
+        featuresSeen = prefs.getString(KEY_FEATURES_SEEN, null).orEmpty().split(',').filter { it.isNotBlank() }.toSet(),
     )
 
     private fun write(s: Settings) {
@@ -184,7 +188,7 @@ class SettingsRepository(context: Context) {
             .putString("theme", s.theme)
             .putInt("run_offer_year", s.runOfferYear)
             .putLong("run_complete_seen", s.runCompleteSeen)
-            .putString("features_seen", s.featuresSeen.sorted().joinToString(","))
+            .putString(KEY_FEATURES_SEEN, s.featuresSeen.sorted().joinToString(","))
             .apply()
     }
 
@@ -208,6 +212,7 @@ class SettingsRepository(context: Context) {
     companion object {
         const val PREFS = "jw_pocket_settings"
         const val KEY_APP_LANGUAGE = "app_language"
+        private const val KEY_FEATURES_SEEN = "features_seen"
         /** Languages remembered for the counts; enough that a once-a-year pick doesn't push out a favorite. */
         private const val MAX_USES = 12
     }

@@ -285,8 +285,8 @@ internal fun PastFrame(modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
         val width = FRAME_WIDTH.toPx()
         if (corners == null) {
-            // Corners unknown: a frame that fades inwards, so a rounded screen cutting its corners off doesn't show.
-            drawSoftFrame(color, width * 2.5f)
+            // Corners unknown: a rounded frame that fades inwards, so a rounded screen cutting its corners off doesn't show.
+            drawSoftFrame(color, SOFT_DEPTH.toPx(), SOFT_RADIUS.toPx())
         } else {
             drawPath(framePath(size, corners, origin, width), color, style = Stroke(width))
         }
@@ -294,6 +294,10 @@ internal fun PastFrame(modifier: Modifier = Modifier) {
 }
 
 private val FRAME_WIDTH = 4.dp
+
+/** The soft frame: how far it fades in, and its corners' radius (rounder than most screens, so it still shows along their corners). */
+private val SOFT_DEPTH = 10.dp
+private val SOFT_RADIUS = 56.dp
 
 /**
  * The display's rounded corners, in window pixels: for each (top left, top right, bottom right, bottom left)
@@ -363,14 +367,25 @@ private fun framePath(size: Size, corners: List<ScreenCorner>, origin: Offset, w
     }
 }
 
-/** The frame as a band of [color] along each edge fading inwards over [depth]; corners overlap softly. */
-private fun DrawScope.drawSoftFrame(color: Color, depth: Float) {
-    val fade = listOf(color, color.copy(alpha = 0f))
-    drawRect(Brush.verticalGradient(fade, startY = 0f, endY = depth), size = Size(size.width, depth))
-    drawRect(Brush.verticalGradient(fade, startY = size.height, endY = size.height - depth), topLeft = Offset(0f, size.height - depth), size = Size(size.width, depth))
-    drawRect(Brush.horizontalGradient(fade, startX = 0f, endX = depth), size = Size(depth, size.height))
-    drawRect(Brush.horizontalGradient(fade, startX = size.width, endX = size.width - depth), topLeft = Offset(size.width - depth, 0f), size = Size(depth, size.height))
+/**
+ * The frame as a band of [color] fading inwards over [depth], with rounded corners ([radius] at the
+ * outer edge): thin rounded strokes, each a little further in and fainter.
+ */
+private fun DrawScope.drawSoftFrame(color: Color, depth: Float, radius: Float) {
+    val steps = SOFT_STEPS
+    val step = depth / steps
+    for (i in 0 until steps) {
+        val inset = step * (i + 0.5f)
+        val fade = 1f - i.toFloat() / steps
+        drawRoundRect(
+            color.copy(alpha = color.alpha * fade * fade),
+            topLeft = Offset(inset, inset), size = Size(size.width - 2 * inset, size.height - 2 * inset),
+            cornerRadius = CornerRadius((radius - inset).coerceAtLeast(0f)), style = Stroke(step),
+        )
+    }
 }
+
+private const val SOFT_STEPS = 12
 
 /** A box on the Bible tab: a big [value] (with "/ 1189" when [ofTotal]), a [dot] and a [label] under it. */
 @Composable
@@ -828,7 +843,11 @@ internal fun rememberRunStarter(runs: RunsState): (String, Int) -> Unit {
                 snack.show(message, context.getString(R.string.runs_undo)) {
                     snack.later {
                         pocket.core.runs.undoStart(undo).await()
-                        ending?.let { snack.show(context.getString(R.string.runs_back_to, it.name)) }
+                        // Its name now (it may have been renamed meanwhile).
+                        ending?.let { old ->
+                            val name = pocket.core.runs.state.value.runs.firstOrNull { it.id == old.id }?.name ?: old.name
+                            snack.show(context.getString(R.string.runs_back_to, name))
+                        }
                     }
                 }
             }

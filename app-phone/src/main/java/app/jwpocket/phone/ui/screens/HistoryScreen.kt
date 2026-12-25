@@ -185,7 +185,7 @@ fun HistoryScreen(contentPadding: PaddingValues, bibleOnly: Boolean, onBack: () 
             days.forEach { (day, list) ->
                 item(key = "day-$day") { DayHeader(day, today, yesterday) }
                 items(list, key = { "${it.day}-${it.video.id}" }) { entry ->
-                    HistoryRow(entry, bibleTint, onClick = { open(entry) }, onRemove = { pocket.core.history.remove(entry) })
+                    HistoryRow(entry, bibleTint, showKind = !bibleOnly, onClick = { open(entry) }, onRemove = { pocket.core.history.remove(entry) })
                 }
             }
         }
@@ -292,7 +292,7 @@ private fun DayHeader(day: Int, today: Int, yesterday: Int) {
 /** One thing played: what it is, how far it got that day, and when. Hold it to take that day's entry out of History. */
 @kotlin.OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun HistoryRow(entry: HistoryEntry, bibleTint: Color, onClick: () -> Unit, onRemove: () -> Unit) {
+private fun HistoryRow(entry: HistoryEntry, bibleTint: Color, showKind: Boolean, onClick: () -> Unit, onRemove: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val pocket = LocalPocket.current
     val context = LocalContext.current
@@ -347,7 +347,8 @@ private fun HistoryRow(entry: HistoryEntry, bibleTint: Color, onClick: () -> Uni
             Column(Modifier.weight(1f)) {
                 Text(video.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    "$kindLabel · $where", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    // Only Bible chapters in the Bible tab's History: no need to say so on every row.
+                    if (showKind) "$kindLabel · $where" else where, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = if (state.finished) Pocket.Success else Pocket.TextSecondary,
                 )
             }

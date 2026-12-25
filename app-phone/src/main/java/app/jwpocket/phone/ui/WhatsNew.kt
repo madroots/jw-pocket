@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.jwpocket.phone.R
+import app.jwpocket.phone.ui.screens.locale
 import app.jwpocket.phone.ui.screens.runColor
 import app.jwpocket.phone.ui.theme.Pocket
 
@@ -90,23 +91,22 @@ internal val FEATURE_NEWS = listOf(
 /**
  * The first What's new card not seen yet, once [enabled] (the launch animation is over and no other
  * window asks first). Continue, Back or Show me puts it away for good. A fresh install has nothing
- * new: every card counts as seen (saved once enabled, i.e. after the theme was picked, so this never
- * saves settings before the first start has matched the video language).
+ * new: every card counts as seen from its first start.
  */
 @Composable
 internal fun WhatsNew(enabled: Boolean, onAction: (FeatureAction) -> Unit) {
     val pocket = LocalPocket.current
     val settings = pocket.core.settings
     val seen by settings.settings.collectAsState()
-    LaunchedEffect(enabled) {
-        if (enabled && settings.firstRun) FEATURE_NEWS.forEach { if (it.key !in settings.current.featuresSeen) settings.markFeatureSeen(it.key) }
+    LaunchedEffect(Unit) {
+        if (settings.firstRun) settings.markFeaturesSeen(FEATURE_NEWS.map { it.key })
     }
     if (!enabled || settings.firstRun) return
     val news = FEATURE_NEWS.firstOrNull { it.key !in seen.featuresSeen } ?: return
     WhatsNewCard(
         news,
-        onContinue = { settings.markFeatureSeen(news.key) },
-        onAction = { action -> settings.markFeatureSeen(news.key); onAction(action) },
+        onContinue = { settings.markFeaturesSeen(listOf(news.key)) },
+        onAction = { action -> settings.markFeaturesSeen(listOf(news.key)); onAction(action) },
     )
 }
 
@@ -123,7 +123,7 @@ private fun WhatsNewCard(news: FeatureNews, onContinue: () -> Unit, onAction: (F
             news.art()
             Spacer(Modifier.height(18.dp))
             Text(
-                stringResource(R.string.whats_new_label).uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                stringResource(R.string.whats_new_label).uppercase(locale()), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                 color = Pocket.OnAccent,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(Pocket.Accent).padding(horizontal = 10.dp, vertical = 3.dp),
             )

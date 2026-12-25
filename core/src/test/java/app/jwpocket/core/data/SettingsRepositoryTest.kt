@@ -62,12 +62,15 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun whatsNewCardsAreSeenOnceForGood() {
+    fun whatsNewCardsAreSeenOnceForGoodAndAFreshInstallStaysFresh() {
         val settings = SettingsRepository(context)
+        assertTrue(settings.firstRun)
         assertTrue(settings.current.featuresSeen.isEmpty())
-        settings.markFeatureSeen("runs")
-        settings.markFeatureSeen("runs")
-        settings.markFeatureSeen("next")
-        assertEquals(setOf("runs", "next"), SettingsRepository(context).current.featuresSeen)
+        settings.markFeaturesSeen(listOf("runs"))
+        settings.markFeaturesSeen(listOf("runs", "next"))
+        val again = SettingsRepository(context)
+        assertEquals(setOf("runs", "next"), again.current.featuresSeen)
+        // Only the cards were saved: the first start (matching the video language to the phone) isn't over.
+        assertTrue(again.firstRun)
     }
 }

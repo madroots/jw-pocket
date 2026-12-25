@@ -161,7 +161,9 @@ class HistoryRepositoryTest {
         history.record(video, 10_000, 600_000, finished = false, at = DEC_24_2026_10H)
         history.record(genesis1, 20_000, 300_000, finished = false, at = DEC_24_2026_11H)
         history.record(genesis1, 30_000, 300_000, finished = false, at = DEC_25_2026_9H)
-        until { it.size == 3 }
+        // A chapter saved before Bible ids had a language ("bible:1:2").
+        history.record(Video(naturalKey = "${Video.BIBLE_PREFIX}1:2", title = "Genesis 2", duration = 300.0), 10_000, 300_000, finished = false, at = DEC_25_2026_9H)
+        until { it.size == 4 }
         history.clearBible()
         assertEquals(listOf(video.id), until { it.size == 1 }.map { it.video.id })
     }

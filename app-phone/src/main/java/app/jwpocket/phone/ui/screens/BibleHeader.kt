@@ -189,8 +189,9 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
     val current = settings.bibleLanguageCode
     val mostUsed = remember(all, settings.languageUses, settings.languageCode, current) {
         // The video language never counts (as in the player), but it's always one tap away.
-        (settings.languagesByUse.filter { it != current }.take(MOST_USED_SHOWN) + settings.languageCode).distinct()
-            .filter { it != current }.mapNotNull { code -> all.firstOrNull { it.code == code } }
+        fun bible(code: String) = all.firstOrNull { it.code == code }
+        (settings.languagesByUse.filter { it != current }.mapNotNull(::bible).take(MOST_USED_SHOWN) + listOfNotNull(bible(settings.languageCode)))
+            .distinct().filter { it.code != current }
     }
     val q = LibraryRepository.normalize(query)
     val found = remember(all, q) {

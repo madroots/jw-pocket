@@ -431,7 +431,12 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
                 padding, bibleOnly, onBack = { nav.popBackStack() },
                 // The Bible tab, at its start (its saved stack may hold History itself).
                 onOpenBible = { openBible(); nav.popBackStack("bible", inclusive = false) },
-                onOpenBook = { book -> openBible(); nav.navigate("bible/$book") { launchSingleTop = true } },
+                // From the Bible tab's own History, Back from the book returns to it; from Library's, to the Bible tab's start.
+                onOpenBook = { book ->
+                    openBible()
+                    if (!bibleOnly) nav.popBackStack("bible", inclusive = false)
+                    nav.navigate("bible/$book") { launchSingleTop = true }
+                },
             )
         }
         composable("search") { SearchScreen(padding) { openCategory(it.key) } }
