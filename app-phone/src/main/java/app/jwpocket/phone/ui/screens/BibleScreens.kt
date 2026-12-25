@@ -120,10 +120,11 @@ private fun rememberBooks(): Pair<List<BibleBook>?, Boolean> {
 
 /**
  * The Bible tab: carry on where you stopped, how far you've come, and the
- * books of the Hebrew-Aramaic and Greek Scriptures with their progress.
+ * books of the Hebrew-Aramaic and Greek Scriptures with their progress. While
+ * looking back (⋮ › Runs) it shows a past run or a year instead, in its colour.
  */
 @Composable
-fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
+fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit, onOpenHistory: () -> Unit) {
     val pocket = LocalPocket.current
     val (books, failed) = rememberBooks()
     val states by pocket.core.progress.states.collectAsState()
@@ -141,8 +142,7 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
     val heardThisWeek = remember(runs) { current?.let { runs.heardSince(it.id, weekAgo) } ?: 0 }
     var greek by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val showGreek = greek ?: ((next?.first?.book ?: 1) > 39)
-    var sheet by rememberSaveable { mutableStateOf<String?>(null) }
-    val startRun = rememberRunStarter(runs)
+    var window by rememberSaveable { mutableStateOf<RunsWindow?>(null) }
     // A new run is offered only twice: when the whole Bible is heard, and in January (once a year).
     val now = remember { Calendar.getInstance() }
     val year = now.get(Calendar.YEAR)
@@ -151,7 +151,7 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
         RunsState.yearOf(current.startedAt, now.timeZone) < year && runs.runs.none { it.name == "$year" }
 
     Column(Modifier.fillMaxSize()) {
-        if (!lens.isCurrent) LookBackBar(runs, lens, onBack = { pocket.runView.view = RunView.Current }, Modifier.statusBarsPadding())
+        if (!lens.isCurrent) PastBanner(runs, lens, onBack = { pocket.runView.view = RunView.Current }, Modifier.statusBarsPadding())
         LazyVerticalGrid(
             // Phones: three books a row. Large screens: as many as fit.
             columns = if (isLargeScreen()) GridCells.Adaptive(180.dp) else GridCells.Fixed(3),
@@ -161,34 +161,42 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
             full {
-                Column((if (lens.isCurrent) Modifier.statusBarsPadding() else Modifier).padding(top = 16.dp)) {
-                    Text(stringResource(R.string.nav_bible), style = MaterialTheme.typography.headlineMedium)
-                    Text(stringResource(R.string.bible_translation), style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary)
-                }
+                BibleTitleRow(
+                    stringResource(R.string.nav_bible), stringResource(R.string.bible_translation), onBack = null,
+                    onOpenRuns = { window = RunsWindow.Picker }, onOpenHistory = onOpenHistory,
+                    modifier = (if (lens.isCurrent) Modifier.statusBarsPadding() else Modifier).padding(top = if (lens.isCurrent) 8.dp else 2.dp),
+                )
             }
             when {
                 books == null && failed -> full { EmptyState(Icons.Rounded.CloudOff, stringResource(R.string.bible_error), "") }
                 books == null -> full { Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Pocket.Accent) } }
                 else -> {
-                    if (complete) full {
-                        CompleteCard(
-                            // Chapters marked by hand have no date: the last one heard with a date is the end.
-                            current!!, finishedAt = runs.lastHeardAt(current.id) ?: current.startedAt,
-                            onStart = { sheet = SHEET_NEW_RUN }, onDismiss = { pocket.core.settings.update { it.copy(runCompleteSeen = current.id) } },
-                        )
-                    } else next?.let { (chapter, position) -> full { ContinueCard(chapter, position, states, all, playback.videoId == chapter.id && playback.isPlaying) } }
-                    if (newYear) full {
-                        NewYearCard(
-                            year, current!!, runs.nextColor(),
-                            onStart = { sheet = SHEET_NEW_RUN },
-                            onDismiss = { pocket.core.settings.update { it.copy(runOfferYear = year) } },
-                        )
+                    // Looking back shows what was heard then; carrying on belongs to now.
+                    if (lens.isCurrent) {
+                        if (complete) full {
+                            CompleteCard(
+                                // Chapters marked by hand have no date: the last one heard with a date is the end.
+                                current!!, finishedAt = runs.lastHeardAt(current.id) ?: current.startedAt,
+                                onStart = { window = RunsWindow.NewRun }, onDismiss = { pocket.core.settings.update { it.copy(runCompleteSeen = current.id) } },
+                            )
+                        } else next?.let { (chapter, position) -> full { ContinueCard(chapter, position, states, all, playback.videoId == chapter.id && playback.isPlaying) } }
+                        if (newYear) full {
+                            NewYearCard(
+                                year, current!!, runs.nextColor(),
+                                onStart = { window = RunsWindow.NewRun },
+                                onDismiss = { pocket.core.settings.update { it.copy(runOfferYear = year) } },
+                            )
+                        }
                     }
                     full {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            RunStat(Modifier.weight(1f), current, current?.let { runs.count(it.id) } ?: 0) { sheet = SHEET_RUNS }
-                            Stat(Modifier.weight(1f), "$heardThisWeek", null, stringResource(R.string.bible_this_week))
-                        }
+                        if (lens.isCurrent) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            StatBox(
+                                Modifier.weight(1f), "${current?.let { runs.count(it.id) } ?: 0}", ofTotal = true,
+                                label = current?.let { stringResource(R.string.runs_heard_label, it.name) } ?: stringResource(R.string.bible_heard),
+                                dot = current?.let { runColor(it.color) },
+                            )
+                            StatBox(Modifier.weight(1f), "$heardThisWeek", ofTotal = false, label = stringResource(R.string.bible_this_week))
+                        } else PastStats(runs, lens, Modifier.padding(top = 8.dp))
                     }
                     full {
                         Segmented(
@@ -208,27 +216,8 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit) {
         }
     }
 
-    when (sheet) {
-        SHEET_RUNS -> RunsSheet(
-            runs, pocket.runView.view,
-            onView = { pocket.runView.view = it; sheet = null },
-            onNewRun = { sheet = SHEET_NEW_RUN },
-            onDismiss = { sheet = null },
-        )
-        SHEET_NEW_RUN -> NewRunSheet(
-            runs,
-            onStart = { name, color, faint ->
-                startRun(name, color, faint)
-                if (now.get(Calendar.MONTH) == Calendar.JANUARY) pocket.core.settings.update { it.copy(runOfferYear = year) }
-                sheet = null
-            },
-            onDismiss = { sheet = null },
-        )
-    }
+    RunsWindows(window, runs) { window = it }
 }
-
-private const val SHEET_RUNS = "runs"
-private const val SHEET_NEW_RUN = "new-run"
 
 private fun LazyGridScope.full(content: @Composable () -> Unit) = item(span = { GridItemSpan(maxLineSpan) }) { content() }
 
@@ -270,17 +259,6 @@ private fun ContinueCard(chapter: BibleChapter, positionMs: Long, states: Map<St
                 Box(Modifier.fillMaxWidth((positionMs.toFloat() / chapter.video.durationMs).coerceIn(0f, 1f)).height(4.dp).background(Pocket.Accent))
             }
         }
-    }
-}
-
-@Composable
-private fun Stat(modifier: Modifier, value: String, of: String?, label: String) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Pocket.SurfaceHigh).padding(horizontal = 12.dp, vertical = 10.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            if (of != null) Text(" $of", style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, modifier = Modifier.padding(bottom = 3.dp))
-        }
-        Text(label, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary)
     }
 }
 
@@ -339,7 +317,7 @@ private fun ProgressRing(fraction: Float, color: Color, modifier: Modifier) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
+fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues, onBack: () -> Unit, onOpenHistory: () -> Unit) {
     val pocket = LocalPocket.current
     val actions = LocalVideoActions.current
     val context = LocalContext.current
@@ -353,6 +331,7 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
     val downloads by pocket.media.downloads.items.collectAsState()
     var confirmDownload by remember { mutableStateOf(false) }
     var options by remember { mutableStateOf<BibleChapter?>(null) }
+    var window by rememberSaveable { mutableStateOf<RunsWindow?>(null) }
     if (book == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Pocket.Accent) }
         return
@@ -374,16 +353,16 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
 
     val fill = runFill(lens.color)
     val tick = runInk(lens.color)
-    val stripe = lens.stripe?.let { runColor(it.color).copy(alpha = 0.6f) }
     Column(Modifier.fillMaxSize()) {
         val looking = !lens.isCurrent
-        if (looking) LookBackBar(runs, lens, onBack = { pocket.runView.view = RunView.Current }, Modifier.padding(top = contentPadding.calculateTopPadding()))
+        if (looking) PastBanner(runs, lens, onBack = { pocket.runView.view = RunView.Current }, Modifier.statusBarsPadding())
+        BibleTitleRow(
+            book.name, subtitle = null, onBack = onBack, onOpenRuns = { window = RunsWindow.Picker }, onOpenHistory = onOpenHistory,
+            modifier = if (looking) Modifier else Modifier.statusBarsPadding(),
+        )
         LazyVerticalGrid(
             columns = if (isLargeScreen()) GridCells.Adaptive(76.dp) else GridCells.Fixed(6),
-            contentPadding = PaddingValues(
-                start = 16.dp, end = 16.dp, top = (if (looking) 0.dp else contentPadding.calculateTopPadding()) + 4.dp,
-                bottom = contentPadding.calculateBottomPadding() + 16.dp,
-            ),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth().weight(1f),
@@ -434,8 +413,6 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
                     fill = fill,
                     tick = tick,
                     heardLabel = lens.legend?.let { stringResource(R.string.runs_legend_heard_in, it) } ?: stringResource(R.string.bible_legend_heard),
-                    stripe = if (chapter.key in lens.stripeKeys) stripe else null,
-                    stripeLabel = lens.stripe?.let { stringResource(R.string.runs_legend_only_in, it.name) },
                     touched = state != null || isHeard,
                     // How far a started chapter got belongs to the current run.
                     resumeFraction = state?.takeIf { lens.isCurrent && !isHeard && it.canResume }?.fraction,
@@ -452,11 +429,6 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
                         Legend(lens.legend?.let { stringResource(R.string.runs_legend_heard_in, it) } ?: stringResource(R.string.bible_legend_heard)) {
                             Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(runFill(lens.color)))
                         }
-                        if (lens.stripe != null && stripe != null) Legend(stringResource(R.string.runs_legend_only_in, lens.stripe.name)) {
-                            Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(Pocket.SurfaceHigh)) {
-                                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(stripe))
-                            }
-                        }
                         Legend(stringResource(R.string.bible_legend_started)) { Box(Modifier.width(12.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Pocket.Accent)) }
                         Legend(stringResource(R.string.bible_legend_downloaded)) { Icon(Icons.Rounded.Download, null, tint = Pocket.TextMuted, modifier = Modifier.size(12.dp)) }
                         Legend(stringResource(R.string.bible_legend_playing)) { Icon(Icons.Rounded.GraphicEq, null, tint = Pocket.Accent, modifier = Modifier.size(12.dp)) }
@@ -469,6 +441,7 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
     }
 
     options?.let { chapter -> ChapterSheet(chapter, runs, states[chapter.id], downloads[chapter.id], all) { options = null } }
+    RunsWindows(window, runs) { window = it }
 
     if (confirmDownload) {
         val missing = book.chapters.filter { downloads[it.id] == null }
@@ -490,8 +463,7 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues) {
 }
 
 /**
- * One chapter: [heard] (filled with [fill], [tick] ✓), [stripe] (heard only in the last
- * run: a faint line along the bottom), [touched] (played at all: brighter number),
+ * One chapter: [heard] (filled with [fill], [tick] ✓), [touched] (played at all: brighter number),
  * [resumeFraction] (started: progress bar), [downloaded] (null = no; false = still downloading).
  * Screen readers get "Chapter 3" and each mark in words (colour is never the only sign).
  */
@@ -503,8 +475,6 @@ private fun ChapterTile(
     fill: Color,
     tick: Color,
     heardLabel: String,
-    stripe: Color?,
-    stripeLabel: String?,
     touched: Boolean,
     resumeFraction: Float?,
     downloaded: Boolean?,
@@ -516,7 +486,6 @@ private fun ChapterTile(
     val name = stringResource(R.string.runs_chapter, chapter.chapter)
     val marks = listOfNotNull(
         heardLabel.takeIf { heard },
-        stripeLabel.takeIf { stripe != null },
         stringResource(R.string.bible_legend_started).takeIf { resumeFraction != null },
         stringResource(R.string.bible_legend_downloaded).takeIf { downloaded != null },
         stringResource(R.string.bible_legend_playing).takeIf { current && playing },
@@ -543,7 +512,6 @@ private fun ChapterTile(
             else -> Text("${chapter.chapter}", fontSize = 15.sp, color = if (touched) Pocket.TextPrimary else Pocket.TextSecondary)
         }
         if (heard) Icon(Icons.Rounded.Check, null, tint = tick, modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(11.dp))
-        if (stripe != null) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(stripe))
         if (downloaded != null) Icon(
             Icons.Rounded.Download, null,
             tint = if (downloaded) Pocket.TextMuted else Pocket.Accent,

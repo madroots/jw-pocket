@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_menu_detail">Bible, vidéos, audio</string>
+    <string name="history_filter_all">Tout</string>
+    <string name="history_today">Aujourd\'hui</string>
+    <string name="history_yesterday">Hier</string>
+    <string name="history_kind_video">Vidéo</string>
+    <string name="history_kind_drama">Représentation théâtrale</string>
+    <string name="history_stopped_verse">arrêté au verset %1$d · %2$s</string>
+    <string name="history_stopped_at">arrêté à %1$s sur %2$s</string>
+    <string name="history_heard_end">écouté jusqu\'au bout</string>
+    <string name="history_played_end">lu jusqu\'au bout</string>
+    <string name="history_empty_title">Rien n\'a encore été lu</string>
+    <string name="history_empty_body">Les chapitres de la Bible, vidéos et audios que vous écoutez apparaissent ici, du plus récent au plus ancien. Ils restent, et un appui vous ramène à l\'endroit exact.</string>
+    <string name="history_search">Rechercher dans l\'historique</string>
+    <string name="history_nothing_found">Aucun résultat</string>
+    <string name="history_clear_message">Tout l\'historique est effacé. Les points de reprise, les marques «\u00A0vu\u00A0» et les lectures de la Bible restent.</string>
+</resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">JW Pocket</string>
 
     <!-- Shared words and actions. -->
@@ -108,11 +108,12 @@
     <string name="library_status_failed">Failed. Tap ⋮ to retry</string>
     <string name="library_favorites_empty_title">No favorites yet</string>
     <string name="library_favorites_empty_body">Tap the heart on a video to keep it here.</string>
-    <string name="library_history_empty_title">Nothing watched yet</string>
-    <string name="library_history_empty_body">Videos you start appear here, so you can pick up where you left off.</string>
+    <!-- These three are no longer used on Android (History shows everything played, strings_history.xml); iOS still reads them through ios/tools/convert_strings.py. -->
+    <string name="library_history_empty_title" tools:ignore="UnusedResources">Nothing watched yet</string>
+    <string name="library_history_empty_body" tools:ignore="UnusedResources">Videos you start appear here, so you can pick up where you left off.</string>
     <string name="library_clear_history">Clear history</string>
     <string name="library_clear_history_title">Clear history?</string>
-    <string name="library_clear_history_message">Resume points and watched marks are removed.</string>
+    <string name="library_clear_history_message" tools:ignore="UnusedResources">Resume points and watched marks are removed.</string>
     <!-- Confirm button of the "Clear history?" dialog. -->
     <string name="library_clear_history_confirm">Clear</string>
 

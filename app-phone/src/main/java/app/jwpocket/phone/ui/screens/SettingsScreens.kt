@@ -72,7 +72,6 @@ fun SettingsScreen(
     contentPadding: PaddingValues,
     onOpenLanguage: () -> Unit,
     onOpenSubtitles: () -> Unit,
-    onOpenBibleLanguage: () -> Unit,
     onOpenDownloads: () -> Unit,
 ) {
     val pocket = LocalPocket.current
@@ -114,7 +113,6 @@ fun SettingsScreen(
         item { Entry(stringResource(R.string.settings_app_language), appLanguageLabel(settings.appLanguage), inherited = settings.appLanguage == null) { pick = "app" } }
         item { Entry(stringResource(R.string.settings_video_language), settings.languageName, onClick = onOpenLanguage) }
         item { Entry(stringResource(R.string.settings_subtitle_language), subtitleLabel(settings, pocket.core.languages::name), inherited = settings.subtitleLanguage == null, onClick = onOpenSubtitles) }
-        item { Entry(stringResource(R.string.bible_language_title), settings.bibleLanguage?.let(pocket.core.languages::name) ?: settings.languageName, inherited = settings.bibleLanguage == null, onClick = onOpenBibleLanguage) }
 
         item { Group(stringResource(R.string.settings_group_appearance)) }
         item { Entry(stringResource(R.string.theme_title), stringResource(PocketPalette.of(settings.theme).label)) { pick = "theme" } }
@@ -348,26 +346,6 @@ fun LanguageScreen(contentPadding: PaddingValues, onDone: () -> Unit) {
         pocket.core.settings.setLanguage(lang.code, lang.vernacular)
         pocket.core.library.clearMemory()
         pocket.core.languages.load(lang.code)
-        onDone()
-    }
-}
-
-/** Bible language: the video language unless another is picked (Bible tab, reading and its text). */
-@Composable
-fun BibleLanguageScreen(contentPadding: PaddingValues, onDone: () -> Unit) {
-    val pocket = LocalPocket.current
-    val settings by pocket.core.settings.settings.collectAsState()
-    val languages by pocket.core.languages.languages.collectAsState()
-    val list = remember(languages) { languages.filterNot { it.isSignLanguage } }
-    LanguageList(
-        contentPadding, list, settings.bibleLanguage,
-        header = {
-            ChoiceRow(stringResource(R.string.language_follow_videos, settings.languageName), settings.bibleLanguage == null) {
-                pocket.core.settings.setBibleLanguage(null); onDone()
-            }
-        },
-    ) { lang ->
-        pocket.core.settings.setBibleLanguage(lang.code)
         onDone()
     }
 }

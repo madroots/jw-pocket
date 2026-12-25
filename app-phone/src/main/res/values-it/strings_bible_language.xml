@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bible_language_title">Lingua della Bibbia</string>
+    <string name="bible_language_note">Solo la Bibbia. I capitoli ascoltati contano in ogni lingua.</string>
+    <string name="bible_language_chip">Lingua della Bibbia: %1$s</string>
+    <string name="bible_language_changed">Bibbia in %1$s. I capitoli ascoltati restano.</string>
+    <string name="language_recent">Usate di recente</string>
+    <string name="language_all">Tutte le lingue</string>
 </resources>

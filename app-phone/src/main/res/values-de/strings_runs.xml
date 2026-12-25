@@ -1,41 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="runs_title">Bibel-Durchgänge</string>
-    <string name="runs_subtitle">Ein Kapitel zählt einmal pro Durchgang, in jeder Sprache.</string>
+    <string name="runs_title">Durchgänge</string>
     <string name="runs_heard_label">%1$s · Kapitel gehört</string>
-    <string name="runs_open">Bibel-Durchgänge öffnen</string>
-    <string name="runs_current">Aktuell</string>
-    <string name="runs_current_tap">Aktuell · zum Ansehen tippen</string>
-    <string name="runs_viewing">Ansicht</string>
-    <string name="runs_started_day">Seit %1$s · Tag %2$d</string>
-    <plurals name="runs_of_chapters">
-        <item quantity="one">/ %1$d Kapitel</item>
-        <item quantity="other">/ %1$d Kapitel</item>
-    </plurals>
-    <string name="runs_this_week">diese Woche</string>
-    <string name="runs_a_day">pro Tag</string>
-    <string name="runs_finish_pace">Ende bei diesem Tempo</string>
     <string name="runs_whole_bible">ganze Bibel</string>
-    <string name="runs_done">Fertig</string>
     <string name="runs_earlier">Frühere Durchgänge</string>
     <string name="runs_by_year">Nach Jahr</string>
     <plurals name="runs_year_description">
         <item quantity="one">%2$d, %1$d Kapitel gehört</item>
         <item quantity="other">%2$d, %1$d Kapitel gehört</item>
     </plurals>
-    <string name="runs_year_footnote">Kapitel, die in diesem Kalenderjahr gehört wurden, egal in welchem Durchgang. Von Hand markierte Kapitel haben kein Datum und zählen nicht für Jahre.</string>
     <string name="runs_start_new">Neuen Durchgang starten</string>
-    <string name="runs_more_options">Weitere Optionen für „%1$s“</string>
-    <string name="runs_rename">Umbenennen</string>
-    <string name="runs_change_colour">Farbe ändern</string>
-    <string name="runs_end_and_start">Beenden und neuen Durchgang starten</string>
-    <string name="runs_delete">Löschen…</string>
     <string name="runs_name">Name</string>
-    <string name="runs_colour">Farbe</string>
     <string name="runs_colour_used_by">%1$s, verwendet von „%2$s“</string>
-    <string name="runs_show_last">Letzten Durchgang blass zeigen</string>
-    <string name="runs_show_last_detail">Nur im Durchgang „%1$s“ gehörte Kapitel bekommen eine dünne Linie (%2$s)</string>
-    <string name="runs_counter_note">Dein Zähler beginnt bei 0. Kapitel aus dem Durchgang „%1$s“ bleiben %2$s.</string>
     <string name="runs_start_named">„%1$s“ starten</string>
     <string name="runs_start_run">Durchgang starten</string>
     <string name="runs_started">„%1$s“ gestartet. „%2$s“ bleibt %3$s.</string>
@@ -48,28 +24,8 @@
     <string name="runs_colour_pink">rosa</string>
     <string name="runs_colour_orange">orange</string>
     <string name="runs_colour_purple">lila</string>
-    <string name="runs_rename_title">Durchgang umbenennen</string>
-    <string name="runs_save">Speichern</string>
-    <string name="runs_colour_of">Farbe von „%1$s“</string>
-    <string name="runs_delete_title">„%1$s“ löschen?</string>
-    <plurals name="runs_delete_body">
-        <item quantity="one">%1$d Kapitel und das Datum, an dem du es in diesem Durchgang gehört hast, werden entfernt.</item>
-        <item quantity="other">%1$d Kapitel und die Daten, an denen du sie in diesem Durchgang gehört hast, werden entfernt.</item>
-    </plurals>
-    <string name="runs_delete_current">Dein Zähler beginnt wieder bei 0.</string>
-    <string name="runs_delete_others">Andere Durchgänge bleiben unverändert.</string>
-    <string name="runs_delete_confirm">Löschen</string>
-    <string name="runs_deleted">„%1$s“ gelöscht</string>
-    <string name="runs_viewing_run">Ansicht: Durchgang „%1$s“</string>
-    <string name="runs_year">Jahr %1$d</string>
-    <plurals name="runs_year_chapters">
-        <item quantity="one">%d Kapitel</item>
-        <item quantity="other">%d Kapitel</item>
-    </plurals>
-    <string name="runs_back_to_current">Zurück zum aktuellen</string>
     <string name="runs_run_year">%1$s</string>
     <string name="runs_legend_heard_in">gehört: %1$s</string>
-    <string name="runs_legend_only_in">nur in „%1$s“</string>
     <string name="runs_heard_in">Gehört im Durchgang „%1$s“</string>
     <string name="runs_not_heard_in">Noch nicht gehört im Durchgang „%1$s“</string>
     <string name="runs_heard_section">Gehört</string>
@@ -82,7 +38,7 @@
     <string name="runs_chapter">Kapitel %1$d</string>
     <string name="runs_new_year">Neues Jahr</string>
     <string name="runs_new_year_title">Durchgang „%1$s“ starten?</string>
-    <string name="runs_offer_body">Dein Zähler beginnt bei 0. „%1$s“ bleibt in den Bibel-Durchgängen.</string>
+    <string name="runs_offer_body">Dein Zähler beginnt bei 0. „%1$s“ bleibt unter ⋮ › Durchgänge.</string>
     <string name="runs_not_now">Nicht jetzt</string>
     <string name="runs_dismiss">Schließen</string>
     <string name="runs_complete_label">Ganze Bibel gehört</string>
@@ -91,4 +47,38 @@
         <item quantity="one">%2$d Kapitel in %1$d Tag · %3$s – %4$s</item>
         <item quantity="other">%2$d Kapitel in %1$d Tagen · %3$s – %4$s</item>
     </plurals>
+    <string name="runs_menu_detail">Zeitreise</string>
+    <string name="runs_menu_viewing">Ansicht: %1$s</string>
+    <string name="runs_whole_bible_label">%1$s · ganze Bibel</string>
+    <plurals name="runs_days_finished">
+        <item quantity="one">Tag · abgeschlossen am %1$s</item>
+        <item quantity="other">Tage · abgeschlossen am %1$s</item>
+    </plurals>
+    <plurals name="runs_days_ended">
+        <item quantity="one">Tag · beendet am %1$s</item>
+        <item quantity="other">Tage · beendet am %1$s</item>
+    </plurals>
+    <plurals name="runs_days_listened">
+        <item quantity="one">Hörtag</item>
+        <item quantity="other">Hörtage</item>
+    </plurals>
+    <string name="runs_picker_subtitle">Wähle einen Durchgang oder ein Jahr, um zu sehen, was du damals gehört hattest. Zurückschauen ändert nichts.</string>
+    <string name="runs_now">Jetzt</string>
+    <string name="runs_since">seit %1$s</string>
+    <plurals name="runs_year_short">
+        <item quantity="one">%d Kap.</item>
+        <item quantity="other">%d Kap.</item>
+    </plurals>
+    <string name="runs_new_run">Neuer Durchgang</string>
+    <string name="runs_new_title">Neuen Durchgang starten?</string>
+    <string name="runs_new_body">Dein Zähler beginnt bei %1$s. %2$s bleibt erhalten: jederzeit unter ⋮ › %3$s.</string>
+    <string name="runs_new_body_first">Dein Zähler beginnt bei %1$s.</string>
+    <string name="runs_colour_this">Farbe dieses Durchgangs</string>
+    <string name="runs_viewing_title">Ansicht: %1$s</string>
+    <plurals name="runs_year_detail">
+        <item quantity="one">%d Kapitel gehört · alle Durchgänge</item>
+        <item quantity="other">%d Kapitel gehört · alle Durchgänge</item>
+    </plurals>
+    <string name="runs_back_to_now">Zurück ins Jetzt</string>
+    <string name="runs_run_year_title">Durchgang %1$s</string>
 </resources>

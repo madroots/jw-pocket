@@ -108,7 +108,7 @@ private const val ROW_LIMIT = 20
 /** Pending downloads listed on the overview before "N more". */
 private const val PENDING_LIMIT = 3
 
-/** Library overview: storage, pending downloads, favorites, what's on this phone and recently played. */
+/** Library overview: storage, pending downloads, favorites, what's on this phone and recently played (› History: everything played). */
 @Composable
 fun LibraryScreen(
     contentPadding: PaddingValues,
@@ -121,7 +121,7 @@ fun LibraryScreen(
     val downloads = pocket.media.downloads
     val all by downloads.items.collectAsState()
     val favorites by pocket.core.favorites.favorites.collectAsState()
-    val history by remember { pocket.core.progress.history }.collectAsState(emptyList())
+    val history by remember { pocket.core.progress.recent }.collectAsState(emptyList())
     var storage by remember { mutableStateOf<StorageInfo?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
     val items = all.values.toList()
@@ -478,38 +478,5 @@ fun LibraryFavoritesScreen(contentPadding: PaddingValues, onBrowse: () -> Unit) 
             }
         }
         items(favorites, key = { it.id }) { VideoListItem(it, favorites) }
-    }
-}
-
-/** Library › Recently played › History, which can be cleared. */
-@Composable
-fun LibraryHistoryScreen(contentPadding: PaddingValues, onBrowse: () -> Unit) {
-    val pocket = LocalPocket.current
-    val history by remember { pocket.core.progress.history }.collectAsState(emptyList())
-    var confirm by remember { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding(contentPadding)) {
-        if (history.isEmpty()) item {
-            EmptyState(Icons.Rounded.History, stringResource(R.string.library_history_empty_title), stringResource(R.string.library_history_empty_body)) {
-                TextButton(onClick = onBrowse) { Text(stringResource(R.string.library_find_videos), color = Pocket.Accent) }
-            }
-        } else item {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.library_clear_history), color = Pocket.TextSecondary) }
-            }
-        }
-        val row = history.map { it.video }
-        items(history, key = { it.video.id }) { w ->
-            VideoListItem(w.video, row, detail = if (w.finished) stringResource(R.string.common_watched) else formatTimeLeft(LocalContext.current, w.remainingMs))
-        }
-    }
-    if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.library_clear_history_title)) },
-            text = { Text(stringResource(R.string.library_clear_history_message)) },
-            confirmButton = { TextButton(onClick = { pocket.core.progress.clearHistory(); confirm = false }) { Text(stringResource(R.string.library_clear_history_confirm), color = Pocket.Accent) } },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.common_cancel)) } },
-            containerColor = Pocket.SurfaceHigh,
-        )
     }
 }

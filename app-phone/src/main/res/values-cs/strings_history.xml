@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_menu_detail">Bible, videa, audio</string>
+    <string name="history_filter_all">Vše</string>
+    <string name="history_today">Dnes</string>
+    <string name="history_yesterday">Včera</string>
+    <string name="history_kind_video">Video</string>
+    <string name="history_kind_drama">Audiodramatizace</string>
+    <string name="history_stopped_verse">zastaveno u verše %1$d · %2$s</string>
+    <string name="history_stopped_at">zastaveno v %1$s z %2$s</string>
+    <string name="history_heard_end">vyslechnuto do konce</string>
+    <string name="history_played_end">přehráno do konce</string>
+    <string name="history_empty_title">Zatím nebylo nic přehráno</string>
+    <string name="history_empty_body">Kapitoly Bible, videa a audio, které přehraješ, se tu zobrazí od nejnovějších. Zůstanou tu a klepnutím se vrátíš přesně tam, kde přehrávání skončilo.</string>
+    <string name="history_search">Hledat v historii</string>
+    <string name="history_nothing_found">Nic nenalezeno</string>
+    <string name="history_clear_message">Vše v historii se smaže. Místa pro pokračování, značky zhlédnutí a čtení Bible zůstanou.</string>
+</resources>

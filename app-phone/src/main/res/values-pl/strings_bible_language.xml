@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bible_language_title">Język Biblii</string>
+    <string name="bible_language_note">Tylko Biblia. Wysłuchane rozdziały liczą się w każdym języku.</string>
+    <string name="bible_language_chip">Język Biblii: %1$s</string>
+    <string name="bible_language_changed">Biblia w języku: %1$s. Wysłuchane rozdziały zostają.</string>
+    <string name="language_recent">Ostatnio używane</string>
+    <string name="language_all">Wszystkie języki</string>
 </resources>

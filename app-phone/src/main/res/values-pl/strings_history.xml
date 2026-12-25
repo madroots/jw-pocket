@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_menu_detail">Biblia, filmy, audio</string>
+    <string name="history_filter_all">Wszystko</string>
+    <string name="history_today">Dzisiaj</string>
+    <string name="history_yesterday">Wczoraj</string>
+    <string name="history_kind_video">Film</string>
+    <string name="history_kind_drama">Słuchowisko</string>
+    <string name="history_stopped_verse">zatrzymano na wersecie %1$d · %2$s</string>
+    <string name="history_stopped_at">zatrzymano na %1$s z %2$s</string>
+    <string name="history_heard_end">wysłuchane do końca</string>
+    <string name="history_played_end">odtworzone do końca</string>
+    <string name="history_empty_title">Nic jeszcze nie odtworzono</string>
+    <string name="history_empty_body">Rozdziały Biblii, filmy i audio, które odtworzysz, pojawią się tutaj, od najnowszych. Zostają, a dotknięcie zabierze cię dokładnie tam, gdzie przerwano.</string>
+    <string name="history_search">Szukaj w historii</string>
+    <string name="history_nothing_found">Nic nie znaleziono</string>
+    <string name="history_clear_message">Wszystko w historii zostanie usunięte. Miejsca wznowienia, oznaczenia obejrzanych i czytania Biblii pozostaną.</string>
+</resources>

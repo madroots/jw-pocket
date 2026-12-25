@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_menu_detail">Библия, видео, аудио</string>
+    <string name="history_filter_all">Все</string>
+    <string name="history_today">Сегодня</string>
+    <string name="history_yesterday">Вчера</string>
+    <string name="history_kind_video">Видео</string>
+    <string name="history_kind_drama">Аудиопостановка</string>
+    <string name="history_stopped_verse">остановлено на стихе %1$d · %2$s</string>
+    <string name="history_stopped_at">остановлено на %1$s из %2$s</string>
+    <string name="history_heard_end">прослушано до конца</string>
+    <string name="history_played_end">воспроизведено до конца</string>
+    <string name="history_empty_title">Пока ничего не воспроизводилось</string>
+    <string name="history_empty_body">Здесь появляются главы Библии, видео и аудио, которые вы воспроизводите, — сначала новые. Они сохраняются, а нажатие возвращает точно в то же место.</string>
+    <string name="history_search">Поиск по истории</string>
+    <string name="history_nothing_found">Ничего не найдено</string>
+    <string name="history_clear_message">Всё в истории будет удалено. Места продолжения, отметки о просмотре и чтения Библии сохранятся.</string>
+</resources>

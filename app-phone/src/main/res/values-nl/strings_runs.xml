@@ -1,41 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="runs_title">Bijbelrondes</string>
-    <string name="runs_subtitle">Een hoofdstuk telt één keer per ronde, in elke taal.</string>
+    <string name="runs_title">Rondes</string>
     <string name="runs_heard_label">%1$s · hoofdstukken beluisterd</string>
-    <string name="runs_open">Bijbelrondes openen</string>
-    <string name="runs_current">Huidige</string>
-    <string name="runs_current_tap">Huidige · tik om te bekijken</string>
-    <string name="runs_viewing">Wordt bekeken</string>
-    <string name="runs_started_day">Gestart op %1$s · dag %2$d</string>
-    <plurals name="runs_of_chapters">
-        <item quantity="one">/ %1$d hoofdstuk</item>
-        <item quantity="other">/ %1$d hoofdstukken</item>
-    </plurals>
-    <string name="runs_this_week">deze week</string>
-    <string name="runs_a_day">per dag</string>
-    <string name="runs_finish_pace">klaar in dit tempo</string>
     <string name="runs_whole_bible">hele Bijbel</string>
-    <string name="runs_done">Klaar</string>
     <string name="runs_earlier">Eerdere rondes</string>
     <string name="runs_by_year">Per jaar</string>
     <plurals name="runs_year_description">
         <item quantity="one">%2$d, %1$d hoofdstuk beluisterd</item>
         <item quantity="other">%2$d, %1$d hoofdstukken beluisterd</item>
     </plurals>
-    <string name="runs_year_footnote">Hoofdstukken beluisterd in dat kalenderjaar, in welke ronde ook. Met de hand gemarkeerde hoofdstukken hebben geen datum en tellen niet mee in jaren.</string>
     <string name="runs_start_new">Nieuwe ronde starten</string>
-    <string name="runs_more_options">Meer opties voor %1$s</string>
-    <string name="runs_rename">Naam wijzigen</string>
-    <string name="runs_change_colour">Kleur wijzigen</string>
-    <string name="runs_end_and_start">Beëindigen en nieuwe ronde starten</string>
-    <string name="runs_delete">Verwijderen…</string>
     <string name="runs_name">Naam</string>
-    <string name="runs_colour">Kleur</string>
     <string name="runs_colour_used_by">%1$s, gebruikt door %2$s</string>
-    <string name="runs_show_last">Laatste ronde vaag tonen</string>
-    <string name="runs_show_last_detail">Hoofdstukken die alleen in %1$s zijn beluisterd, krijgen een dunne lijn in %2$s</string>
-    <string name="runs_counter_note">Je teller begint bij 0. Hoofdstukken uit %1$s blijven %2$s.</string>
     <string name="runs_start_named">%1$s starten</string>
     <string name="runs_start_run">Ronde starten</string>
     <string name="runs_started">%1$s gestart. %2$s blijft %3$s.</string>
@@ -48,28 +24,8 @@
     <string name="runs_colour_pink">roze</string>
     <string name="runs_colour_orange">oranje</string>
     <string name="runs_colour_purple">paars</string>
-    <string name="runs_rename_title">Naam van ronde wijzigen</string>
-    <string name="runs_save">Opslaan</string>
-    <string name="runs_colour_of">Kleur van %1$s</string>
-    <string name="runs_delete_title">%1$s verwijderen?</string>
-    <plurals name="runs_delete_body">
-        <item quantity="one">%1$d hoofdstuk en de datum waarop je het in deze ronde hebt beluisterd, worden verwijderd.</item>
-        <item quantity="other">%1$d hoofdstukken en de data waarop je ze in deze ronde hebt beluisterd, worden verwijderd.</item>
-    </plurals>
-    <string name="runs_delete_current">Je teller begint weer bij 0.</string>
-    <string name="runs_delete_others">Andere rondes blijven zoals ze zijn.</string>
-    <string name="runs_delete_confirm">Verwijderen</string>
-    <string name="runs_deleted">%1$s verwijderd</string>
-    <string name="runs_viewing_run">Je bekijkt %1$s</string>
-    <string name="runs_year">Jaar %1$d</string>
-    <plurals name="runs_year_chapters">
-        <item quantity="one">%d hoofdstuk</item>
-        <item quantity="other">%d hoofdstukken</item>
-    </plurals>
-    <string name="runs_back_to_current">Terug naar huidige</string>
     <string name="runs_run_year">ronde %1$s</string>
     <string name="runs_legend_heard_in">beluisterd in %1$s</string>
-    <string name="runs_legend_only_in">alleen in %1$s</string>
     <string name="runs_heard_in">Beluisterd in %1$s</string>
     <string name="runs_not_heard_in">Nog niet beluisterd in %1$s</string>
     <string name="runs_heard_section">Beluisterd</string>
@@ -82,7 +38,7 @@
     <string name="runs_chapter">Hoofdstuk %1$d</string>
     <string name="runs_new_year">Nieuw jaar</string>
     <string name="runs_new_year_title">Ronde %1$s starten?</string>
-    <string name="runs_offer_body">Je teller begint bij 0. %1$s blijft in Bijbelrondes.</string>
+    <string name="runs_offer_body">Je teller begint bij 0. %1$s blijft in ⋮ › Rondes.</string>
     <string name="runs_not_now">Niet nu</string>
     <string name="runs_dismiss">Sluiten</string>
     <string name="runs_complete_label">Hele Bijbel beluisterd</string>
@@ -91,4 +47,38 @@
         <item quantity="one">%2$d hoofdstukken in %1$d dag · %3$s – %4$s</item>
         <item quantity="other">%2$d hoofdstukken in %1$d dagen · %3$s – %4$s</item>
     </plurals>
+    <string name="runs_menu_detail">Tijdreizen</string>
+    <string name="runs_menu_viewing">Je bekijkt %1$s</string>
+    <string name="runs_whole_bible_label">%1$s · hele Bijbel</string>
+    <plurals name="runs_days_finished">
+        <item quantity="one">dag · voltooid op %1$s</item>
+        <item quantity="other">dagen · voltooid op %1$s</item>
+    </plurals>
+    <plurals name="runs_days_ended">
+        <item quantity="one">dag · beëindigd op %1$s</item>
+        <item quantity="other">dagen · beëindigd op %1$s</item>
+    </plurals>
+    <plurals name="runs_days_listened">
+        <item quantity="one">dag geluisterd</item>
+        <item quantity="other">dagen geluisterd</item>
+    </plurals>
+    <string name="runs_picker_subtitle">Kies een ronde of een jaar om te zien wat je toen had beluisterd. Terugkijken verandert niets.</string>
+    <string name="runs_now">Nu</string>
+    <string name="runs_since">sinds %1$s</string>
+    <plurals name="runs_year_short">
+        <item quantity="one">%d hfst.</item>
+        <item quantity="other">%d hfst.</item>
+    </plurals>
+    <string name="runs_new_run">Nieuwe ronde</string>
+    <string name="runs_new_title">Nieuwe ronde starten?</string>
+    <string name="runs_new_body">Je teller begint bij %1$s. %2$s blijft bewaard en staat altijd in ⋮ › %3$s.</string>
+    <string name="runs_new_body_first">Je teller begint bij %1$s.</string>
+    <string name="runs_colour_this">Kleur van deze ronde</string>
+    <string name="runs_viewing_title">Bekijken: %1$s</string>
+    <plurals name="runs_year_detail">
+        <item quantity="one">%d hoofdstuk beluisterd · alle rondes</item>
+        <item quantity="other">%d hoofdstukken beluisterd · alle rondes</item>
+    </plurals>
+    <string name="runs_back_to_now">Terug naar nu</string>
+    <string name="runs_run_year_title">Ronde %1$s</string>
 </resources>

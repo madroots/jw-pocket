@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_menu_detail">Bibbia, video, audio</string>
+    <string name="history_filter_all">Tutto</string>
+    <string name="history_today">Oggi</string>
+    <string name="history_yesterday">Ieri</string>
+    <string name="history_kind_video">Video</string>
+    <string name="history_kind_drama">Dramma biblico</string>
+    <string name="history_stopped_verse">fermato al versetto %1$d · %2$s</string>
+    <string name="history_stopped_at">fermato a %1$s di %2$s</string>
+    <string name="history_heard_end">ascoltato fino alla fine</string>
+    <string name="history_played_end">riprodotto fino alla fine</string>
+    <string name="history_empty_title">Nessuna riproduzione per ora</string>
+    <string name="history_empty_body">I capitoli della Bibbia, i video e gli audio che riproduci compaiono qui, dal più recente. Restano, e con un tocco torni al punto esatto.</string>
+    <string name="history_search">Cerca nella cronologia</string>
+    <string name="history_nothing_found">Nessun risultato</string>
+    <string name="history_clear_message">Tutta la cronologia viene cancellata. Punti di ripresa, segni di visto e letture della Bibbia restano.</string>
+</resources>

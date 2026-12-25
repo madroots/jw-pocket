@@ -182,7 +182,11 @@ fun DetailsSheet(video: Video, onPlay: (fromStart: Boolean) -> Unit, onDismiss: 
                     Text(
                         stringResource(if (watch.canResume) R.string.details_remove_continue_watching else R.string.details_remove_history),
                         style = MaterialTheme.typography.labelLarge, color = Pocket.TextSecondary,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { pocket.core.progress.remove(video.id) }.padding(vertical = 10.dp),
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
+                            pocket.core.progress.remove(video.id)
+                            // "Remove from History": out of History too, every day.
+                            if (!watch.canResume) pocket.core.history.remove(video.id)
+                        }.padding(vertical = 10.dp),
                     )
                 }
 
