@@ -45,8 +45,9 @@ import java.util.concurrent.TimeUnit
  * @param updateRepo GitHub "owner/name" the app updates itself from; null in F-Droid builds, which F-Droid updates.
  * @param updateApk  release asset name of this app's APK.
  * @param versionName the running app's version, to compare with releases.
+ * @param keepsHistory whether what is played goes into History (the phone has a History screen; the TV doesn't).
  */
-class CoreGraph(context: Context, updateRepo: String?, updateApk: String, versionName: String) {
+class CoreGraph(context: Context, updateRepo: String?, updateApk: String, versionName: String, keepsHistory: Boolean = true) {
 
     private val appContext = context.applicationContext
 
@@ -73,7 +74,7 @@ class CoreGraph(context: Context, updateRepo: String?, updateApk: String, versio
     val runs by lazy { ReadingRunsRepository(database.runs(), appScope, transaction = { block -> database.withTransaction { block() } }) }
     /** Everything played, by day, kept until cleared. */
     val history by lazy { HistoryRepository(database.history(), appScope) }
-    val progress by lazy { ProgressRepository(database.progress(), runs, history, appScope) }
+    val progress by lazy { ProgressRepository(database.progress(), runs, history.takeIf { keepsHistory }, appScope) }
     val favorites by lazy { FavoritesRepository(database.favorites(), appScope) }
     val updates = UpdateController(
         updateRepo?.let { UpdateRepository(api, it, updateApk) }, UpdateInstaller(appContext, http), text, appScope, versionName,

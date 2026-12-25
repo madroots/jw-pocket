@@ -121,7 +121,9 @@ fun LibraryScreen(
     val downloads = pocket.media.downloads
     val all by downloads.items.collectAsState()
     val favorites by pocket.core.favorites.favorites.collectAsState()
-    val history by remember { pocket.core.progress.recent }.collectAsState(emptyList())
+    // Recently played = History's videos and audio (Bible chapters are in the Bible tab), each once: clearing History empties it too.
+    val played by pocket.core.history.entries.collectAsState()
+    val recent = remember(played) { played.orEmpty().filter { !it.video.isBible }.distinctBy { it.video.id }.take(ROW_LIMIT).map { it.video } }
     var storage by remember { mutableStateOf<StorageInfo?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
     val items = all.values.toList()
@@ -155,14 +157,14 @@ fun LibraryScreen(
                 item(key = "kind_${kind.name}") { KindLine(kind, list, onClick = { onOpenDownloads(kind) }) }
             }
         }
-        if (history.isNotEmpty()) item(key = "recent") {
+        if (recent.isNotEmpty()) item(key = "recent") {
             RowHeader(Icons.Rounded.History, stringResource(R.string.library_recent), stringResource(R.string.library_history), onOpenHistory)
-            val row = history.take(ROW_LIMIT).map { it.video }
+            val row = recent
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(row, key = { it.id }) { VideoCard(it, row) }
             }
         }
-        if (items.isEmpty() && favorites.isEmpty() && history.isEmpty()) item(key = "empty") {
+        if (played != null && items.isEmpty() && favorites.isEmpty() && recent.isEmpty()) item(key = "empty") {
             EmptyState(Icons.Rounded.FavoriteBorder, stringResource(R.string.library_empty_title), stringResource(R.string.library_empty_body)) {
                 TextButton(onClick = onBrowse) { Text(stringResource(R.string.library_find_videos), color = Pocket.Accent) }
             }

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -186,20 +188,19 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
     val found = remember(all, q) {
         if (q.isEmpty()) all else all.filter { LibraryRepository.normalize(it.vernacular).contains(q) || LibraryRepository.normalize(it.name).contains(q) }
     }
-    val locale = locale()
     val pick = { language: Language ->
         val before = pocket.core.settings.current
         onDismiss()
         if (language.code != before.bibleLanguageCode) {
             pocket.core.settings.setBibleLanguage(language.code)
-            snack.show(context.getString(R.string.bible_language_changed, language.vernacular.replaceFirstChar { it.titlecase(locale) }), context.getString(R.string.runs_undo)) {
+            snack.show(context.getString(R.string.bible_language_changed, language.vernacular), context.getString(R.string.runs_undo)) {
                 pocket.core.settings.update { it.copy(bibleLanguage = before.bibleLanguage, bibleRecent = before.bibleRecent) }
             }
         }
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Pocket.Surface) {
-        LazyColumn(Modifier.navigationBarsPadding()) {
+        LazyColumn(Modifier.navigationBarsPadding().selectableGroup()) {
             item {
                 Text(
                     stringResource(R.string.bible_language_title), style = MaterialTheme.typography.titleLarge,
@@ -245,7 +246,8 @@ private fun ListLabel(text: String) {
 @Composable
 private fun LanguageRow(language: Language, selected: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 52.dp).padding(horizontal = 24.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .heightIn(min = 52.dp).padding(horizontal = 24.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

@@ -66,7 +66,9 @@ internal class Migration1To2(
  * Version 3: History (everything played, by day, kept). The table is added and filled
  * from the progress saved so far: everything played once has an entry on the day it
  * was last played. Chapters only marked by hand (never played, no time) aren't in it.
- * The other tables are not touched.
+ * Something played partly and then marked by hand kept the time it was played and
+ * shows as played to the end that day: version 2 can't tell it from a real ending
+ * (RunSeed takes the same view). The other tables are not touched.
  */
 internal class Migration2To3(private val zone: () -> TimeZone = TimeZone::getDefault) : Migration(2, 3) {
 

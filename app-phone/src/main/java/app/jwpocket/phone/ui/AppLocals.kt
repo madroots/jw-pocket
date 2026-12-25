@@ -60,6 +60,8 @@ class VideoActions(
     /** Opens the details sheet; [row] is the list it came from (for autoplay). */
     val open: (video: Video, row: List<Video>) -> Unit,
     val play: (video: Video, row: List<Video>, fromStart: Boolean) -> Unit,
+    /** Plays [Video] on its own from a given point (History: where it stopped that day). */
+    val playFrom: (video: Video, startAtMs: Long) -> Unit,
 )
 
 val LocalVideoActions = staticCompositionLocalOf<VideoActions> { error("Actions not provided") }

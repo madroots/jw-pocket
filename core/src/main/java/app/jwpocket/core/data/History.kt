@@ -4,18 +4,20 @@ import app.jwpocket.core.data.db.HistoryDao
 import app.jwpocket.core.data.db.HistoryEntity
 import app.jwpocket.core.model.Video
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.util.GregorianCalendar
 import java.util.TimeZone
 
-/** A local date as yyyyMMdd (20261225): History's days. */
+/** A local date as yyyyMMdd (20261225): History's days. Always the Gregorian calendar, whatever the phone's locale. */
 object HistoryDay {
     fun of(ms: Long, zone: TimeZone): Int {
-        val calendar = Calendar.getInstance(zone)
+        val calendar = GregorianCalendar(zone)
         calendar.timeInMillis = ms
         return calendar.get(Calendar.YEAR) * 10_000 + (calendar.get(Calendar.MONTH) + 1) * 100 + calendar.get(Calendar.DAY_OF_MONTH)
     }
@@ -29,22 +31,41 @@ data class HistoryEntry(val day: Int, val state: WatchState) {
 /**
  * Everything played (Bible chapters, videos, audio), by day, newest first. Each thing
  * has one entry a day, with where it stopped that day. Entries stay until the person
- * clears History; resume points ([ProgressRepository]) and reading runs are separate
- * and stay when History is cleared.
+ * clears History (or removes one thing); resume points ([ProgressRepository]) and
+ * reading runs are separate and stay.
+ *
+ * Writes go through one queue, in the order they were made.
  */
 class HistoryRepository(
     private val dao: HistoryDao,
     private val scope: CoroutineScope,
     private val zone: () -> TimeZone = TimeZone::getDefault,
 ) {
-    val entries: StateFlow<List<HistoryEntry>> = dao.observeAll()
+    /** Decoded entries by videoId/day, reused while their row doesn't change (the JSON is decoded once). */
+    private var decoded: Map<Pair<String, Int>, Pair<Long, HistoryEntry>> = emptyMap()
+
+    /** Read only while a screen shows it (History, Library's Recently played); null until read. */
+    val entries: StateFlow<List<HistoryEntry>?> = dao.observeAll()
         .map { rows ->
-            rows.mapNotNull { row ->
-                val video = row.videoJson.toVideo() ?: return@mapNotNull null
-                HistoryEntry(row.day, WatchState(video, row.positionMs, row.durationMs, row.finished, row.updatedAt))
+            val before = decoded
+            val now = HashMap<Pair<String, Int>, Pair<Long, HistoryEntry>>(rows.size)
+            val list = rows.mapNotNull { row ->
+                val key = row.videoId to row.day
+                val entry = before[key]?.takeIf { it.first == row.updatedAt && it.second.state.positionMs == row.positionMs }?.second
+                    ?: HistoryEntry(row.day, WatchState(row.videoJson.toVideo() ?: return@mapNotNull null, row.positionMs, row.durationMs, row.finished, row.updatedAt))
+                now[key] = row.updatedAt to entry
+                entry
             }
+            decoded = now
+            list
         }
-        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val writes = Channel<suspend () -> Unit>(Channel.UNLIMITED)
+
+    init {
+        scope.launch { for (write in writes) write() }
+    }
 
     /**
      * [video] played to [positionMs] at [at]: today's entry for it now says so. Once played
@@ -54,7 +75,7 @@ class HistoryRepository(
     fun record(video: Video, positionMs: Long, durationMs: Long, finished: Boolean, at: Long = System.currentTimeMillis()) {
         val day = HistoryDay.of(at, zone())
         val json = video.toJson()
-        scope.launch {
+        writes.trySend {
             val ended = finished || dao.get(video.id, day)?.finished == true
             dao.upsert(HistoryEntity(video.id, day, json, if (finished) durationMs else positionMs, durationMs, ended, at))
         }
@@ -62,10 +83,10 @@ class HistoryRepository(
 
     /** Takes [videoId] out of History, every day. */
     fun remove(videoId: String) {
-        scope.launch { dao.deleteVideo(videoId) }
+        writes.trySend { dao.deleteVideo(videoId) }
     }
 
     fun clear() {
-        scope.launch { dao.clear() }
+        writes.trySend { dao.clear() }
     }
 }

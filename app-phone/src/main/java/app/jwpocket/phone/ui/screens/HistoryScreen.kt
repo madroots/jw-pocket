@@ -1,8 +1,12 @@
 package app.jwpocket.phone.ui.screens
 
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
+import androidx.annotation.OptIn
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
@@ -50,7 +55,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,7 +70,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.util.UnstableApi
 import app.jwpocket.core.data.ChapterRef
 import app.jwpocket.core.data.HistoryDay
 import app.jwpocket.core.data.HistoryEntry
@@ -80,9 +86,9 @@ import app.jwpocket.phone.ui.LocalVideoActions
 import app.jwpocket.phone.ui.components.EmptyState
 import app.jwpocket.phone.ui.theme.Pocket
 import coil.compose.AsyncImage
-import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Date
+import java.util.GregorianCalendar
 import java.util.TimeZone
 
 /** History's filters: everything, or one kind. */
@@ -98,12 +104,13 @@ private enum class HistoryFilter(val kinds: Set<DownloadKind>) {
  * cleared. A tap goes back to where it stopped: a Bible chapter plays on in its book,
  * a video or song opens in the player at that point.
  */
+@OptIn(UnstableApi::class)
 @Composable
 fun HistoryScreen(contentPadding: PaddingValues, onBack: () -> Unit, onOpenBible: () -> Unit, onOpenBook: (Int) -> Unit) {
     val pocket = LocalPocket.current
     val actions = LocalVideoActions.current
-    val scope = rememberCoroutineScope()
-    val entries by pocket.core.history.entries.collectAsState()
+    val loaded by pocket.core.history.entries.collectAsState()
+    val entries = loaded.orEmpty()
     val runs by pocket.core.runs.state.collectAsState()
     var filter by rememberSaveable { mutableStateOf(HistoryFilter.All) }
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -116,18 +123,20 @@ fun HistoryScreen(contentPadding: PaddingValues, onBack: () -> Unit, onOpenBible
     val days = remember(shown) { shown.groupBy { it.day }.toList() }
     val bibleTint = runColor(runs.current?.color ?: RunColors.FIRST)
 
-    val open = { entry: HistoryEntry ->
-        val video = entry.video
-        val chapter = ChapterRef.of(video)
-        if (chapter != null) {
-            // On in the Bible: the chapter plays from where it stopped (the mini player shows it) in its book.
-            scope.launch {
-                val queue = pocket.core.bible.books(chapter.language)?.flatMap { book -> book.chapters.map { it.video } } ?: listOf(video)
-                pocket.media.player.play(video, queue, false)
-            }
-            onOpenBook(chapter.book)
-        } else actions.play(video, listOf(video), false)
+    // Back where it stopped that day (from the start when it was played to the end).
+    val open: (HistoryEntry) -> Unit = remember(pocket, actions, onOpenBook) {
+        { entry ->
+            val video = entry.video
+            val startAt = if (entry.state.finished) 0L else entry.state.positionMs
+            val chapter = ChapterRef.of(video)
+            if (chapter != null) {
+                // On in the Bible: the chapter plays (the mini player shows it) in its book.
+                pocket.media.player.playChapter(video, startAt)
+                onOpenBook(chapter.book)
+            } else actions.playFrom(video, startAt)
+        }
     }
+    BackHandler(enabled = searching) { searching = false; query = "" }
 
     Column(Modifier.fillMaxSize()) {
         HistoryTopBar(
@@ -135,6 +144,7 @@ fun HistoryScreen(contentPadding: PaddingValues, onBack: () -> Unit, onOpenBible
             onSearch = { searching = true }, onCloseSearch = { searching = false; query = "" },
             canClear = entries.isNotEmpty(), onClear = { confirmClear = true }, onBack = onBack,
         )
+        if (loaded == null) return@Column
         if (entries.isEmpty()) {
             EmptyState(Icons.Rounded.History, stringResource(R.string.history_empty_title), stringResource(R.string.history_empty_body), Modifier.padding(top = 64.dp)) {
                 TextButton(onClick = onOpenBible) { Text(stringResource(R.string.library_bible_open), color = Pocket.Accent) }
@@ -163,9 +173,13 @@ fun HistoryScreen(contentPadding: PaddingValues, onBack: () -> Unit, onOpenBible
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
                 )
             }
+            val today = HistoryDay.of(System.currentTimeMillis(), TimeZone.getDefault())
+            val yesterday = GregorianCalendar().apply { add(Calendar.DAY_OF_MONTH, -1) }.let { HistoryDay.of(it.timeInMillis, TimeZone.getDefault()) }
             days.forEach { (day, list) ->
-                item(key = "day-$day") { DayHeader(day) }
-                items(list, key = { "${it.day}-${it.video.id}" }) { entry -> HistoryRow(entry, bibleTint) { open(entry) } }
+                item(key = "day-$day") { DayHeader(day, today, yesterday) }
+                items(list, key = { "${it.day}-${it.video.id}" }) { entry ->
+                    HistoryRow(entry, bibleTint, onClick = { open(entry) }, onRemove = { pocket.core.history.remove(entry.video.id) })
+                }
             }
         }
     }
@@ -243,15 +257,11 @@ private fun HistoryTopBar(
 
 /** "Today", "Yesterday · Wed 23 Dec", "Mon 21 Dec", "Fri 12 Dec 2025". */
 @Composable
-private fun DayHeader(day: Int) {
+private fun DayHeader(day: Int, today: Int, yesterday: Int) {
     val sameYear = rememberDateFormat("EEEdMMM")
     val otherYear = rememberDateFormat("EEEdMMMyyyy")
-    val zone = remember { TimeZone.getDefault() }
-    val now = remember { System.currentTimeMillis() }
-    val today = HistoryDay.of(now, zone)
-    val yesterday = HistoryDay.of(now - 24L * 60 * 60_000, zone)
     val date = remember(day) {
-        Calendar.getInstance(zone).apply { clear(); set(day / 10_000, day / 100 % 100 - 1, day % 100, 12, 0) }.time
+        GregorianCalendar().apply { clear(); set(day / 10_000, day / 100 % 100 - 1, day % 100, 12, 0) }.time
     }
     val label = when (day) {
         today -> stringResource(R.string.history_today)
@@ -264,9 +274,11 @@ private fun DayHeader(day: Int) {
     )
 }
 
-/** One thing played: what it is, how far it got that day, and when. */
+/** One thing played: what it is, how far it got that day, and when. Hold it to take it out of History. */
+@kotlin.OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun HistoryRow(entry: HistoryEntry, bibleTint: Color, onClick: () -> Unit) {
+private fun HistoryRow(entry: HistoryEntry, bibleTint: Color, onClick: () -> Unit, onRemove: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
     val pocket = LocalPocket.current
     val context = LocalContext.current
     val state = entry.state
@@ -288,33 +300,47 @@ private fun HistoryRow(entry: HistoryEntry, bibleTint: Color, onClick: () -> Uni
             DownloadKind.Dramas -> R.string.history_kind_drama
         }
     )
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp).semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(width = 64.dp, height = 40.dp).clip(RoundedCornerShape(8.dp))
-                .background(if (kind == DownloadKind.Bible) bibleTint.copy(alpha = 0.16f) else Pocket.SurfaceHigh),
-            contentAlignment = Alignment.Center,
+    Box {
+        Row(
+            Modifier.fillMaxWidth()
+                .combinedClickable(
+                    onClick = onClick, onLongClick = { menu = true },
+                    onClickLabel = stringResource(R.string.common_play), onLongClickLabel = stringResource(R.string.common_more),
+                )
+                .padding(horizontal = 16.dp, vertical = 8.dp).semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            when {
-                kind == DownloadKind.Bible -> Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = runInk(bibleTint), modifier = Modifier.size(20.dp))
-                video.thumbnailUrl != null -> AsyncImage(video.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else -> Icon(if (kind == DownloadKind.Dramas) Icons.Rounded.Headphones else Icons.Rounded.MusicNote, null, tint = Pocket.TextSecondary, modifier = Modifier.size(20.dp))
+            Box(
+                Modifier.size(width = 64.dp, height = 40.dp).clip(RoundedCornerShape(8.dp))
+                    .background(if (kind == DownloadKind.Bible) bibleTint.copy(alpha = 0.16f) else Pocket.SurfaceHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                when {
+                    kind == DownloadKind.Bible -> Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = runInk(bibleTint), modifier = Modifier.size(20.dp))
+                    video.thumbnailUrl != null -> AsyncImage(video.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    else -> Icon(if (kind == DownloadKind.Dramas) Icons.Rounded.Headphones else Icons.Rounded.MusicNote, null, tint = Pocket.TextSecondary, modifier = Modifier.size(20.dp))
+                }
+                if (!state.finished && state.fraction > 0f) {
+                    Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(state.fraction.coerceAtLeast(0.05f)).height(3.dp).background(Pocket.Accent))
+                }
             }
-            if (!state.finished && state.fraction > 0f) {
-                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(state.fraction.coerceAtLeast(0.05f)).height(3.dp).background(Pocket.Accent))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(video.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "$kindLabel · $where", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = if (state.finished) Pocket.Success else Pocket.TextSecondary,
+                )
             }
+            Spacer(Modifier.width(8.dp))
+            Text(time, style = MaterialTheme.typography.bodySmall, color = Pocket.TextMuted)
         }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(video.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                "$kindLabel · $where", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                color = if (state.finished) Pocket.Success else Pocket.TextSecondary,
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Pocket.SurfaceHigh, offset = DpOffset(16.dp, 0.dp)) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.details_remove_history)) },
+                leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                onClick = { menu = false; onRemove() },
             )
         }
-        Spacer(Modifier.width(8.dp))
-        Text(time, style = MaterialTheme.typography.bodySmall, color = Pocket.TextMuted)
     }
 }

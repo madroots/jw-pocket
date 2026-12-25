@@ -14,6 +14,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import app.jwpocket.core.CoreGraph
 import app.jwpocket.core.data.BibleProgress
+import app.jwpocket.core.data.ChapterRef
 import app.jwpocket.core.data.TipKind
 import app.jwpocket.core.model.SeriesOrder
 import app.jwpocket.core.model.Video
@@ -205,20 +206,35 @@ class PlayerConnection internal constructor(
 
     /**
      * Plays [video]; with autoplay on, the next parts of its series follow it,
-     * then the next videos of [row]. Starts where the person left off unless [fromStart].
+     * then the next videos of [row]. Starts where the person left off unless [fromStart],
+     * or at [startAtMs] when given (History: where it stopped that day).
      */
-    fun play(video: Video, row: List<Video> = emptyList(), fromStart: Boolean = false, quality: String? = null) {
+    fun play(video: Video, row: List<Video> = emptyList(), fromStart: Boolean = false, quality: String? = null, startAtMs: Long? = null) {
         sessionClosed(false)
         scope.launch {
             val c = controller()
             val settings = core.settings.current
             val queue = if (settings.autoplayNext) upNext(video, row, row) else listOf(video)
             val items = queue.map { request(it, if (it.id == video.id) quality else null).toMediaItem() }
-            val position = if (fromStart) 0L else core.progress.resumePositionMs(video.id)
+            val position = startAtMs ?: if (fromStart) 0L else core.progress.resumePositionMs(video.id)
             c.setMediaItems(items, 0, position)
             c.prepare()
             c.play()
             if (settings.autoplayNext) addSeriesParts(c, video, row, queue)
+        }
+    }
+
+    /**
+     * A Bible chapter from [startAtMs], with the chapters after it (in the chapter's own
+     * language) to follow. The Bible is loaded here, so it plays even when the screen
+     * that asked is gone by then.
+     */
+    fun playChapter(video: Video, startAtMs: Long) {
+        sessionClosed(false)
+        scope.launch {
+            val language = ChapterRef.of(video)?.language
+            val row = language?.let { core.bible.books(it) }?.flatMap { book -> book.chapters.map { it.video } } ?: listOf(video)
+            play(video, row, startAtMs = startAtMs)
         }
     }
 

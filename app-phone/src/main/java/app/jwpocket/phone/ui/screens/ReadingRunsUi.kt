@@ -96,11 +96,17 @@ import app.jwpocket.phone.ui.theme.Pocket
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
+import java.util.GregorianCalendar
 import java.util.Locale
 import java.util.TimeZone
 
-private const val DAY_MS = 24L * 60 * 60_000
 private val TOTAL = RunsState.TOTAL_CHAPTERS
+
+/** Calendar days from [startMs] to [endMs], both days counted (a run started and finished on one day: 1). */
+private fun calendarDays(startMs: Long, endMs: Long, zone: TimeZone): Int {
+    fun epochDay(ms: Long) = Math.floorDiv(ms + zone.getOffset(ms), 24L * 60 * 60_000)
+    return (epochDay(endMs) - epochDay(startMs)).toInt().coerceAtLeast(0) + 1
+}
 
 /** A run's colour (one of JW Library's highlight colours). */
 internal fun runColor(index: Int): Color = Color(RunColors.argb[RunColors.valid(index)])
@@ -229,14 +235,16 @@ internal fun PastBanner(runs: RunsState, lens: GridLens, onBack: () -> Unit, mod
             Text(detail, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
-        Row(
-            Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(Pocket.TextPrimary)
-                .clickable(role = Role.Button, onClick = onBack).padding(start = 10.dp, end = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = Pocket.Background, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(5.dp))
-            Text(stringResource(R.string.runs_back_to_now), color = Pocket.Background, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        // 48 dp to touch, a 40 dp pill to see.
+        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
+            Row(
+                Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(Pocket.TextPrimary).padding(start = 10.dp, end = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = Pocket.Background, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(stringResource(R.string.runs_back_to_now), color = Pocket.Background, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
         }
     }
 }
@@ -284,7 +292,7 @@ internal fun PastStats(runs: RunsState, lens: GridLens, modifier: Modifier = Mod
             val complete = count >= TOTAL
             // A whole Bible ends with its last chapter heard; a run left unfinished ends when the next one started.
             val end = (if (complete) runs.lastHeardAt(run.id) else null) ?: run.endedAt ?: run.startedAt
-            val days = ((end - run.startedAt) / DAY_MS).toInt().coerceAtLeast(0) + 1
+            val days = calendarDays(run.startedAt, end, zone)
             StatBox(
                 Modifier.weight(1f), "$count", true,
                 stringResource(if (complete) R.string.runs_whole_bible_label else R.string.runs_heard_label, run.name),
@@ -331,7 +339,7 @@ internal fun NewYearCard(year: Int, current: ReadingRun, color: Int, onStart: ()
 internal fun CompleteCard(run: ReadingRun, finishedAt: Long, onStart: () -> Unit, onDismiss: () -> Unit) {
     val tint = runColor(run.color)
     val format = rememberDateFormat("dMMMyyyy")
-    val days = ((finishedAt - run.startedAt) / DAY_MS).toInt().coerceAtLeast(0) + 1
+    val days = remember(run.startedAt, finishedAt) { calendarDays(run.startedAt, finishedAt, TimeZone.getDefault()) }
     Box(
         Modifier.padding(top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pocket.SurfaceHigh)
             .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.28f), tint.copy(alpha = 0.08f), Color.Transparent)))
@@ -518,7 +526,8 @@ private fun YearChip(year: Int, count: Int, selected: Boolean, modifier: Modifie
  */
 @Composable
 internal fun NewRunDialog(runs: RunsState, onStart: (name: String, color: Int) -> Unit, onDismiss: () -> Unit) {
-    val year = remember { Calendar.getInstance().get(Calendar.YEAR) }
+    // Named after the year it's for: in December that's the coming one.
+    val year = remember { GregorianCalendar().let { it.get(Calendar.YEAR) + if (it.get(Calendar.MONTH) == Calendar.DECEMBER) 1 else 0 } }
     var name by rememberSaveable { mutableStateOf(runs.defaultName(year)) }
     var color by rememberSaveable { mutableIntStateOf(runs.nextColor()) }
     val ending = runs.current
@@ -571,18 +580,23 @@ private fun Swatches(selected: Int, usedBy: Map<Int, String>, onSelect: (Int) ->
             val color = runColor(i)
             val name = stringResource(colourName(i))
             val description = usedBy[i]?.let { stringResource(R.string.runs_colour_used_by, name, it) } ?: name
+            // The whole share of the row (about 44 × 48 dp in a phone dialog) is the touch target.
             Box(
-                Modifier.size(40.dp).clip(CircleShape)
+                Modifier.weight(1f).heightIn(min = 48.dp)
                     .selectable(selected = i == selected, role = Role.RadioButton, onClick = { onSelect(i) })
-                    .semantics { contentDescription = description }
-                    .then(if (i == selected) Modifier.border(2.dp, Pocket.TextPrimary, CircleShape) else Modifier),
+                    .semantics { contentDescription = description },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    Modifier.size(32.dp).alpha(if (i != selected && usedBy.containsKey(i)) 0.3f else 1f).clip(CircleShape).background(color),
+                    Modifier.size(40.dp).clip(CircleShape).then(if (i == selected) Modifier.border(2.dp, Pocket.TextPrimary, CircleShape) else Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (i == selected) Icon(Icons.Rounded.Check, null, tint = ON_RUN_COLOR, modifier = Modifier.size(20.dp))
+                    Box(
+                        Modifier.size(32.dp).alpha(if (i != selected && usedBy.containsKey(i)) 0.3f else 1f).clip(CircleShape).background(color),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (i == selected) Icon(Icons.Rounded.Check, null, tint = ON_RUN_COLOR, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
         }

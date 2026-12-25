@@ -166,6 +166,11 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
                 details = null
                 ui.expanded = true
             },
+            playFrom = { video, startAtMs ->
+                connection.play(video, listOf(video), startAtMs = startAtMs)
+                details = null
+                ui.expanded = true
+            },
         )
     }
 
@@ -373,7 +378,8 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
             restoreState = true
         }
     }
-    val openHistory: () -> Unit = { nav.navigate("history") }
+    // History once on the stack: from a book opened in History, ⋮ › History goes back to it.
+    val openHistory: () -> Unit = { nav.navigate("history") { popUpTo("history") { inclusive = true }; launchSingleTop = true } }
     NavHost(
         nav,
         startDestination = "home",
@@ -396,7 +402,8 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
             BibleBookScreen(e.arguments?.getInt("book") ?: 1, padding, onBack = { nav.popBackStack() }, onOpenHistory = openHistory)
         }
         composable("history") {
-            HistoryScreen(padding, onBack = { nav.popBackStack() }, onOpenBible = openBible, onOpenBook = { book -> nav.navigate("bible/$book") })
+            // A Bible entry plays on in its book, on the Bible tab.
+            HistoryScreen(padding, onBack = { nav.popBackStack() }, onOpenBible = openBible, onOpenBook = { book -> openBible(); nav.navigate("bible/$book") })
         }
         composable("search") { SearchScreen(padding) { openCategory(it.key) } }
         composable("library") {

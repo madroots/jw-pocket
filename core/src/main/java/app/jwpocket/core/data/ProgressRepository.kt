@@ -40,12 +40,12 @@ class NotHeard internal constructor(internal val mark: RunChapterEntity?, intern
 /**
  * Resume positions and watched marks. Kept in memory as a map (players read it
  * synchronously when they start) and saved in the database. What is played also
- * goes into [history] (by day, kept).
+ * goes into [history] (by day, kept), when the app has one.
  */
 class ProgressRepository(
     private val dao: ProgressDao,
     private val runs: ReadingRunsRepository,
-    private val history: HistoryRepository,
+    private val history: HistoryRepository?,
     private val scope: CoroutineScope,
 ) {
 
@@ -76,7 +76,7 @@ class ProgressRepository(
     /** Started but not finished, most recent first. Bible chapters have their own place (the Bible tab). */
     val continueWatching: Flow<List<WatchState>> = states.map { map -> map.values.filter { it.canResume && !it.video.isBible } }
 
-    /** Videos and audio watched or started, most recent first (Library › Recently played; Bible chapters are in the Bible tab). */
+    /** Videos and audio watched or started, most recent first (the TV's History; Bible chapters are in the Bible tab). */
     val recent: Flow<List<WatchState>> = states.map { map -> map.values.filter { !it.video.isBible } }
 
     fun resumePositionMs(videoId: String): Long = states.value[videoId]?.takeIf { it.canResume }?.positionMs ?: 0L
@@ -95,7 +95,7 @@ class ProgressRepository(
         if (durationMs <= 0) return
         val chapter = ChapterRef.of(video)
         val finished = positionMs >= durationMs * 0.95 || durationMs - positionMs < 20_000
-        if (finished || positionMs >= 5_000) history.record(video, positionMs, durationMs, finished)
+        if (finished || positionMs >= 5_000) history?.record(video, positionMs, durationMs, finished)
         val runsNow = runs.state.value
         if (chapter != null && chapter.key in runsNow.currentHeard && states.value[video.id]?.finished == true) {
             val byHand = runsNow.current?.let { runsNow.marks(it.id)[chapter.key]?.heardAt == null } == true

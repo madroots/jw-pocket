@@ -10,7 +10,7 @@ import coil.ImageLoaderFactory
 class PocketTvApp : Application(), PocketGraphOwner, ImageLoaderFactory {
 
     override val core: CoreGraph by lazy {
-        CoreGraph(this, BuildConfig.UPDATE_REPO, BuildConfig.UPDATE_APK, BuildConfig.VERSION_NAME)
+        CoreGraph(this, BuildConfig.UPDATE_REPO, BuildConfig.UPDATE_APK, BuildConfig.VERSION_NAME, keepsHistory = false)
     }
     override val media: MediaGraph by lazy { MediaGraph(this, core) }
 

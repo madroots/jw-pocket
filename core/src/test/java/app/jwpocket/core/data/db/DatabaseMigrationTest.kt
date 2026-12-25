@@ -190,6 +190,38 @@ class DatabaseMigrationTest {
     }
 
     @Test
+    fun migration2To3SkipsBrokenRowsKeepsTheNewestOfADayAndUsesTheLocalDay() {
+        createVersion2(
+            // Nothing readable: left out, the migration goes on.
+            "INSERT INTO progress VALUES ('broken', 'not json', 0, 1000, 0, $MAR_10_2025)",
+            // Genesis 3 again under its own key, 3 h after the 1.12.0 row on the same day, stopped at 2:00: the newer one wins.
+            "INSERT INTO progress VALUES ('bible:S:1:3', '{\"naturalKey\":\"bible:S:1:3\",\"title\":\"x\"}', 120000, 300000, 0, ${FEB_1_2025 + 3 * HOUR})",
+            // 23:30 UTC on 9 Mar is already 10 Mar in Bratislava.
+            "INSERT INTO progress VALUES ('pub-z_E_1_VIDEO', '{\"naturalKey\":\"pub-z_E_1_VIDEO\",\"title\":\"Late\"}', 30000, 600000, 0, ${MAR_10_2025 - HOUR / 2})",
+        )
+        val db = helper.runMigrationsAndValidate(name, 3, true, Migration2To3(zone = { BRATISLAVA }))
+        val rows = HashMap<String, List<Long>>()
+        db.query("SELECT videoId, day, positionMs, finished FROM history").use {
+            while (it.moveToNext()) rows[it.getString(0)] = listOf(it.getLong(1), it.getLong(2), it.getLong(3))
+        }
+        assertEquals(setOf("bible:E:1:1", "pub-x_E_1_VIDEO", "bible:S:1:3", "pub-z_E_1_VIDEO"), rows.keys)
+        assertEquals(listOf(20250201L, 120000L, 0L), rows["bible:S:1:3"])
+        assertEquals(20250310L, rows.getValue("pub-z_E_1_VIDEO")[0])
+        // The progress table keeps every row, the broken one too.
+        db.query("SELECT COUNT(*) FROM progress").use { it.moveToFirst(); assertEquals(7, it.getInt(0)) }
+        db.close()
+    }
+
+    @Test
+    fun migration2To3WithNothingPlayedMakesAnEmptyHistory() {
+        createVersion2("DELETE FROM progress")
+        val db = helper.runMigrationsAndValidate(name, 3, true, Migration2To3(zone = { UTC }))
+        db.query("SELECT COUNT(*) FROM history").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM run_chapter").use { it.moveToFirst(); assertEquals(2, it.getInt(0)) }
+        db.close()
+    }
+
+    @Test
     fun aVersion1DatabaseGoesThroughEveryVersion() {
         createVersion1()
         val db = helper.runMigrationsAndValidate(
@@ -215,6 +247,8 @@ class DatabaseMigrationTest {
 
     private companion object {
         val UTC: TimeZone = TimeZone.getTimeZone("UTC")
+        val BRATISLAVA: TimeZone = TimeZone.getTimeZone("Europe/Bratislava")
+        const val HOUR = 3_600_000L
         const val JAN_2_2025 = 1735776000000L
         const val FEB_1_2025 = 1738368000000L
         const val MAR_10_2025 = 1741564800000L

@@ -41,7 +41,8 @@ class HistoryRepositoryTest {
         db.close()
     }
 
-    private suspend fun until(condition: (List<HistoryEntry>) -> Boolean): List<HistoryEntry> = withTimeout(5_000) { history.entries.first(condition) }
+    private suspend fun until(condition: (List<HistoryEntry>) -> Boolean): List<HistoryEntry> =
+        withTimeout(5_000) { history.entries.first { it != null && condition(it) }!! }
 
     @Test
     fun oneEntryPerThingADayWithWhereItStoppedThatDay() = runBlocking {
@@ -55,6 +56,21 @@ class HistoryRepositoryTest {
         history.record(video, 300_000, 600_000, finished = false, at = DEC_25_2026_9H)
         entries = until { it.size == 2 }
         assertEquals(listOf(20261225 to 300_000L, 20261224 to 120_000L), entries.map { it.day to it.state.positionMs })
+    }
+
+    @Test
+    fun writesKeepTheirOrderAndDaysFollowTheLocalMidnight() = runBlocking {
+        // Many saves in a row: the last one is what stays.
+        for (p in 1..50) history.record(video, p * 1_000L, 600_000, finished = false, at = DEC_24_2026_10H + p)
+        assertEquals(50_000L, until { it.singleOrNull()?.state?.positionMs == 50_000L }.single().state.positionMs)
+
+        // 23:30 and 00:30 in Bratislava are two days, though both are 24 Dec in UTC.
+        val local = HistoryRepository(db.history(), scope, zone = { TimeZone.getTimeZone("Europe/Bratislava") })
+        history.clear()
+        until { it.isEmpty() }
+        local.record(video, 10_000, 600_000, finished = false, at = DEC_24_2026_10H + 12 * HOUR + 30 * MINUTE) // 23:30 local
+        local.record(video, 20_000, 600_000, finished = false, at = DEC_24_2026_10H + 13 * HOUR + 30 * MINUTE) // 00:30 local
+        assertEquals(listOf(20261225, 20261224), until { it.size == 2 }.map { it.day })
     }
 
     @Test
@@ -109,5 +125,7 @@ class HistoryRepositoryTest {
         const val DEC_24_2026_10H = 1798106400000L
         const val DEC_24_2026_11H = 1798110000000L
         const val DEC_25_2026_9H = 1798189200000L
+        const val HOUR = 3_600_000L
+        const val MINUTE = 60_000L
     }
 }

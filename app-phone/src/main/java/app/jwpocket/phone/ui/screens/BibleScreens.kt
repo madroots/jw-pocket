@@ -321,7 +321,7 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues, onBack: () -
     val pocket = LocalPocket.current
     val actions = LocalVideoActions.current
     val context = LocalContext.current
-    val (books, _) = rememberBooks()
+    val (books, failed) = rememberBooks()
     val book = books?.firstOrNull { it.number == bookNumber }
     val states by pocket.core.progress.states.collectAsState()
     val runs by pocket.core.runs.state.collectAsState()
@@ -333,7 +333,13 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues, onBack: () -
     var options by remember { mutableStateOf<BibleChapter?>(null) }
     var window by rememberSaveable { mutableStateOf<RunsWindow?>(null) }
     if (book == null) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Pocket.Accent) }
+        // Loading (e.g. after the language chip picked another language), or offline without a saved copy: the top bar stays.
+        Column(Modifier.fillMaxSize()) {
+            BibleTitleRow("", subtitle = null, onBack = onBack, onOpenRuns = { window = RunsWindow.Picker }, onOpenHistory = onOpenHistory, modifier = Modifier.statusBarsPadding())
+            if (failed) EmptyState(Icons.Rounded.CloudOff, stringResource(R.string.bible_error), "")
+            else Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Pocket.Accent) }
+        }
+        RunsWindows(window, runs) { window = it }
         return
     }
     val all = remember(books) { books.flatMap { it.chapters }.map { it.video } }
