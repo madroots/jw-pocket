@@ -74,7 +74,7 @@ class CoreGraph(context: Context, updateRepo: String?, updateApk: String, versio
     val runs by lazy { ReadingRunsRepository(database.runs(), appScope, transaction = { block -> database.withTransaction { block() } }) }
     /** Everything played, by day, kept until cleared. */
     val history by lazy { HistoryRepository(database.history(), appScope) }
-    val progress by lazy { ProgressRepository(database.progress(), runs, history.takeIf { keepsHistory }, appScope) }
+    val progress by lazy { ProgressRepository(database.progress(), runs, if (keepsHistory) history else null, appScope) }
     val favorites by lazy { FavoritesRepository(database.favorites(), appScope) }
     val updates = UpdateController(
         updateRepo?.let { UpdateRepository(api, it, updateApk) }, UpdateInstaller(appContext, http), text, appScope, versionName,

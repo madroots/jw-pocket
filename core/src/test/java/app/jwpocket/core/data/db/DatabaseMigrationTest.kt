@@ -228,8 +228,18 @@ class DatabaseMigrationTest {
             name, 3, true, Migration1To2(firstRunName = { "My first run" }, now = { NOW }, zone = { UTC }), Migration2To3(zone = { UTC }),
         )
         db.query("SELECT COUNT(*) FROM run_chapter").use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
-        db.query("SELECT COUNT(*) FROM history").use { it.moveToFirst(); assertEquals(2, it.getInt(0)) }
         db.query("SELECT COUNT(*) FROM progress").use { it.moveToFirst(); assertEquals(2, it.getInt(0)) }
+        val rows = HashMap<String, List<Long>>()
+        db.query("SELECT videoId, day, positionMs, durationMs, finished FROM history").use {
+            while (it.moveToNext()) rows[it.getString(0)] = listOf(it.getLong(1), it.getLong(2), it.getLong(3), it.getLong(4))
+        }
+        assertEquals(
+            mapOf(
+                "bible:E:1:1" to listOf(20250104L, 300000L, 300000L, 1L),
+                "pub-x_E_1_VIDEO" to listOf(20250105L, 61000L, 900000L, 0L),
+            ),
+            rows,
+        )
         db.close()
     }
 

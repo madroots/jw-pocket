@@ -3,8 +3,11 @@ package app.jwpocket.core.data
 import app.jwpocket.core.data.db.HistoryDao
 import app.jwpocket.core.data.db.HistoryEntity
 import app.jwpocket.core.model.Video
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -64,7 +67,18 @@ class HistoryRepository(
     private val writes = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
     init {
-        scope.launch { for (write in writes) write() }
+        scope.launch {
+            for (write in writes) {
+                // One failed write (a full disk) must not stop the ones after it.
+                try {
+                    write()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("HistoryRepository", "Not saved", e)
+                }
+            }
+        }
     }
 
     /**
@@ -81,9 +95,18 @@ class HistoryRepository(
         }
     }
 
+    /** Videos and audio played, each once, newest first (no Bible chapters): Library's Recently played. */
+    fun recentVideos(limit: Int): Flow<List<Video>> =
+        dao.observeRecentVideos(limit).map { rows -> rows.mapNotNull { it.videoJson.toVideo() }.distinctBy { it.id } }
+
     /** Takes [videoId] out of History, every day. */
     fun remove(videoId: String) {
         writes.trySend { dao.deleteVideo(videoId) }
+    }
+
+    /** Takes one day's entry out of History. */
+    fun remove(entry: HistoryEntry) {
+        writes.trySend { dao.deleteEntry(entry.video.id, entry.day) }
     }
 
     fun clear() {

@@ -191,8 +191,9 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
     val pick = { language: Language ->
         val before = pocket.core.settings.current
         onDismiss()
+        // Picking the language already followed (the video language) keeps it from now on, even when the videos change.
+        if (language.code != before.bibleLanguage) pocket.core.settings.setBibleLanguage(language.code)
         if (language.code != before.bibleLanguageCode) {
-            pocket.core.settings.setBibleLanguage(language.code)
             snack.show(context.getString(R.string.bible_language_changed, language.vernacular), context.getString(R.string.runs_undo)) {
                 pocket.core.settings.update { it.copy(bibleLanguage = before.bibleLanguage, bibleRecent = before.bibleRecent) }
             }
@@ -230,7 +231,10 @@ private fun BibleLanguageSheet(onDismiss: () -> Unit) {
                 }
                 item { ListLabel(stringResource(R.string.language_all)) }
             }
-            items(found, key = { it.code }) { language -> LanguageRow(language, selected = language.code == current) { pick(language) } }
+            // Without a search the current language is already at the top.
+            items(if (q.isEmpty()) found.filter { it.code != current } else found, key = { it.code }) { language ->
+                LanguageRow(language, selected = language.code == current) { pick(language) }
+            }
         }
     }
 }

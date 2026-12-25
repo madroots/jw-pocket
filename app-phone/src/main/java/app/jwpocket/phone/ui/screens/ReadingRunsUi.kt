@@ -665,7 +665,7 @@ internal fun RunsWindows(window: RunsWindow?, runs: RunsState, onWindow: (RunsWi
             runs,
             onStart = { name, color ->
                 startRun(name, color)
-                val now = Calendar.getInstance()
+                val now = GregorianCalendar()
                 if (now.get(Calendar.MONTH) == Calendar.JANUARY) pocket.core.settings.update { it.copy(runOfferYear = now.get(Calendar.YEAR)) }
                 onWindow(null)
             },

@@ -36,8 +36,18 @@ interface HistoryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: HistoryEntity)
 
+    /** Videos and audio (no Bible chapters), each once at its latest entry, newest first: Library's Recently played. */
+    @Query(
+        "SELECT * FROM history AS h WHERE videoId NOT LIKE 'bible:%' " +
+            "AND updatedAt = (SELECT MAX(updatedAt) FROM history WHERE videoId = h.videoId) ORDER BY updatedAt DESC LIMIT :limit"
+    )
+    fun observeRecentVideos(limit: Int): Flow<List<HistoryEntity>>
+
     @Query("DELETE FROM history WHERE videoId = :videoId")
     suspend fun deleteVideo(videoId: String)
+
+    @Query("DELETE FROM history WHERE videoId = :videoId AND day = :day")
+    suspend fun deleteEntry(videoId: String, day: Int)
 
     @Query("DELETE FROM history")
     suspend fun clear()

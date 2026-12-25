@@ -4,6 +4,7 @@ import app.jwpocket.core.data.db.RunEntity
 import app.jwpocket.core.data.db.RunWithChapter
 import app.jwpocket.core.model.Video
 import java.util.Calendar
+import java.util.GregorianCalendar
 import java.util.TimeZone
 
 /** A chapter's place in the Bible, whatever the language: book * 1000 + chapter. */
@@ -98,13 +99,13 @@ class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, Ru
 
     /** Calendar years with a chapter heard (with a date) in any run, oldest first. */
     fun years(zone: TimeZone): List<Int> {
-        val calendar = Calendar.getInstance(zone)
+        val calendar = GregorianCalendar(zone)
         return marks.values.flatMap { it.values }.mapNotNullTo(HashSet()) { mark -> mark.heardAt?.let { yearOf(it, calendar) } }.sorted()
     }
 
     /** Days of calendar [year] on which a chapter was heard (with a date), in any run. */
     fun yearDays(year: Int, zone: TimeZone): Int {
-        val calendar = Calendar.getInstance(zone)
+        val calendar = GregorianCalendar(zone)
         val days = HashSet<Int>()
         marks.values.forEach { run ->
             run.values.forEach { mark ->
@@ -116,7 +117,7 @@ class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, Ru
 
     /** Chapters heard in calendar [year] in any run, each once. Chapters marked by hand have no date and aren't in any year. */
     fun yearHeard(year: Int, zone: TimeZone): Set<Int> {
-        val calendar = Calendar.getInstance(zone)
+        val calendar = GregorianCalendar(zone)
         val keys = HashSet<Int>()
         marks.values.forEach { run -> run.forEach { (key, mark) -> if (mark.heardAt != null && yearOf(mark.heardAt, calendar) == year) keys += key } }
         return keys
@@ -149,7 +150,7 @@ class RunsState(runs: List<ReadingRun>, private val marks: Map<Long, Map<Int, Ru
             return RunsState(runs.values.map { it.toRun() }, marks)
         }
 
-        fun yearOf(ms: Long, zone: TimeZone): Int = yearOf(ms, Calendar.getInstance(zone))
+        fun yearOf(ms: Long, zone: TimeZone): Int = yearOf(ms, GregorianCalendar(zone))
 
         private fun yearOf(ms: Long, calendar: Calendar): Int {
             calendar.timeInMillis = ms

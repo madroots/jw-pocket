@@ -54,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -130,9 +131,10 @@ fun HistoryScreen(contentPadding: PaddingValues, onBack: () -> Unit, onOpenBible
             val startAt = if (entry.state.finished) 0L else entry.state.positionMs
             val chapter = ChapterRef.of(video)
             if (chapter != null) {
-                // On in the Bible: the chapter plays (the mini player shows it) in its book.
+                // On in the Bible: the chapter plays (the mini player shows it) in its book, when the
+                // Bible tab is in that language (otherwise its book there would show another chapter).
                 pocket.media.player.playChapter(video, startAt)
-                onOpenBook(chapter.book)
+                if (chapter.language == pocket.core.settings.current.bibleLanguageCode) onOpenBook(chapter.book)
             } else actions.playFrom(video, startAt)
         }
     }
@@ -178,7 +180,7 @@ fun HistoryScreen(contentPadding: PaddingValues, onBack: () -> Unit, onOpenBible
             days.forEach { (day, list) ->
                 item(key = "day-$day") { DayHeader(day, today, yesterday) }
                 items(list, key = { "${it.day}-${it.video.id}" }) { entry ->
-                    HistoryRow(entry, bibleTint, onClick = { open(entry) }, onRemove = { pocket.core.history.remove(entry.video.id) })
+                    HistoryRow(entry, bibleTint, onClick = { open(entry) }, onRemove = { pocket.core.history.remove(entry) })
                 }
             }
         }
@@ -274,7 +276,7 @@ private fun DayHeader(day: Int, today: Int, yesterday: Int) {
     )
 }
 
-/** One thing played: what it is, how far it got that day, and when. Hold it to take it out of History. */
+/** One thing played: what it is, how far it got that day, and when. Hold it to take that day's entry out of History. */
 @kotlin.OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HistoryRow(entry: HistoryEntry, bibleTint: Color, onClick: () -> Unit, onRemove: () -> Unit) {
@@ -285,9 +287,13 @@ private fun HistoryRow(entry: HistoryEntry, bibleTint: Color, onClick: () -> Uni
     val video = entry.video
     val kind = DownloadKind.of(video)
     val time = remember(state.updatedAt) { DateFormat.getTimeFormat(context).format(Date(state.updatedAt)) }
+    // Its verses, once that language's Bible is loaded (until then the row shows the time).
+    val bibleChapter by produceState(if (kind == DownloadKind.Bible) pocket.core.bible.chapter(video.id) else null, video.id) {
+        if (kind == DownloadKind.Bible && value == null) value = pocket.core.bible.chapterOf(video)
+    }
     val where = when {
         state.finished -> stringResource(if (kind == DownloadKind.Bible) R.string.history_heard_end else R.string.history_played_end)
-        kind == DownloadKind.Bible -> pocket.core.bible.chapter(video.id)?.let { chapter ->
+        kind == DownloadKind.Bible -> bibleChapter?.let { chapter ->
             stringResource(R.string.history_stopped_verse, chapter.verseAt(state.positionMs), formatTimeLeft(context, state.remainingMs))
         } ?: stringResource(R.string.history_stopped_at, formatClock(state.positionMs), formatClock(state.durationMs))
         else -> stringResource(R.string.history_stopped_at, formatClock(state.positionMs), formatClock(state.durationMs))
@@ -305,7 +311,7 @@ private fun HistoryRow(entry: HistoryEntry, bibleTint: Color, onClick: () -> Uni
             Modifier.fillMaxWidth()
                 .combinedClickable(
                     onClick = onClick, onLongClick = { menu = true },
-                    onClickLabel = stringResource(R.string.common_play), onLongClickLabel = stringResource(R.string.common_more),
+                    onClickLabel = stringResource(R.string.common_play), onLongClickLabel = stringResource(R.string.details_remove_history),
                 )
                 .padding(horizontal = 16.dp, vertical = 8.dp).semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically,

@@ -122,8 +122,8 @@ fun LibraryScreen(
     val all by downloads.items.collectAsState()
     val favorites by pocket.core.favorites.favorites.collectAsState()
     // Recently played = History's videos and audio (Bible chapters are in the Bible tab), each once: clearing History empties it too.
-    val played by pocket.core.history.entries.collectAsState()
-    val recent = remember(played) { played.orEmpty().filter { !it.video.isBible }.distinctBy { it.video.id }.take(ROW_LIMIT).map { it.video } }
+    val played by remember { pocket.core.history.recentVideos(ROW_LIMIT) }.collectAsState(null)
+    val recent = played.orEmpty()
     var storage by remember { mutableStateOf<StorageInfo?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
     val items = all.values.toList()

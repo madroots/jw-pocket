@@ -210,6 +210,9 @@ class PlayerConnection internal constructor(
      * or at [startAtMs] when given (History: where it stopped that day).
      */
     fun play(video: Video, row: List<Video> = emptyList(), fromStart: Boolean = false, quality: String? = null, startAtMs: Long? = null) {
+        // What was asked for last plays: a chapter still waiting for its Bible doesn't replace it.
+        pendingChapter?.cancel()
+        pendingChapter = null
         sessionClosed(false)
         scope.launch {
             val c = controller()
@@ -230,13 +233,16 @@ class PlayerConnection internal constructor(
      * that asked is gone by then.
      */
     fun playChapter(video: Video, startAtMs: Long) {
+        pendingChapter?.cancel()
         sessionClosed(false)
-        scope.launch {
+        pendingChapter = scope.launch {
             val language = ChapterRef.of(video)?.language
             val row = language?.let { core.bible.books(it) }?.flatMap { book -> book.chapters.map { it.video } } ?: listOf(video)
             play(video, row, startAtMs = startAtMs)
         }
     }
+
+    private var pendingChapter: Job? = null
 
     /**
      * After the app was closed: the last thing played comes back in the mini

@@ -42,7 +42,8 @@ class HistoryRepositoryTest {
     }
 
     private suspend fun until(condition: (List<HistoryEntry>) -> Boolean): List<HistoryEntry> =
-        withTimeout(5_000) { history.entries.first { it != null && condition(it) }!! }
+        // Generous: the first query also opens the database, slow on a busy build machine.
+        withTimeout(20_000) { history.entries.first { it != null && condition(it) }!! }
 
     @Test
     fun oneEntryPerThingADayWithWhereItStoppedThatDay() = runBlocking {
@@ -107,18 +108,36 @@ class HistoryRepositoryTest {
         progress.save(genesis1, 299_000, 300_000)
         until { it.size == 2 }
         withTimeout(5_000) { runs.state.first { it.currentHeard.isNotEmpty() } }
+        withTimeout(5_000) { progress.states.first { it[video.id]?.positionMs == 90_000L } }
         history.clear()
         until { it.isEmpty() }
         assertEquals(90_000L, progress.resumePositionMs(video.id))
         assertEquals(setOf(RunKey.of(1, 1)), runs.state.value.currentHeard)
 
-        // Removing one thing takes it out of every day.
+        // Holding a row takes out that day only; "Remove from History" takes the thing out of every day.
         history.record(video, 10_000, 600_000, finished = false, at = DEC_24_2026_10H)
         history.record(video, 20_000, 600_000, finished = false, at = DEC_25_2026_9H)
         history.record(genesis1, 20_000, 300_000, finished = false, at = DEC_25_2026_9H)
-        until { it.size == 3 }
+        val three = until { it.size == 3 }
+        history.remove(three.first { it.video.id == video.id && it.day == 20261225 })
+        assertEquals(setOf(video.id to 20261224, genesis1.id to 20261225), until { it.size == 2 }.map { it.video.id to it.day }.toSet())
         history.remove(video.id)
         assertEquals(listOf(genesis1.id), until { it.size == 1 }.map { it.video.id })
+        // Still nothing else touched.
+        assertEquals(90_000L, progress.resumePositionMs(video.id))
+        assertEquals(setOf(RunKey.of(1, 1)), runs.state.value.currentHeard)
+    }
+
+    @Test
+    fun recentlyPlayedHasEachVideoOnceNewestFirstAndNoBible(): Unit = runBlocking {
+        val song = Video(naturalKey = "pub-sjjm_E_1_AUDIO", title = "Song", duration = 200.0)
+        history.record(video, 10_000, 600_000, finished = false, at = DEC_24_2026_10H)
+        history.record(genesis1, 20_000, 300_000, finished = false, at = DEC_24_2026_11H)
+        history.record(song, 20_000, 200_000, finished = false, at = DEC_24_2026_11H + 1)
+        history.record(video, 30_000, 600_000, finished = false, at = DEC_25_2026_9H)
+        // Once the last write is in: the video, watched again on the 25th, comes first.
+        val recent = withTimeout(20_000) { history.recentVideos(10).first { it.size == 2 && it.first().id == video.id } }
+        assertEquals(listOf(video.id, song.id), recent.map { it.id })
     }
 
     private companion object {

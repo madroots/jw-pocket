@@ -10,6 +10,7 @@ import app.jwpocket.core.data.RunsState
 import app.jwpocket.phone.ui.LocalSnackbar
 import app.jwpocket.phone.ui.RunView
 import java.util.Calendar
+import java.util.GregorianCalendar
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -144,7 +145,7 @@ fun BibleScreen(contentPadding: PaddingValues, onOpenBook: (Int) -> Unit, onOpen
     val showGreek = greek ?: ((next?.first?.book ?: 1) > 39)
     var window by rememberSaveable { mutableStateOf<RunsWindow?>(null) }
     // A new run is offered only twice: when the whole Bible is heard, and in January (once a year).
-    val now = remember { Calendar.getInstance() }
+    val now = remember { GregorianCalendar() }
     val year = now.get(Calendar.YEAR)
     val complete = current != null && runs.isComplete(current.id) && settings.runCompleteSeen != current.id
     val newYear = current != null && !complete && now.get(Calendar.MONTH) == Calendar.JANUARY && settings.runOfferYear != year &&
@@ -332,6 +333,8 @@ fun BibleBookScreen(bookNumber: Int, contentPadding: PaddingValues, onBack: () -
     var confirmDownload by remember { mutableStateOf(false) }
     var options by remember { mutableStateOf<BibleChapter?>(null) }
     var window by rememberSaveable { mutableStateOf<RunsWindow?>(null) }
+    // The Bible language (picked with the chip) has no audio for this book: back to the books.
+    LaunchedEffect(books, book) { if (books != null && book == null) onBack() }
     if (book == null) {
         // Loading (e.g. after the language chip picked another language), or offline without a saved copy: the top bar stays.
         Column(Modifier.fillMaxSize()) {

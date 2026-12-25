@@ -95,7 +95,10 @@ class ProgressRepository(
         if (durationMs <= 0) return
         val chapter = ChapterRef.of(video)
         val finished = positionMs >= durationMs * 0.95 || durationMs - positionMs < 20_000
-        if (finished || positionMs >= 5_000) history?.record(video, positionMs, durationMs, finished)
+        // Not when nothing moved (a pause or the app closing saves the same spot again, maybe on a later day).
+        val saved = states.value[video.id]
+        val moved = saved == null || saved.positionMs != positionMs || saved.finished != finished
+        if (moved && (finished || positionMs >= 5_000)) history?.record(video, positionMs, durationMs, finished)
         val runsNow = runs.state.value
         if (chapter != null && chapter.key in runsNow.currentHeard && states.value[video.id]?.finished == true) {
             val byHand = runsNow.current?.let { runsNow.marks(it.id)[chapter.key]?.heardAt == null } == true
@@ -154,7 +157,7 @@ class ProgressRepository(
         scope.launch { dao.upsert(entity) }
     }
 
-    /** Forgets the position and the watched mark: the video leaves Continue Watching and Recently played. */
+    /** Forgets the position and the watched mark: the video leaves Continue Watching (History is separate). */
     fun remove(videoId: String) {
         scope.launch { dao.delete(videoId) }
     }
