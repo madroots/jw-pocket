@@ -30,7 +30,7 @@ enum DownloadKind: String, CaseIterable, Hashable {
     }
 }
 
-/// Library overview: storage, pending downloads, favorites, what's on this phone and recently played.
+/// Library overview: storage, pending downloads, favorites, what's on this phone and recently played (› History: everything played).
 struct LibraryView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
@@ -42,7 +42,8 @@ struct LibraryView: View {
         let pending = items.filter { !$0.isDone }
         let kinds = Dictionary(grouping: items) { DownloadKind.of($0.video) }
         let favorites = app.favorites.favorites
-        let history = app.progress.history
+        // Recently played = History's videos and audio (Bible chapters are in the Bible tab), each once: clearing History empties it too.
+        let recent = app.history.recentVideos
         let total = items.reduce(Int64(0)) { $0 + $1.bytes }
 
         ScrollView {
@@ -62,11 +63,11 @@ struct LibraryView: View {
                         if let list = kinds[kind] { KindLine(kind: kind, items: list) { push(.downloads(kind)) } }
                     }
                 }
-                if !history.isEmpty {
-                    VideoRow(title: t("library_recent"), videos: history.prefix(rowLimit).map(\.video), onSeeAll: { push(.history) },
+                if !recent.isEmpty {
+                    VideoRow(title: t("library_recent"), videos: Array(recent.prefix(rowLimit)), onSeeAll: { push(.history(bibleOnly: false)) },
                              icon: "clock.arrow.circlepath", seeAllText: t("library_history"))
                 }
-                if items.isEmpty && favorites.isEmpty && history.isEmpty {
+                if items.isEmpty && favorites.isEmpty && recent.isEmpty {
                     EmptyState(icon: "heart", title: t("library_empty_title"), message: t("library_empty_body")) {
                         Button(t("library_find_videos")) { app.ui.open(.browse) }.foregroundStyle(c.accent)
                     }
@@ -341,36 +342,5 @@ struct LibraryFavoritesView: View {
             }
         }
         .navigationTitle(t("library_favorites"))
-    }
-}
-
-/// Library › Recently played › History, which can be cleared.
-struct LibraryHistoryView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(\.pocket) private var c
-    @State var confirm = false
-    var body: some View {
-        let history = app.progress.history
-        let row = history.map(\.video)
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                if history.isEmpty {
-                    EmptyState(icon: "clock.arrow.circlepath", title: t("library_history_empty_title"), message: t("library_history_empty_body")) {
-                        Button(t("library_find_videos")) { app.ui.open(.browse) }.foregroundStyle(c.accent)
-                    }
-                }
-                ForEach(history, id: \.video.id) { w in
-                    VideoListItem(video: w.video, row: row, detail: w.finished ? t("common_watched") : formatTimeLeft(w.remainingMs))
-                }
-            }
-        }
-        .navigationTitle(t("library_history"))
-        .toolbar {
-            if !history.isEmpty { Button(t("library_clear_history")) { confirm = true }.foregroundStyle(c.textSecondary) }
-        }
-        .alert(t("library_clear_history_title"), isPresented: $confirm) {
-            Button(t("library_clear_history_confirm"), role: .destructive) { app.progress.clearHistory() }
-            Button(t("common_cancel"), role: .cancel) {}
-        } message: { Text(t("library_clear_history_message")) }
     }
 }

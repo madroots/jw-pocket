@@ -46,6 +46,10 @@ final class UIState {
     /// While the theme picker previews a theme.
     var previewPalette: PocketPalette?
     var splashDone = false
+    /// What the Bible screens show (now, a past run or a year) and the Runs windows open over them.
+    let runs = RunsUI()
+    /// The message at the bottom (with Undo), if any.
+    var snack: Snack?
 
     func open(_ tab: Tab, _ route: Route? = nil) {
         self.tab = tab
@@ -53,6 +57,41 @@ final class UIState {
         if let route { path.append(route) }
         paths[tab] = path
     }
+}
+
+/// What the Bible grids show: the current reading run, a past run (looking back) or a calendar year.
+enum RunView: Hashable {
+    case current
+    case run(Int64)
+    case year(Int)
+}
+
+/// Which Runs window is open over the Bible tab.
+enum RunsWindow: String, Identifiable {
+    case picker, newRun
+    var id: String { rawValue }
+}
+
+/// The Bible tab's time travel: what is shown, and the Runs windows (also opened from elsewhere, e.g.
+/// What's new › Show me, and by the screenshot launch arguments).
+@MainActor
+@Observable
+final class RunsUI {
+    var view: RunView = .current
+    var window: RunsWindow?
+    /// The run whose pencil was tapped in the Runs sheet.
+    var editing: Int64?
+    /// Asking "Delete run …?" in the edit window.
+    var confirmingDelete = false
+}
+
+/// A short message at the bottom, with an optional action (Undo). [sticky]: stays until replaced (screenshots).
+struct Snack: Identifiable {
+    let id = UUID()
+    let message: String
+    var action: String? = nil
+    var onAction: (() -> Void)? = nil
+    var sticky = false
 }
 
 struct DetailsRequest: Identifiable {
@@ -71,7 +110,9 @@ final class AppModel {
     let languages: LanguageRepository
     let subtitles: SubtitleRepository
     let bible: BibleRepository
-    let progress = ProgressStore()
+    let progress: ProgressStore
+    let runs: RunsStore
+    let history: HistoryStore
     let favorites = FavoritesStore()
     let downloads = DownloadsRepository()
     let player = PlayerEngine()
@@ -87,6 +128,13 @@ final class AppModel {
         subtitles = SubtitleRepository(api: api)
         bible = BibleRepository(api: api, dir: Self.notBackedUp("bible"))
         tips = LanguageTips(settings: settings)
+        // Progress saved before runs and History existed fills both, once.
+        let saved = ProgressStore.load()
+        runs = RunsStore(progress: saved, firstRunName: t("runs_first_run"))
+        history = HistoryStore(progress: saved)
+        progress = ProgressStore(saved, runs: runs, history: history)
+        // A fresh install has nothing new: every What's new card counts as seen from its first start.
+        if settings.firstRun { settings.markFeaturesSeen(WhatsNew.all.map(\.key)) }
         downloads.app = self
         player.app = self
         languages.load(settings.current.languageCode)
@@ -141,6 +189,47 @@ final class AppModel {
         askedNotifications = true
         UserDefaults.standard.set(true, forKey: "jw_pocket.asked_notifications")
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { @Sendable _, _ in }
+    }
+
+    /// Shows [message] at the bottom; [action] (Undo) runs [onAction].
+    func snack(_ message: String, action: String? = nil, onAction: (() -> Void)? = nil) {
+        #if DEBUG
+        let sticky = UserDefaults.standard.string(forKey: "shotTheme") != nil
+        #else
+        let sticky = false
+        #endif
+        ui.snack = Snack(message: message, action: action, onAction: onAction, sticky: sticky)
+    }
+
+    /// Starts a run with an Undo message ("2027 started. 2026 stays blue."); back to now.
+    func startRun(_ name: String, color: Int) {
+        let ending = runs.state.current
+        let started = runs.startRun(name, color: color)
+        ui.runs.view = .current
+        let newName = runs.state.run(started.runId)?.name ?? name
+        // Starting a run in January answers that year's "Start a new run?" card too.
+        let now = Calendar(identifier: .gregorian).dateComponents([.year, .month], from: Date())
+        if now.month == 1, let year = now.year { settings.update { $0.runOfferYear = year } }
+        let message = ending.map { t("runs_started", newName, $0.name, runColourName($0.color)) } ?? t("runs_started_first", newName)
+        snack(message, action: t("runs_undo")) { [weak self] in
+            guard let self else { return }
+            self.runs.undoStart(started)
+            // Its name now (it may have been renamed meanwhile).
+            if let old = ending { self.snack(t("runs_back_to", self.runs.state.run(old.id)?.name ?? old.name)) }
+        }
+    }
+
+    /// Deletes a run with an Undo message ("Run 2025 deleted"). Looking at the deleted run, or at the run
+    /// that is current again, goes back to now.
+    func deleteRun(_ run: ReadingRun) {
+        let title = runTitle(run)
+        guard let deleted = runs.delete(run.id) else { return }
+        if case .run(let id) = ui.runs.view, id == deleted.run.id || id == deleted.madeCurrent { ui.runs.view = .current }
+        snack(t("runs_deleted", title), action: t("runs_undo")) { [weak self] in
+            guard let self else { return }
+            self.runs.undoDelete(deleted)
+            if deleted.madeCurrent != nil { self.snack(t("runs_back_to", run.name)) }
+        }
     }
 
     func openDetails(_ video: Video, row: [Video]) { ui.details = DetailsRequest(video: video, row: row) }

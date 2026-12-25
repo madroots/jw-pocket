@@ -162,6 +162,146 @@
 			<string>Jeszcze %d min</string>
 		</dict>
 	</dict>
+	<key>runs_complete_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d rozdziałów w %1$d dzień · %3$@ – %4$@</string>
+			<key>few</key>
+			<string>%2$d rozdziałów w %1$d dni · %3$@ – %4$@</string>
+			<key>many</key>
+			<string>%2$d rozdziałów w %1$d dni · %3$@ – %4$@</string>
+			<key>other</key>
+			<string>%2$d rozdziałów w %1$d dnia · %3$@ – %4$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_ended</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>dzień · zakończone %2$@</string>
+			<key>few</key>
+			<string>dni · zakończone %2$@</string>
+			<key>many</key>
+			<string>dni · zakończone %2$@</string>
+			<key>other</key>
+			<string>dnia · zakończone %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_finished</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>dzień · ukończone %2$@</string>
+			<key>few</key>
+			<string>dni · ukończone %2$@</string>
+			<key>many</key>
+			<string>dni · ukończone %2$@</string>
+			<key>other</key>
+			<string>dnia · ukończone %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_listened</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>dzień słuchania</string>
+			<key>few</key>
+			<string>dni słuchania</string>
+			<key>many</key>
+			<string>dni słuchania</string>
+			<key>other</key>
+			<string>dnia słuchania</string>
+		</dict>
+	</dict>
+	<key>runs_year_description</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d, %1$d wysłuchany rozdział</string>
+			<key>few</key>
+			<string>%2$d, %1$d wysłuchane rozdziały</string>
+			<key>many</key>
+			<string>%2$d, %1$d wysłuchanych rozdziałów</string>
+			<key>other</key>
+			<string>%2$d, %1$d wysłuchanego rozdziału</string>
+		</dict>
+	</dict>
+	<key>runs_year_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d wysłuchany rozdział · wszystkie czytania</string>
+			<key>few</key>
+			<string>%d wysłuchane rozdziały · wszystkie czytania</string>
+			<key>many</key>
+			<string>%d wysłuchanych rozdziałów · wszystkie czytania</string>
+			<key>other</key>
+			<string>%d wysłuchanego rozdziału · wszystkie czytania</string>
+		</dict>
+	</dict>
+	<key>runs_year_short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d rozdz.</string>
+			<key>few</key>
+			<string>%d rozdz.</string>
+			<key>many</key>
+			<string>%d rozdz.</string>
+			<key>other</key>
+			<string>%d rozdz.</string>
+		</dict>
+	</dict>
 	<key>search_result_count</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

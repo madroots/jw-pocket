@@ -130,6 +130,132 @@
 			<string>Faltam %d min</string>
 		</dict>
 	</dict>
+	<key>runs_complete_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d capítulos em %1$d dia · %3$@ – %4$@</string>
+			<key>many</key>
+			<string>%2$d capítulos em %1$d de dias · %3$@ – %4$@</string>
+			<key>other</key>
+			<string>%2$d capítulos em %1$d dias · %3$@ – %4$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_ended</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>dia · encerrada em %2$@</string>
+			<key>many</key>
+			<string>de dias · encerrada em %2$@</string>
+			<key>other</key>
+			<string>dias · encerrada em %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_finished</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>dia · concluída em %2$@</string>
+			<key>many</key>
+			<string>de dias · concluída em %2$@</string>
+			<key>other</key>
+			<string>dias · concluída em %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_listened</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>dia de escuta</string>
+			<key>many</key>
+			<string>de dias de escuta</string>
+			<key>other</key>
+			<string>dias de escuta</string>
+		</dict>
+	</dict>
+	<key>runs_year_description</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d, %1$d capítulo ouvido</string>
+			<key>many</key>
+			<string>%2$d, %1$d de capítulos ouvidos</string>
+			<key>other</key>
+			<string>%2$d, %1$d capítulos ouvidos</string>
+		</dict>
+	</dict>
+	<key>runs_year_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d capítulo ouvido · todas as leituras</string>
+			<key>many</key>
+			<string>%d de capítulos ouvidos · todas as leituras</string>
+			<key>other</key>
+			<string>%d capítulos ouvidos · todas as leituras</string>
+		</dict>
+	</dict>
+	<key>runs_year_short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d cap.</string>
+			<key>many</key>
+			<string>%d cap.</string>
+			<key>other</key>
+			<string>%d cap.</string>
+		</dict>
+	</dict>
 	<key>search_result_count</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

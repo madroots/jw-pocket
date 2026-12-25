@@ -146,6 +146,132 @@
 			<string>Mai rămân %d min</string>
 		</dict>
 	</dict>
+	<key>runs_complete_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d de capitole în %1$d zi · %3$@ – %4$@</string>
+			<key>few</key>
+			<string>%2$d de capitole în %1$d zile · %3$@ – %4$@</string>
+			<key>other</key>
+			<string>%2$d de capitole în %1$d de zile · %3$@ – %4$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_ended</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>zi · încheiată pe %2$@</string>
+			<key>few</key>
+			<string>zile · încheiată pe %2$@</string>
+			<key>other</key>
+			<string>de zile · încheiată pe %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_finished</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>zi · terminată pe %2$@</string>
+			<key>few</key>
+			<string>zile · terminată pe %2$@</string>
+			<key>other</key>
+			<string>de zile · terminată pe %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_listened</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>zi de ascultare</string>
+			<key>few</key>
+			<string>zile de ascultare</string>
+			<key>other</key>
+			<string>de zile de ascultare</string>
+		</dict>
+	</dict>
+	<key>runs_year_description</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d, %1$d capitol ascultat</string>
+			<key>few</key>
+			<string>%2$d, %1$d capitole ascultate</string>
+			<key>other</key>
+			<string>%2$d, %1$d de capitole ascultate</string>
+		</dict>
+	</dict>
+	<key>runs_year_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d capitol ascultat · toate citirile</string>
+			<key>few</key>
+			<string>%d capitole ascultate · toate citirile</string>
+			<key>other</key>
+			<string>%d de capitole ascultate · toate citirile</string>
+		</dict>
+	</dict>
+	<key>runs_year_short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d cap.</string>
+			<key>few</key>
+			<string>%d cap.</string>
+			<key>other</key>
+			<string>%d cap.</string>
+		</dict>
+	</dict>
 	<key>search_result_count</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

@@ -9,10 +9,14 @@ enum Route: Hashable {
     case settings
     case videoLanguage
     case subtitleLanguage
-    case bibleLanguage
     case downloads(DownloadKind)
     case favorites
-    case history
+    /// Everything played; [bibleOnly]: from the Bible tab's ⋮, Bible chapters only.
+    case history(bibleOnly: Bool)
+}
+
+extension Route {
+    var isHistory: Bool { if case .history = self { return true } else { return false } }
 }
 
 struct RootView: View {
@@ -34,13 +38,27 @@ struct RootView: View {
                     }
                 }
             }
+            .overlay(alignment: .bottom) {
+                if let snack = ui.snack { SnackBar(snack: snack).id(snack.id).transition(.move(edge: .bottom).combined(with: .opacity)) }
+            }
+            .animation(.easeOut(duration: 0.2), value: ui.snack?.id)
             .safeAreaInset(edge: .bottom, spacing: 0) { BottomBar() }
             .background(palette.background.ignoresSafeArea())
+
+            // Looking back at a past run or a year: its colour round the whole screen, on the Bible screens.
+            if ui.tab == .bible, !(ui.expanded && app.player.active), let color = pastColor(app.runs.state, ui.runs.view, palette),
+               ui.paths[.bible]?.last?.isHistory != true {
+                PastFrame(color: color).zIndex(1)
+            }
 
             if ui.expanded && app.player.active {
                 FullPlayerView()
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .zIndex(2)
+            }
+            // A feature new since the last version: one card, once (after the launch animation and the theme question).
+            if ui.splashDone && app.settings.current.theme != nil {
+                WhatsNewOverlay().zIndex(2.5)
             }
             if ui.splashDone && app.settings.current.theme == nil {
                 ThemePickerView().zIndex(3).transition(.opacity)
@@ -72,6 +90,7 @@ struct RootView: View {
                 NewVideoCheck.checkIfDue(app: app)
             case .background:
                 app.player.setInBackground(true)
+                app.history.flush()
                 NewVideoCheck.schedule(app.settings.current)
             default: break
             }
@@ -89,9 +108,28 @@ struct RootView: View {
     /// `-shotRoute settings | category:VODChildren | bibleBook:19` opens a page on it;
     /// `-shotPlay mini | full` plays the newest video (mini player or full player);
     /// `-shotDetails YES` opens the second-newest video's details sheet.
+    /// Runs: `-shotRuns demo` fills two runs (and History); `-shotRunsView past | year` looks back at the
+    /// earlier run or this year; `-shotRunsWindow picker | newRun` opens a Runs window; `-shotEditRun past`
+    /// opens the earlier run's pencil, `-shotDeleteRun ask` asks to delete it and `-shotDeleteRun done` deletes it
+    /// (the Undo message stays); `-shotWhatsNew YES` shows the What's new card; `-shotRoute history | bibleHistory`.
     private func screenshotSetup() async {
         let d = UserDefaults.standard
-        if let theme = d.string(forKey: "shotTheme") { app.settings.update { $0.theme = theme } }
+        if let theme = d.string(forKey: "shotTheme") {
+            // Settings saved by earlier shots keep the card away; screenshots show it only when asked.
+            let seen: Set<String> = d.bool(forKey: "shotWhatsNew") ? [] : Set(WhatsNew.all.map(\.key))
+            app.settings.update { $0.theme = theme; $0.featuresSeen = seen }
+        }
+        if d.string(forKey: "shotRuns") == "demo" {
+            app.runs.loadDemo()
+            let language = app.settings.current.bibleLanguageCode
+            Task { if app.history.entries.isEmpty, let books = await app.bible.load(language) { app.history.loadDemo(books.flatMap(\.chapters)) } }
+        }
+        let runs = app.runs.state
+        switch d.string(forKey: "shotRunsView") {
+        case "past": if let past = runs.past.first { app.ui.runs.view = .run(past.id) }
+        case "year": app.ui.runs.view = .year(RunsState.yearOf(nowMs()))
+        default: break
+        }
         if let tab = d.string(forKey: "shotTab").flatMap(Tab.init(rawValue:)) {
             let parts = (d.string(forKey: "shotRoute") ?? "").split(separator: ":", maxSplits: 1).map(String.init)
             var route: Route?
@@ -99,10 +137,25 @@ struct RootView: View {
             case "settings": route = .settings
             case "category" where parts.count == 2: route = .category(parts[1])
             case "bibleBook" where parts.count == 2: route = Int(parts[1]).map { Route.bibleBook($0) }
+            case "history": route = .history(bibleOnly: false)
+            case "bibleHistory": route = .history(bibleOnly: true)
             default: route = nil
             }
             app.ui.open(tab, route)
         }
+        if let window = d.string(forKey: "shotRunsWindow").flatMap(RunsWindow.init(rawValue:)) {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            app.ui.runs.window = window
+            if d.string(forKey: "shotEditRun") == "past", let past = runs.past.first {
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                app.ui.runs.editing = past.id
+                if d.string(forKey: "shotDeleteRun") == "ask" {
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    app.ui.runs.confirmingDelete = true
+                }
+            }
+        }
+        if d.string(forKey: "shotDeleteRun") == "done", let past = runs.past.first { app.deleteRun(past) }
         let play = d.string(forKey: "shotPlay")
         let details = d.bool(forKey: "shotDetails")
         guard play != nil || details else { return }
@@ -132,6 +185,16 @@ struct TabRoot: View {
             root
                 .navigationDestination(for: Route.self) { destination($0) }
         }
+        // The Runs sheet and the New run window, over every Bible screen.
+        .sheet(item: Binding(get: { tab == .bible ? app.ui.runs.window : nil }, set: { app.ui.runs.window = $0 })) { window in
+            Group {
+                switch window {
+                case .picker: RunsSheet().presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationBackground(c.surface)
+                case .newRun: NewRunSheet()
+                }
+            }
+            .pocketSheet(c)
+        }
     }
 
     @ViewBuilder private var root: some View {
@@ -154,10 +217,9 @@ struct TabRoot: View {
             case .settings: SettingsView()
             case .videoLanguage: VideoLanguageView()
             case .subtitleLanguage: SubtitleLanguageView()
-            case .bibleLanguage: BibleLanguageView()
             case .downloads(let kind): LibraryDownloadsView(kind: kind)
             case .favorites: LibraryFavoritesView()
-            case .history: LibraryHistoryView()
+            case .history(let bibleOnly): HistoryView(bibleOnly: bibleOnly)
             }
         }
         .pocketPage()
@@ -177,6 +239,38 @@ private struct PocketPage: ViewModifier {
             .background(c.background.ignoresSafeArea())
             .toolbarBackground(c.background, for: .navigationBar)
             .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A short message at the bottom with an optional action (Undo); it goes after a few seconds.
+private struct SnackBar: View {
+    let snack: Snack
+    @Environment(AppModel.self) private var app
+    @Environment(\.pocket) private var c
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(snack.message).font(.pBody).foregroundStyle(c.light ? .white : Color(hex: 0x1B1E25)).frame(maxWidth: .infinity, alignment: .leading)
+            if let action = snack.action {
+                Button {
+                    app.ui.snack = nil
+                    snack.onAction?()
+                } label: {
+                    // The action in a colour that reads on the bar: light in light themes (dark bar), dark in dark ones.
+                    Text(action).font(.pLabelLarge.weight(.semibold)).foregroundStyle(c.light ? c.accentOnImage : c.accent.blend(0, 0.3))
+                        .padding(.horizontal, 8).frame(minHeight: 44)
+                }
+            }
+        }
+        .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 4).frame(minHeight: 48)
+        .background(Color(hex: c.light ? 0x2B2F37 : 0xE6E8EC), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
+        .padding(.horizontal, 12).padding(.bottom, 8)
+        .task(id: snack.id) {
+            guard !snack.sticky else { return }
+            try? await Task.sleep(nanoseconds: snack.action == nil ? 4_000_000_000 : 6_000_000_000)
+            if app.ui.snack?.id == snack.id { app.ui.snack = nil }
+        }
     }
 }
 

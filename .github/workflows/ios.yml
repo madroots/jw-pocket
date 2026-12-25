@@ -60,6 +60,22 @@ jobs:
           xcrun simctl io "$DEVICE" screenshot shots/settings.png
           shot -shotTab bible -shotTheme linen
           xcrun simctl io "$DEVICE" screenshot shots/bible-linen.png
+          # Reading runs and time travel, with two demo runs (Debug only): dark (Charcoal) and light (Linen).
+          runs() { name=$1; shift; shot -shotTab bible -shotRuns demo "$@"; xcrun simctl io "$DEVICE" screenshot "shots/runs-$name-dark.png"
+                   shot -shotTab bible -shotRuns demo "$@" -shotTheme linen; xcrun simctl io "$DEVICE" screenshot "shots/runs-$name-light.png"; }
+          runs 1-bible-now
+          runs 2-sheet -shotRunsWindow picker
+          runs 3-past-frame -shotRunsView past
+          runs 4-past-book -shotRunsView past -shotRoute bibleBook:1
+          runs 5-year -shotRunsView year
+          runs 6-new-run -shotRunsWindow newRun
+          runs 7-edit -shotRunsWindow picker -shotEditRun past
+          runs 8-delete-confirm -shotRunsWindow picker -shotEditRun past -shotDeleteRun ask
+          runs 9-delete-undo -shotDeleteRun done
+          runs 10-history -shotRoute bibleHistory
+          runs 11-whats-new -shotWhatsNew YES
+          # Still running after all that?
+          xcrun simctl spawn "$DEVICE" launchctl list | grep -i jwpocket || { echo "The app is not running: it crashed"; ls ~/Library/Logs/DiagnosticReports/ || true; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

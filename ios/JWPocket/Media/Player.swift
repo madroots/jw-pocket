@@ -129,19 +129,40 @@ final class PlayerEngine: NSObject {
     // MARK: Commands
 
     /// Plays [video]; with autoplay on, the next parts of its series follow it, then the next
-    /// videos of [row]. Starts where the person left off unless [fromStart].
-    func play(_ video: Video, row: [Video] = [], fromStart: Bool = false, quality: String? = nil) {
+    /// videos of [row]. Starts where the person left off unless [fromStart], or at [startAt] when given
+    /// (History: where it stopped that day).
+    func play(_ video: Video, row: [Video] = [], fromStart: Bool = false, quality: String? = nil, startAt: Int64? = nil) {
         guard let app else { return }
+        // What was asked for last plays: a chapter still waiting for its Bible doesn't replace it.
+        pendingChapter?.cancel()
+        pendingChapter = nil
         // The outgoing video's position first (also right when the same video starts again).
         saveProgress(force: true)
         UserDefaults.standard.set(false, forKey: Self.closedKey)
         let s = app.settings.current
         let list = s.autoplayNext ? upNext(video, row: row, pool: row) : [video]
         queue = list.map { request($0, quality: $0.id == video.id ? quality : nil) }
-        let position = fromStart ? 0 : app.progress.resumePositionMs(video.id)
+        let position = startAt ?? (fromStart ? 0 : app.progress.resumePositionMs(video.id))
         load(0, at: position, play: true)
         if s.autoplayNext { Task { await addSeriesParts(video, row: row, queued: list) } }
     }
+
+    /// A Bible chapter from [startAt], with the chapters after it (in the chapter's own language) to
+    /// follow. The Bible is loaded first, so it plays even when the screen that asked is gone by then.
+    func playChapter(_ video: Video, startAt: Int64) {
+        guard let app else { return }
+        pendingChapter?.cancel()
+        let language = ChapterRef.of(video)?.language
+        pendingChapter = Task { [weak self] in
+            var row = [video]
+            if let language, let books = await app.bible.load(language) { row = books.flatMap { $0.chapters.map(\.video) } }
+            guard !Task.isCancelled, let self else { return }
+            // The chapter as the Bible has it now (its links can move), else as History kept it.
+            self.play(row.first { $0.id == video.id } ?? video, row: row, startAt: startAt)
+        }
+    }
+
+    @ObservationIgnored private var pendingChapter: Task<Void, Never>?
 
     /// After the app was closed: the last thing played waits in the mini player, paused where it
     /// was left (a finished Bible chapter gives the next one). Not after the person closed it.
@@ -153,7 +174,7 @@ final class PlayerEngine: NSObject {
             let language = app.settings.current.bibleLanguageCode
             guard await app.bible.load(language) != nil else { return }
             let all = app.bible.allChapters(language)
-            guard let found = BibleProgress.next(app.progress.states, all) else { return }
+            guard let found = BibleProgress.next(app.progress.states, all, app.runs.state.currentHeard) else { return }
             target = found.0.video; position = found.1; row = all.map(\.video)
         } else {
             if last.finished { return }

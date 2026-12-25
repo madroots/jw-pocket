@@ -23,7 +23,6 @@ struct SettingsView: View {
                       inherited: s.appLanguage == nil) { pick = "app" }
                 entry(t("settings_video_language"), s.languageName) { push(.videoLanguage) }
                 entry(t("settings_subtitle_language"), subtitleLabel(s), inherited: s.subtitleLanguage == nil) { push(.subtitleLanguage) }
-                entry(t("bible_language_title"), s.bibleLanguage.map(app.languages.name) ?? s.languageName, inherited: s.bibleLanguage == nil) { push(.bibleLanguage) }
 
                 group(t("settings_group_appearance"))
                 entry(t("theme_title"), PocketPalette.of(s.theme).label) { pick = "theme" }
@@ -264,23 +263,6 @@ struct VideoLanguageView: View {
             dismiss()
         })
         .navigationTitle(t("nav_library_language"))
-    }
-}
-
-/// Bible language: the video language unless another is picked.
-struct BibleLanguageView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.pocket) private var c
-    var body: some View {
-        let s = app.settings.current
-        LanguageList(languages: app.languages.languages.filter { !$0.isSignLanguage }, selected: s.bibleLanguage, onPick: { lang in
-            app.settings.setBibleLanguage(lang.code); dismiss()
-        }) {
-            ChoiceRow(label: t("language_follow_videos", s.languageName), selected: s.bibleLanguage == nil) { app.settings.setBibleLanguage(nil); dismiss() }
-                .listRowInsets(EdgeInsets()).listRowBackground(c.background)
-        }
-        .navigationTitle(t("bible_language_title"))
     }
 }
 

@@ -78,7 +78,11 @@ struct DetailsSheet: View {
                     if download != nil { DownloadPanel(video: video).padding(.top, 16) }
 
                     if let watch {
-                        Button { app.progress.remove(video.id) } label: {
+                        Button {
+                            app.progress.remove(video.id)
+                            // "Remove from History": out of History too, every day.
+                            if !watch.canResume { app.history.remove(video.id) }
+                        } label: {
                             Text(t(watch.canResume ? "details_remove_continue_watching" : "details_remove_history")).font(.pLabelLarge).foregroundStyle(c.textSecondary)
                                 .padding(.vertical, 10)
                         }

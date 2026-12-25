@@ -162,6 +162,146 @@
 			<string>Осталось %d мин</string>
 		</dict>
 	</dict>
+	<key>runs_complete_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d глав за %1$d день · %3$@ – %4$@</string>
+			<key>few</key>
+			<string>%2$d глав за %1$d дня · %3$@ – %4$@</string>
+			<key>many</key>
+			<string>%2$d глав за %1$d дней · %3$@ – %4$@</string>
+			<key>other</key>
+			<string>%2$d глав за %1$d дня · %3$@ – %4$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_ended</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>день · прервано %2$@</string>
+			<key>few</key>
+			<string>дня · прервано %2$@</string>
+			<key>many</key>
+			<string>дней · прервано %2$@</string>
+			<key>other</key>
+			<string>дня · прервано %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_finished</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>день · завершено %2$@</string>
+			<key>few</key>
+			<string>дня · завершено %2$@</string>
+			<key>many</key>
+			<string>дней · завершено %2$@</string>
+			<key>other</key>
+			<string>дня · завершено %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_listened</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>день слушания</string>
+			<key>few</key>
+			<string>дня слушания</string>
+			<key>many</key>
+			<string>дней слушания</string>
+			<key>other</key>
+			<string>дня слушания</string>
+		</dict>
+	</dict>
+	<key>runs_year_description</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d, прослушана %1$d глава</string>
+			<key>few</key>
+			<string>%2$d, прослушано %1$d главы</string>
+			<key>many</key>
+			<string>%2$d, прослушано %1$d глав</string>
+			<key>other</key>
+			<string>%2$d, прослушано %1$d главы</string>
+		</dict>
+	</dict>
+	<key>runs_year_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>прослушана %d глава · все чтения</string>
+			<key>few</key>
+			<string>прослушано %d главы · все чтения</string>
+			<key>many</key>
+			<string>прослушано %d глав · все чтения</string>
+			<key>other</key>
+			<string>прослушано %d главы · все чтения</string>
+		</dict>
+	</dict>
+	<key>runs_year_short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d гл.</string>
+			<key>few</key>
+			<string>%d гл.</string>
+			<key>many</key>
+			<string>%d гл.</string>
+			<key>other</key>
+			<string>%d гл.</string>
+		</dict>
+	</dict>
 	<key>search_result_count</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

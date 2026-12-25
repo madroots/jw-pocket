@@ -65,15 +65,22 @@ def write(out: str, lang: str, strings, plurals):
     with open(os.path.join(d, "Localizable.stringsdict"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n')
         for k in sorted(plurals):
+            items = plurals[k]
+            # Android passes only the other arguments when the count isn't shown ("days · ended %1$s"); iOS
+            # passes the count first (tp): those texts take each argument one place later.
+            if not any(re.search(r"%(1\$)?d", v) for v in items.values()) and any("%" in v for v in items.values()):
+                items = {q: re.sub(r"%(\d+)\$", lambda m: f"%{int(m.group(1)) + 1}$", v).replace("%@", "%2$@") for q, v in items.items()}
+                outer = "%1$#@v@"
             # Positional texts ("%1$d videos · %2$@") keep positions; plain ones ("%d songs") don't.
-            outer = "%1$#@v@" if any("%1$" in v for v in plurals[k].values()) else "%#@v@"
+            else:
+                outer = "%1$#@v@" if any("%1$" in v for v in items.values()) else "%#@v@"
             f.write(f"\t<key>{k}</key>\n\t<dict>\n\t\t<key>NSStringLocalizedFormatKey</key>\n\t\t<string>{outer}</string>\n")
             f.write("\t\t<key>v</key>\n\t\t<dict>\n\t\t\t<key>NSStringFormatSpecTypeKey</key>\n\t\t\t<string>NSStringPluralRuleType</string>\n")
             f.write("\t\t\t<key>NSStringFormatValueTypeKey</key>\n\t\t\t<string>d</string>\n")
             for q in ["zero", "one", "two", "few", "many", "other"]:
-                if q in plurals[k]:
+                if q in items:
                     # Plain %d inside a variable means the counted number; positional ones stay.
-                    f.write(f"\t\t\t<key>{q}</key>\n\t\t\t<string>{escape_xml(plurals[k][q])}</string>\n")
+                    f.write(f"\t\t\t<key>{q}</key>\n\t\t\t<string>{escape_xml(items[q])}</string>\n")
             f.write("\t\t</dict>\n\t</dict>\n")
         f.write("</dict>\n</plist>\n")
 
