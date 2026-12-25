@@ -77,6 +77,8 @@ def write(out: str, lang: str, strings, plurals):
                 outer = "%1$#@v@"
             # Positional texts ("%1$d videos · %2$@") keep positions; plain ones ("%d songs") don't.
             else:
+                if not any(re.search(r"%(1\$)?d", v) for v in items.values()) and any("%" in v.replace("%%", "") for v in items.values()):
+                    sys.exit(f"{lang} {k}: no count among the arguments; add it to COUNT_NOT_PASSED if Android leaves it out")
                 outer = "%1$#@v@" if any("%1$" in v for v in items.values()) else "%#@v@"
             f.write(f"\t<key>{k}</key>\n\t<dict>\n\t\t<key>NSStringLocalizedFormatKey</key>\n\t\t<string>{outer}</string>\n")
             f.write("\t\t<key>v</key>\n\t\t<dict>\n\t\t\t<key>NSStringFormatSpecTypeKey</key>\n\t\t\t<string>NSStringPluralRuleType</string>\n")

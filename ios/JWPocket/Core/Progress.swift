@@ -32,14 +32,27 @@ final class JSONFile<T: Codable> {
         return try? JSONDecoder().decode(T.self, from: data)
     }
 
-    /// Whether the file is there (read() also says nil for one that can't be decoded).
-    var exists: Bool { FileManager.default.fileExists(atPath: url.path) }
+    /// What [load] found.
+    enum Loaded {
+        case missing
+        /// There, but it couldn't be read just now (locked, an I/O error): it may well be fine later.
+        case unreadable
+        /// Read, but not understood (damaged, or from another version).
+        case broken
+        case value(T)
+    }
 
-    /// Keeps a file that can't be read as "<name>.broken" instead of overwriting it.
+    /// Unlike read(), tells a missing file from one that couldn't be read or decoded.
+    func load() -> Loaded {
+        guard FileManager.default.fileExists(atPath: url.path) else { return .missing }
+        guard let data = try? Data(contentsOf: url) else { return .unreadable }
+        guard let value = try? JSONDecoder().decode(T.self, from: data) else { return .broken }
+        return .value(value)
+    }
+
+    /// Keeps a file that can't be decoded as "<name>.broken-<time>" (never replacing an older one).
     func setAside() {
-        let broken = url.appendingPathExtension("broken")
-        try? FileManager.default.removeItem(at: broken)
-        try? FileManager.default.moveItem(at: url, to: broken)
+        try? FileManager.default.moveItem(at: url, to: url.appendingPathExtension("broken-\(nowMs())"))
     }
 
     #if DEBUG
@@ -143,7 +156,8 @@ final class ProgressStore {
     /// leaves no trace (it doesn't become "started" again; a chapter marked by hand gets the date); each
     /// language keeps its own position. One heard only in an earlier run is heard afresh.
     /// History gets everything played past the first 5 s, hearings again included.
-    func save(_ video: Video, positionMs: Int64, durationMs: Int64) {
+    /// [urgent]: a pause, stop or switch (History saves it at once, not with the next positions).
+    func save(_ video: Video, positionMs: Int64, durationMs: Int64, urgent: Bool = false) {
         guard durationMs > 0 else { return }
         let chapter = ChapterRef.of(video)
         let finished = Double(positionMs) >= Double(durationMs) * 0.95 || durationMs - positionMs < 20_000
@@ -154,7 +168,7 @@ final class ProgressStore {
         let moved = recorded[video.id] != spot && (finished || saved == nil || saved?.positionMs != positionMs || saved?.finished == true)
         if moved && (finished || positionMs >= 5_000) {
             recorded[video.id] = spot
-            history.record(video, positionMs: positionMs, durationMs: durationMs, finished: finished)
+            history.record(video, positionMs: positionMs, durationMs: durationMs, finished: finished, urgent: urgent)
         }
         let runsNow = runs.state
         if let chapter, runsNow.currentHeard.contains(chapter.key), saved?.finished == true {
@@ -196,8 +210,10 @@ final class ProgressStore {
 
     func restore(_ notHeard: NotHeard) {
         runs.restoreChapter(notHeard.mark)
-        let ids = Set(notHeard.rows.map(\.video.id))
-        apply(notHeard.rows + ordered.filter { !ids.contains($0.video.id) })
+        // Only rows nobody played since (a newer position stays).
+        let rows = notHeard.rows.filter { states[$0.video.id]?.updatedAt == $0.updatedAt }
+        let ids = Set(rows.map(\.video.id))
+        apply(rows + ordered.filter { !ids.contains($0.video.id) })
         Self.file.write(ordered)
     }
 

@@ -80,7 +80,12 @@ final class BibleRepository {
     /// The 66 books in [language]; nil when neither a saved copy nor the network has them.
     func load(_ language: String) async -> [BibleBook]? {
         if let b = books[language] { return b }
-        if let running = loading[language] { return await running.value }
+        if let running = loading[language] {
+            // Joined a load already running: the books are kept whichever caller resumes first.
+            let result = await running.value
+            keep(language, result)
+            return result
+        }
         let api = self.api
         let task = Task { () -> [BibleBook]? in
             let age = api.bibleAudioAge(language)
@@ -98,11 +103,14 @@ final class BibleRepository {
         loading[language] = task
         let result = await task.value
         loading[language] = nil
-        if let result {
-            books[language] = result
-            for b in result { for c in b.chapters { chapters[c.id] = c } }
-        }
+        keep(language, result)
         return result
+    }
+
+    private func keep(_ language: String, _ result: [BibleBook]?) {
+        guard let result, books[language] == nil else { return }
+        books[language] = result
+        for b in result { for c in b.chapters { chapters[c.id] = c } }
     }
 
     func loadedBooks(_ language: String) -> [BibleBook]? { books[language] }

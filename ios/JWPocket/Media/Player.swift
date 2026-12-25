@@ -609,7 +609,7 @@ final class PlayerEngine: NSObject {
     private func saveProgress(force: Bool) {
         guard let app, let v = video, !idle, durationMs > 0 else { return }
         lastSaved = nowMs()
-        app.progress.save(v, positionMs: positionMs, durationMs: durationMs)
+        app.progress.save(v, positionMs: positionMs, durationMs: durationMs, urgent: force)
     }
 
     private func activateAudioSession() {

@@ -90,7 +90,10 @@ struct RootView: View {
                 NewVideoCheck.checkIfDue(app: app)
             case .background:
                 app.player.setInBackground(true)
+                // History's waiting positions, with a little time to write them before iOS suspends the app.
+                let task = UIApplication.shared.beginBackgroundTask(expirationHandler: nil)
                 app.history.flush()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { UIApplication.shared.endBackgroundTask(task) }
                 NewVideoCheck.schedule(app.settings.current)
             default: break
             }
@@ -276,10 +279,13 @@ private struct SnackBar: View {
         .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
         .padding(.horizontal, 12).padding(.bottom, 8)
         .task(id: snack.id) {
-            UIAccessibility.post(notification: .announcement, argument: snack.message)
-            // VoiceOver users get time to reach Undo: the message stays until the next one.
-            guard !snack.sticky, !UIAccessibility.isVoiceOverRunning else { return }
-            try? await Task.sleep(nanoseconds: snack.long ? 10_000_000_000 : snack.action == nil ? 4_000_000_000 : 6_000_000_000)
+            // After the windows closing under it have moved VoiceOver's focus.
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            UIAccessibility.post(notification: .announcement, argument: [snack.message, snack.action].compactMap { $0 }.joined(separator: ". "))
+            guard !snack.sticky else { return }
+            // VoiceOver users get a minute to reach Undo.
+            let seconds: UInt64 = snack.action != nil && UIAccessibility.isVoiceOverRunning ? 60 : snack.long ? 10 : snack.action == nil ? 4 : 6
+            try? await Task.sleep(nanoseconds: seconds * 1_000_000_000 - 500_000_000)
             if app.ui.snack?.id == snack.id { app.ui.snack = nil }
         }
     }

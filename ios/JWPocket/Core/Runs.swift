@@ -198,16 +198,22 @@ final class RunsStore {
     /// (heard again in the run made current too, where it changed nothing): Undo counts them in the restored run.
     @ObservationIgnored private var pending: (deleted: DeletedRun, recorded: [(key: Int, mark: RunMark)])?
     private let file = JSONFile<Saved>("runs.json")
+    /// False when runs.json was there but couldn't be read: nothing is written over it this time.
+    @ObservationIgnored private var writable = true
 
     /// [progress]: what was saved before runs existed; the first time, it becomes the first run.
     init(progress: [WatchState], firstRunName: String) {
-        if let saved = file.read() {
+        let loaded = file.load()
+        switch loaded {
+        case .value(let saved):
             nextId = saved.nextId
             runs = saved.runs
             for row in saved.chapters { marks[row.run, default: [:]][row.key] = RunMark(heardAt: row.at, language: row.lang) }
-        } else {
-            // A runs.json that can't be read is kept aside, never overwritten.
-            if file.exists { file.setAside() }
+        case .unreadable:
+            writable = false
+        case .missing, .broken:
+            // A runs.json that can't be decoded is kept aside, never overwritten.
+            if case .broken = loaded { file.setAside() }
             let seed = RunSeed.marks(progress)
             if !seed.isEmpty {
                 let run = ReadingRun(id: nextId, name: RunSeed.name(seed, fallback: firstRunName), color: RunColors.first,
@@ -225,6 +231,7 @@ final class RunsStore {
     private func publish() { state = RunsState(runs: runs, marks: marks) }
 
     private func save() {
+        guard writable else { return }
         var rows: [Row] = []
         for (run, chapters) in marks { for (key, mark) in chapters { rows.append(Row(run: run, key: key, at: mark.heardAt, lang: mark.language)) } }
         file.write(Saved(nextId: nextId, runs: runs, chapters: rows))

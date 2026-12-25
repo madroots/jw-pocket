@@ -51,16 +51,23 @@ final class HistoryStore {
     @ObservationIgnored private var pendingWrite: DispatchWorkItem?
     private static let recentLimit = 20
 
+    /// False when history.json was there but couldn't be read: nothing is written over it this time.
+    @ObservationIgnored private var writable = true
+
     /// [progress]: what was saved before History existed; the first time, it fills History.
     init(progress: [WatchState]) {
-        if let saved = file.read() {
+        let loaded = file.load()
+        switch loaded {
+        case .value(let saved):
             entries = saved.rows.compactMap { row in
                 saved.videos[row.v].map { HistoryEntry(day: row.d, state: WatchState(video: $0, positionMs: row.p, durationMs: row.l, finished: row.f, updatedAt: row.u)) }
             }
             .sorted { $0.state.updatedAt > $1.state.updatedAt }
-        } else {
-            // A history.json that can't be read is kept aside, never overwritten.
-            if file.exists { file.setAside() }
+        case .unreadable:
+            writable = false
+        case .missing, .broken:
+            // A history.json that can't be decoded is kept aside, never overwritten.
+            if case .broken = loaded { file.setAside() }
             // As the app records: played to the end, or past the first 5 s.
             entries = progress.filter { $0.updatedAt > 0 && ($0.finished || $0.positionMs >= 5_000) }.map { s in
                 HistoryEntry(day: HistoryDay.of(s.updatedAt), state: WatchState(video: s.video, positionMs: s.finished ? s.durationMs : s.positionMs,
@@ -68,7 +75,7 @@ final class HistoryStore {
             }
             .sorted { $0.state.updatedAt > $1.state.updatedAt }
             // Saved even when empty, so the progress fills History only once.
-            flush()
+            write()
         }
         updateRecent()
     }
@@ -90,15 +97,20 @@ final class HistoryStore {
         updateRecent()
         if pendingWrite != nil && !urgent { return }
         pendingWrite?.cancel()
-        let write = DispatchWorkItem { [weak self] in self?.flush() }
+        let write = DispatchWorkItem { [weak self] in self?.write() }
         pendingWrite = write
         DispatchQueue.main.asyncAfter(deadline: .now() + (urgent ? 1 : 30), execute: write)
     }
 
-    /// Writes History now (also when the app goes to the background).
+    /// Writes what is waiting now (when the app goes to the background).
     func flush() {
+        if pendingWrite != nil { write() }
+    }
+
+    private func write() {
         pendingWrite?.cancel()
         pendingWrite = nil
+        guard writable else { return }
         var videos: [String: Video] = [:]
         let rows = entries.map { e -> Row in
             // Newest first: each video is kept as it was played last (its links and title then).
@@ -110,7 +122,8 @@ final class HistoryStore {
 
     /// [video] played to [positionMs] at [at]: today's entry for it now says so. Once played to the end
     /// on a day, the day's entry stays "to the end" (hearing the start again that day doesn't undo it).
-    func record(_ video: Video, positionMs: Int64, durationMs: Int64, finished: Bool, at: Int64 = nowMs()) {
+    /// [urgent]: a pause or stop, saved within a second (the app may be suspended soon after).
+    func record(_ video: Video, positionMs: Int64, durationMs: Int64, finished: Bool, urgent: Bool = false, at: Int64 = nowMs()) {
         let day = HistoryDay.of(at)
         let old = entries.firstIndex { $0.day == day && $0.video.id == video.id }
         let wasEnded = old.map { entries[$0].state.finished } ?? false
@@ -118,7 +131,7 @@ final class HistoryStore {
         let entry = HistoryEntry(day: day, state: WatchState(video: video, positionMs: finished ? durationMs : positionMs,
                                                             durationMs: durationMs, finished: finished || wasEnded, updatedAt: at))
         entries.insert(entry, at: entries.firstIndex { $0.state.updatedAt <= at } ?? entries.endIndex)
-        changed(urgent: old == nil || (finished && !wasEnded))
+        changed(urgent: urgent || old == nil || (finished && !wasEnded))
     }
 
     /// Takes [videoId] out of History, every day.

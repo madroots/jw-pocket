@@ -189,22 +189,24 @@ enum ScreenCorners {
         let screen = UIScreen.main
         // By the panel's pixels, so Display Zoom (fewer, bigger points) doesn't fool it.
         let native = screen.nativeBounds.size
-        let corner: Double
+        // The corner radius and the screen's width, in points at the standard (not zoomed) size.
+        let spec: (corner: Double, width: Double)
         switch Int(max(native.width, native.height)) {
-        case 1136, 1334, 1920, 2208: return 0   // Home button: square corners.
-        case 2436, 2688: corner = 39            // X, XS, 11 Pro; XS Max, 11 Pro Max
-        case 1792: corner = 41.5                // XR, 11
-        case 2340: corner = 44                  // 12 mini, 13 mini
-        case 2532: corner = 47.33               // 12, 12 Pro, 13, 13 Pro, 14, 16e
-        case 2778: corner = 53.33               // 12 Pro Max, 13 Pro Max, 14 Plus
-        case 2556, 2796: corner = 55            // 14 Pro (Max), 15, 15 Plus, 15 Pro (Max), 16, 16 Plus
-        case 2622, 2868: corner = 62            // 16 Pro, 16 Pro Max, 17, 17 Pro (Max)
+        case 1136, 1334, 1920, 2208: return 0                // Home button: square corners.
+        case 2436: spec = (39, 375)               // X, XS, 11 Pro
+        case 2688: spec = (39, 414)               // XS Max, 11 Pro Max
+        case 1792: spec = (41.5, 414)             // XR, 11
+        case 2340: spec = (44, 375)               // 12 mini, 13 mini
+        case 2532: spec = (47.33, 390)            // 12, 12 Pro, 13, 13 Pro, 14, 16e
+        case 2778: spec = (53.33, 428)            // 12 Pro Max, 13 Pro Max, 14 Plus
+        case 2556: spec = (55, 393)               // 14 Pro, 15, 15 Pro, 16
+        case 2796: spec = (55, 430)               // 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus
+        case 2622: spec = (62, 402)               // 16 Pro, 17, 17 Pro
+        case 2868: spec = (62, 440)               // 16 Pro Max, 17 Pro Max
         default: return nil
         }
-        // Points at the standard size, then as many as the screen shows now (zoomed: fewer).
-        let standard = Double(min(native.width, native.height)) / Double(screen.nativeScale)
-        let now = Double(min(screen.bounds.width, screen.bounds.height))
-        return standard > 0 ? corner * now / standard : corner
+        // Display Zoom shows fewer, bigger points: the same corner is fewer of them.
+        return spec.corner * Double(min(screen.bounds.width, screen.bounds.height)) / spec.width
     }()
 }
 
@@ -638,8 +640,6 @@ struct EditRunSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(t("common_cancel")) { ui.editing = nil }.foregroundStyle(c.textSecondary) }
             }
         }
-        // Cancel in the alert stays neutral next to the red Delete (the accent can be red too).
-        .tint(c.textPrimary)
         .onAppear { if name.isEmpty { name = run.name } }
         .presentationDetents([.medium, .large])
         .presentationBackground(c.surfaceHigh)
