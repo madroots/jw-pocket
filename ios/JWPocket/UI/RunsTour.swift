@@ -10,7 +10,8 @@ struct RunsTourOverlay: View {
     @Environment(\.pocket) private var c
 
     private static let menuWidth: CGFloat = 264
-    private static let rowHeight: CGFloat = 58
+    /// A row of the menu copy; it grows with the text size.
+    @ScaledMetric(relativeTo: .callout) var rowHeight: CGFloat = 58
 
     var body: some View {
         if let step = app.ui.tour, step != .sheet {
@@ -55,13 +56,13 @@ struct RunsTourOverlay: View {
         let width = min(Self.menuWidth, size.width - 24)
         let x = min(button.maxX, size.width - 12) - width
         let y = button.maxY + 6
-        let entry = CGRect(x: x, y: y, width: width, height: Self.rowHeight)
+        let entry = CGRect(x: x, y: y, width: width, height: rowHeight)
         let current = app.runs.state.current
         Dim(hole: nil, corner: 0)
         VStack(spacing: 0) {
             MenuRow(title: t("runs_title"), detail: [t("runs_menu_detail"), current?.name].compactMap { $0 }.joined(separator: " · "),
-                    icon: "flag", height: Self.rowHeight)
-            MenuRow(title: t("library_history"), detail: t("history_menu_detail"), icon: "clock.arrow.circlepath", height: Self.rowHeight)
+                    icon: "flag", height: rowHeight)
+            MenuRow(title: t("library_history"), detail: t("history_menu_detail"), icon: "clock.arrow.circlepath", height: rowHeight)
                 .opacity(0.3)
         }
         .frame(width: width)
