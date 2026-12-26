@@ -221,9 +221,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d hoofdstuk beluisterd · alle rondes</string>
+			<string>%d hoofdstuk beluisterd · alle leescycli</string>
 			<key>other</key>
-			<string>%d hoofdstukken beluisterd · alle rondes</string>
+			<string>%d hoofdstukken beluisterd · alle leescycli</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

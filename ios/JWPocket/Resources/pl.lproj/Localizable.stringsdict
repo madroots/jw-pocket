@@ -193,13 +193,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>dzień · zakończone %2$@</string>
+			<string>dzień · zakończony %2$@</string>
 			<key>few</key>
-			<string>dni · zakończone %2$@</string>
+			<string>dni · zakończony %2$@</string>
 			<key>many</key>
-			<string>dni · zakończone %2$@</string>
+			<string>dni · zakończony %2$@</string>
 			<key>other</key>
-			<string>dnia · zakończone %2$@</string>
+			<string>dnia · zakończony %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_finished</key>
@@ -213,13 +213,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>dzień · ukończone %2$@</string>
+			<string>dzień · ukończony %2$@</string>
 			<key>few</key>
-			<string>dni · ukończone %2$@</string>
+			<string>dni · ukończony %2$@</string>
 			<key>many</key>
-			<string>dni · ukończone %2$@</string>
+			<string>dni · ukończony %2$@</string>
 			<key>other</key>
-			<string>dnia · ukończone %2$@</string>
+			<string>dnia · ukończony %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_listened</key>
@@ -273,13 +273,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d wysłuchany rozdział · wszystkie czytania</string>
+			<string>%d wysłuchany rozdział · wszystkie cykle</string>
 			<key>few</key>
-			<string>%d wysłuchane rozdziały · wszystkie czytania</string>
+			<string>%d wysłuchane rozdziały · wszystkie cykle</string>
 			<key>many</key>
-			<string>%d wysłuchanych rozdziałów · wszystkie czytania</string>
+			<string>%d wysłuchanych rozdziałów · wszystkie cykle</string>
 			<key>other</key>
-			<string>%d wysłuchanego rozdziału · wszystkie czytania</string>
+			<string>%d wysłuchanego rozdziału · wszystkie cykle</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

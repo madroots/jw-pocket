@@ -49,7 +49,7 @@ jobs:
           # Every tab and Settings, in Charcoal and English (Debug-only launch arguments open the page).
           shot() {
             xcrun simctl terminate "$DEVICE" app.jwpocket || true
-            xcrun simctl launch "$DEVICE" app.jwpocket -AppleLanguages "(en)" -shotTheme charcoal "$@"
+            xcrun simctl launch "$DEVICE" app.jwpocket -AppleLanguages "(${SHOT_LANG:-en})" -shotTheme charcoal "$@"
             sleep 15
             # Every launch must still be running (a crash in any of them fails the run).
             xcrun simctl spawn "$DEVICE" launchctl list | grep -i jwpocket || { echo "The app crashed with: $*"; ls ~/Library/Logs/DiagnosticReports/ || true; exit 1; }
@@ -62,7 +62,7 @@ jobs:
           xcrun simctl io "$DEVICE" screenshot shots/settings.png
           shot -shotTab bible -shotTheme linen
           xcrun simctl io "$DEVICE" screenshot shots/bible-linen.png
-          # Reading runs and time travel, with two demo runs (Debug only): dark (Charcoal) and light (Linen).
+          # Reading cycles and looking back, with two demo cycles (Debug only): dark (Charcoal) and light (Linen).
           runs() { name=$1; shift; shot -shotTab bible -shotRuns demo "$@"; xcrun simctl io "$DEVICE" screenshot "shots/runs-$name-dark.png"
                    shot -shotTab bible -shotRuns demo "$@" -shotTheme linen; xcrun simctl io "$DEVICE" screenshot "shots/runs-$name-light.png"; }
           runs 1-bible-now
@@ -78,6 +78,23 @@ jobs:
           runs 11-whats-new -shotWhatsNew YES
           runs 12-delete-confirmed -shotRunsWindow picker -shotEditRun past -shotDeleteRun confirm
           runs 13-run-started -shotStartRun YES
+          # The guided tour (What's new › Show me): ⋮ lit, the menu entry lit, the sheet with the last hint.
+          runs 14-tour-1-menu -shotTour menu
+          runs 15-tour-2-entry -shotTour entry
+          runs 16-tour-3-sheet -shotTour sheet
+          # The card, the tour and the cycles in Slovak and Czech (the app follows the device's language).
+          for l in sk:V cs:B; do
+            SHOT_LANG=${l%%:*}; b=${l##*:}
+            lang() { name=$1; shift; shot -shotTab bible -shotRuns demo -shotBible $b "$@"; xcrun simctl io "$DEVICE" screenshot "shots/$SHOT_LANG-$name.png"; }
+            lang 1-whats-new -shotWhatsNew YES
+            lang 2-tour-1-menu -shotTour menu
+            lang 3-tour-2-entry -shotTour entry
+            lang 4-tour-3-sheet -shotTour sheet
+            lang 5-sheet -shotRunsWindow picker
+            lang 6-new-cycle -shotRunsWindow newRun
+            lang 7-past-cycle -shotRunsView past
+          done
+          SHOT_LANG=en
           # An update from 1.19: its saved progress becomes the first run and fills History (-shotLegacy writes it first).
           shot -shotTab bible -shotLegacy YES; xcrun simctl io "$DEVICE" screenshot shots/update-1-bible.png
           shot -shotTab bible -shotLegacy YES -shotRunsWindow picker; xcrun simctl io "$DEVICE" screenshot shots/update-2-runs.png

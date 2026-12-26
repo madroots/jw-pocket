@@ -159,11 +159,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>dia · encerrada em %2$@</string>
+			<string>dia · encerrado em %2$@</string>
 			<key>many</key>
-			<string>de dias · encerrada em %2$@</string>
+			<string>de dias · encerrado em %2$@</string>
 			<key>other</key>
-			<string>dias · encerrada em %2$@</string>
+			<string>dias · encerrado em %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_finished</key>
@@ -177,11 +177,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>dia · concluída em %2$@</string>
+			<string>dia · concluído em %2$@</string>
 			<key>many</key>
-			<string>de dias · concluída em %2$@</string>
+			<string>de dias · concluído em %2$@</string>
 			<key>other</key>
-			<string>dias · concluída em %2$@</string>
+			<string>dias · concluído em %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_listened</key>
@@ -231,11 +231,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d capítulo ouvido · todas as leituras</string>
+			<string>%d capítulo ouvido · todos os ciclos</string>
 			<key>many</key>
-			<string>%d de capítulos ouvidos · todas as leituras</string>
+			<string>%d de capítulos ouvidos · todos os ciclos</string>
 			<key>other</key>
-			<string>%d capítulos ouvidos · todas as leituras</string>
+			<string>%d capítulos ouvidos · todos os ciclos</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

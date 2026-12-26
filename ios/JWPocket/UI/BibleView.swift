@@ -31,6 +31,7 @@ struct BibleView: View {
 
         VStack(spacing: 0) {
             if !lens.isCurrent { PastBanner(lens: lens) }
+            ScrollViewReader { scroll in
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .center, spacing: 4) {
@@ -39,9 +40,10 @@ struct BibleView: View {
                             Text(t("bible_translation")).font(.pBodySmall).foregroundStyle(c.textSecondary)
                         }
                         Spacer()
-                        BibleActions()
+                        BibleActions(tourTarget: true)
                     }
                     .padding(.top, lens.isCurrent ? 16 : 4)
+                    .id(Self.top)
                     if let books {
                         // Looking back shows what was heard then; carrying on belongs to now.
                         if lens.isCurrent {
@@ -89,6 +91,9 @@ struct BibleView: View {
                 }
                 .padding(.horizontal, 16).padding(.bottom, 16)
             }
+            // The guided tour lights ⋮, which is at the top of the page.
+            .onChange(of: app.ui.tour) { _, step in if step == .menu { scroll.scrollTo(Self.top, anchor: .top) } }
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
         .background(c.background.ignoresSafeArea())
@@ -98,6 +103,8 @@ struct BibleView: View {
         }
     }
 
+    private static let top = "top"
+
     /// January, once a year: a run named after the new year, unless the current run began this year or one has its name.
     private static func offersNewYear(_ runs: RunsState, _ settings: Settings, _ month: Int, _ year: Int) -> Bool {
         guard let current = runs.current, month == 1, settings.runOfferYear != year else { return false }
@@ -106,10 +113,12 @@ struct BibleView: View {
 }
 
 /// The right side of every Bible screen's top: the Bible language chip ("SK") right next to ⋮, whose
-/// menu has Runs (time travel) and History.
+/// menu has Reading cycles (past cycles and years) and History. [tourTarget]: the ⋮ the guided tour lights
+/// (the Bible tab's first page).
 struct BibleActions: View {
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
+    var tourTarget = false
     @State var languages = false
 
     var body: some View {
@@ -119,7 +128,9 @@ struct BibleActions: View {
         let short = String((language?.locale.flatMap { $0.isEmpty ? nil : $0 } ?? code).uppercased().prefix(5))
         let runs = app.runs.state
         let lens = GridLens.of(runs, app.ui.runs.view, c)
-        let hint: String? = lens.run.map { t("runs_menu_viewing", $0.name) } ?? lens.year.map { t("runs_menu_viewing", String($0)) } ?? runs.current?.name
+        // Under the title: what's inside and the current cycle; looking back, "Viewing 2025" instead.
+        let viewing: String? = lens.run.map { t("runs_menu_viewing", $0.name) } ?? lens.year.map { t("runs_menu_viewing", String($0)) }
+        let detail = viewing ?? [t("runs_menu_detail"), runs.current?.name].compactMap { $0 }.joined(separator: " · ")
         HStack(spacing: 0) {
             Button { languages = true } label: {
                 HStack(spacing: 5) {
@@ -137,7 +148,7 @@ struct BibleActions: View {
                 Button { app.ui.runs.window = .picker } label: {
                     Label {
                         Text(t("runs_title"))
-                        Text([t("runs_menu_detail"), hint].compactMap { $0 }.joined(separator: " · "))
+                        Text(detail)
                     } icon: { Image(systemName: "flag") }
                 }
                 Button { openHistory() } label: {
@@ -147,11 +158,22 @@ struct BibleActions: View {
                     } icon: { Image(systemName: "clock.arrow.circlepath") }
                 }
             } label: {
-                // Upright, like the ⋮ the texts name ("⋮ › Runs").
+                // Upright, like the ⋮ the texts name ("⋮ › Reading cycles").
                 Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold)).rotationEffect(.degrees(90)).foregroundStyle(c.textPrimary)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(t("common_more"))
+            .background {
+                // Where ⋮ is on the screen, for the tour's spotlight.
+                if tourTarget && app.ui.tour == .menu {
+                    GeometryReader { g in
+                        let frame = g.frame(in: .global)
+                        Color.clear
+                            .onAppear { app.ui.tourMenuFrame = frame }
+                            .onChange(of: frame) { _, frame in app.ui.tourMenuFrame = frame }
+                    }
+                }
+            }
         }
         .sheet(isPresented: $languages) { BibleLanguageSheet().pocketSheet(c) }
         // The list didn't load at start (offline): try again, so the chip shows "SK", not the JW code.

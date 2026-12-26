@@ -193,13 +193,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>deň · ukončené %2$@</string>
+			<string>deň · ukončený %2$@</string>
 			<key>few</key>
-			<string>dni · ukončené %2$@</string>
+			<string>dni · ukončený %2$@</string>
 			<key>many</key>
-			<string>dňa · ukončené %2$@</string>
+			<string>dňa · ukončený %2$@</string>
 			<key>other</key>
-			<string>dní · ukončené %2$@</string>
+			<string>dní · ukončený %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_finished</key>
@@ -213,13 +213,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>deň · dokončené %2$@</string>
+			<string>deň · dokončený %2$@</string>
 			<key>few</key>
-			<string>dni · dokončené %2$@</string>
+			<string>dni · dokončený %2$@</string>
 			<key>many</key>
-			<string>dňa · dokončené %2$@</string>
+			<string>dňa · dokončený %2$@</string>
 			<key>other</key>
-			<string>dní · dokončené %2$@</string>
+			<string>dní · dokončený %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_listened</key>
@@ -273,13 +273,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d vypočutá kapitola · všetky čítania</string>
+			<string>%d vypočutá kapitola · všetky cykly</string>
 			<key>few</key>
-			<string>%d vypočuté kapitoly · všetky čítania</string>
+			<string>%d vypočuté kapitoly · všetky cykly</string>
 			<key>many</key>
-			<string>%d vypočutej kapitoly · všetky čítania</string>
+			<string>%d vypočutej kapitoly · všetky cykly</string>
 			<key>other</key>
-			<string>%d vypočutých kapitol · všetky čítania</string>
+			<string>%d vypočutých kapitol · všetky cykly</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

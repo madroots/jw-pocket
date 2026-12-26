@@ -221,9 +221,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d Kapitel gehört · alle Durchgänge</string>
+			<string>%d Kapitel gehört · alle Lesezyklen</string>
 			<key>other</key>
-			<string>%d Kapitel gehört · alle Durchgänge</string>
+			<string>%d Kapitel gehört · alle Lesezyklen</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

@@ -221,9 +221,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d chapter heard · every run</string>
+			<string>%d chapter heard · every cycle</string>
 			<key>other</key>
-			<string>%d chapters heard · every run</string>
+			<string>%d chapters heard · every cycle</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

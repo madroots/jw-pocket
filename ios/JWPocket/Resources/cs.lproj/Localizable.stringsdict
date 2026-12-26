@@ -273,13 +273,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>vyslechnuta %d kapitola · všechna čtení</string>
+			<string>vyslechnuta %d kapitola · všechny cykly</string>
 			<key>few</key>
-			<string>vyslechnuty %d kapitoly · všechna čtení</string>
+			<string>vyslechnuty %d kapitoly · všechny cykly</string>
 			<key>many</key>
-			<string>vyslechnuto %d kapitoly · všechna čtení</string>
+			<string>vyslechnuto %d kapitoly · všechny cykly</string>
 			<key>other</key>
-			<string>vyslechnuto %d kapitol · všechna čtení</string>
+			<string>vyslechnuto %d kapitol · všechny cykly</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

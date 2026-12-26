@@ -370,7 +370,7 @@ private struct Confetti: View {
 
 // MARK: - The Runs sheet
 
-/// ⋮ › Runs: Now, the runs before it and the calendar years (a tap looks back at it: the screens show
+/// ⋮ › Reading cycles: Now, the runs before it and the calendar years (a tap looks back at it: the screens show
 /// what was heard then), and "Archive this run and start a new one". Each run's pencil renames,
 /// recolours or deletes it; looking back changes nothing.
 struct RunsSheet: View {
@@ -386,6 +386,8 @@ struct RunsSheet: View {
         let since = current.map { " · " + t("runs_since", RunDates.format($0.startedAt, "dMMMyyyy")) } ?? ""
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                // The guided tour ends here, with a last word.
+                TourSheetHint()
                 Text(t("runs_title")).font(.pTitleLarge).foregroundStyle(c.textPrimary).padding(.horizontal, 24).accessibilityAddTraits(.isHeader)
                 Text(t("runs_picker_subtitle")).font(.pBody).foregroundStyle(c.textSecondary).padding(.horizontal, 24).padding(.top, 4)
                     .fixedSize(horizontal: false, vertical: true)
@@ -430,6 +432,7 @@ struct RunsSheet: View {
             .padding(.top, 24).padding(.bottom, 20)
         }
         .background(c.surface)
+        .onDisappear { if app.ui.tour == .sheet { app.ui.tour = nil } }
         .sheet(isPresented: Binding(get: { app.ui.runs.editing != nil }, set: { if !$0 { app.ui.runs.editing = nil } })) {
             // The run may be gone meanwhile (an Undo of its start): then there is nothing to edit.
             if let id = app.ui.runs.editing, let run = runs.run(id) {

@@ -193,13 +193,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>день · прервано %2$@</string>
+			<string>день · прерван %2$@</string>
 			<key>few</key>
-			<string>дня · прервано %2$@</string>
+			<string>дня · прерван %2$@</string>
 			<key>many</key>
-			<string>дней · прервано %2$@</string>
+			<string>дней · прерван %2$@</string>
 			<key>other</key>
-			<string>дня · прервано %2$@</string>
+			<string>дня · прерван %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_finished</key>
@@ -213,13 +213,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>день · завершено %2$@</string>
+			<string>день · завершён %2$@</string>
 			<key>few</key>
-			<string>дня · завершено %2$@</string>
+			<string>дня · завершён %2$@</string>
 			<key>many</key>
-			<string>дней · завершено %2$@</string>
+			<string>дней · завершён %2$@</string>
 			<key>other</key>
-			<string>дня · завершено %2$@</string>
+			<string>дня · завершён %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_listened</key>
@@ -273,13 +273,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>прослушана %d глава · все чтения</string>
+			<string>прослушана %d глава · все циклы</string>
 			<key>few</key>
-			<string>прослушано %d главы · все чтения</string>
+			<string>прослушано %d главы · все циклы</string>
 			<key>many</key>
-			<string>прослушано %d глав · все чтения</string>
+			<string>прослушано %d глав · все циклы</string>
 			<key>other</key>
-			<string>прослушано %d главы · все чтения</string>
+			<string>прослушано %d главы · все циклы</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

@@ -36,7 +36,7 @@ so new Swift files need no project edits.
   broken the build once.
 - Debug builds take `-shotTheme <theme> -shotTab <tab>` (and `-shotRoute settings`) to open a page
   for the workflow's screenshots; `-shotRuns demo` and the other `-shotRuns…` arguments (see `Root.swift`)
-  show the reading runs.
+  show the reading cycles; `-shotTour menu | entry | sheet` shows a step of the guided tour.
 
 ## Regenerate the translations; the icon
 

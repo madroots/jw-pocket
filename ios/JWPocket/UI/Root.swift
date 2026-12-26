@@ -60,6 +60,8 @@ struct RootView: View {
             if ui.splashDone && app.settings.current.theme != nil {
                 WhatsNewOverlay().zIndex(2.5)
             }
+            // Its "Show me": the guided tour of reading cycles.
+            RunsTourOverlay().zIndex(2.6)
             if ui.splashDone && app.settings.current.theme == nil {
                 ThemePickerView().zIndex(3).transition(.opacity)
             }
@@ -115,12 +117,14 @@ struct RootView: View {
     /// earlier run or this year; `-shotRunsWindow picker | newRun` opens a Runs window; `-shotEditRun past`
     /// opens the earlier run's pencil, `-shotDeleteRun ask` asks to delete it and `-shotDeleteRun confirm` confirms
     /// (the windows close, the Undo message stays); `-shotStartRun YES` starts a new run (Undo message); `-shotWhatsNew YES` shows the What's new card; `-shotRoute history | bibleHistory`.
+    /// `-shotTour menu | entry | sheet` shows a step of the reading cycles tour; `-shotBible V` sets the Bible language (JW code).
     private func screenshotSetup() async {
         let d = UserDefaults.standard
         if let theme = d.string(forKey: "shotTheme") {
             // Settings saved by earlier shots keep the card away; screenshots show it only when asked.
             let seen: Set<String> = d.bool(forKey: "shotWhatsNew") ? [] : Set(WhatsNew.all.map(\.key))
-            app.settings.update { $0.theme = theme }
+            let bible = d.string(forKey: "shotBible")
+            app.settings.update { $0.theme = theme; $0.bibleLanguage = bible }
             app.settings.setFeaturesSeen(seen)
         }
         if d.string(forKey: "shotRuns") == "demo" {
@@ -157,6 +161,20 @@ struct RootView: View {
                     try? await Task.sleep(nanoseconds: 1_500_000_000)
                     app.ui.runs.confirmingDelete = true
                 }
+            }
+        }
+        if let step = d.string(forKey: "shotTour") {
+            // As the card's Show me starts it; each step after the one before, as taps would.
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            app.ui.tour = .menu
+            if step != "menu" {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                app.ui.tour = .entry
+            }
+            if step == "sheet" {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                app.ui.runs.window = .picker
+                app.ui.tour = .sheet
             }
         }
         if d.bool(forKey: "shotStartRun") {

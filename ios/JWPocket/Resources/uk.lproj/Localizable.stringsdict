@@ -273,13 +273,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>прослухано %d розділ · усі читання</string>
+			<string>прослухано %d розділ · усі цикли</string>
 			<key>few</key>
-			<string>прослухано %d розділи · усі читання</string>
+			<string>прослухано %d розділи · усі цикли</string>
 			<key>many</key>
-			<string>прослухано %d розділів · усі читання</string>
+			<string>прослухано %d розділів · усі цикли</string>
 			<key>other</key>
-			<string>прослухано %d розділу · усі читання</string>
+			<string>прослухано %d розділу · усі цикли</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

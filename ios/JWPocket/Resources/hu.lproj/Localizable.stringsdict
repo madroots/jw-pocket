@@ -221,9 +221,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d meghallgatott fejezet · minden olvasás</string>
+			<string>%d meghallgatott fejezet · minden ciklus</string>
 			<key>other</key>
-			<string>%d meghallgatott fejezet · minden olvasás</string>
+			<string>%d meghallgatott fejezet · minden ciklus</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

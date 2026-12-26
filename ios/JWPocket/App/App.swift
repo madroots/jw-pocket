@@ -48,6 +48,10 @@ final class UIState {
     var splashDone = false
     /// What the Bible screens show (now, a past run or a year) and the Runs windows open over them.
     let runs = RunsUI()
+    /// The guided tour of reading cycles (What's new › Show me): its step, nil = no tour.
+    var tour: TourStep?
+    /// Where the Bible tab's ⋮ is on the screen (global), set by the button while the tour lights it.
+    var tourMenuFrame: CGRect = .zero
     /// The message at the bottom (with Undo), if any.
     var snack: Snack?
 
@@ -66,14 +70,24 @@ enum RunView: Hashable {
     case year(Int)
 }
 
+/// The steps of the reading cycles tour.
+enum TourStep {
+    /// The ⋮ of the Bible tab is lit: tap it.
+    case menu
+    /// The menu's Reading cycles entry is lit: tap it.
+    case entry
+    /// The Reading cycles sheet is open: a last word, then the tour ends.
+    case sheet
+}
+
 /// Which Runs window is open over the Bible tab.
 enum RunsWindow: String, Identifiable {
     case picker, newRun
     var id: String { rawValue }
 }
 
-/// The Bible tab's time travel: what is shown, and the Runs windows (also opened from elsewhere, e.g.
-/// What's new › Show me, and by the screenshot launch arguments).
+/// Looking back on the Bible tab: what is shown, and the Runs windows (also opened from elsewhere: the
+/// guided tour and the screenshot launch arguments).
 @MainActor
 @Observable
 final class RunsUI {

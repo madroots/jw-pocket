@@ -2,13 +2,13 @@ import SwiftUI
 
 /// What "Show me" on a What's new card opens.
 enum FeatureAction {
-    /// The Bible tab with its Runs sheet open.
+    /// The Bible tab, with the guided tour to its Reading cycles ([RunsTourOverlay]).
     case bibleRuns
 }
 
 /// A feature greeted once with a What's new card: its [key] (saved once seen, so never reuse one), a
 /// picture ([art]), a [title], two or three short [lines] (string keys) and what "Show me" opens
-/// ([action]; nil = only Continue).
+/// ([action]; nil = only Got it).
 struct FeatureNews {
     let key: String
     let art: Art
@@ -23,13 +23,14 @@ struct FeatureNews {
 /// strings_whats_new.xml, every language) and its action in [FeatureAction] if it has one.
 enum WhatsNew {
     static let all: [FeatureNews] = [
-        FeatureNews(key: "runs", art: .runs, title: "whats_new_runs_title",
+        // Not "runs": the test builds before the rename showed that card, and this one (with the tour) must show again.
+        FeatureNews(key: "reading_cycles", art: .runs, title: "whats_new_runs_title",
                     lines: ["whats_new_runs_line1", "whats_new_runs_line2", "whats_new_runs_line3"], action: .bibleRuns),
     ]
 }
 
 /// The first What's new card not seen yet, once the launch animation and the theme question are over.
-/// Continue or Show me puts it away for good. A fresh install has nothing new (AppModel marks every card seen).
+/// Show me or "I'll explore it myself" puts it away for good. A fresh install has nothing new (AppModel marks every card seen).
 struct WhatsNewOverlay: View {
     @Environment(AppModel.self) private var app
     @Environment(\.pocket) private var c
@@ -46,7 +47,7 @@ struct WhatsNewOverlay: View {
                 }
             }
             .accessibilityAddTraits(.isModal)
-            // The escape gesture puts it away like Continue.
+            // The escape gesture puts it away like "I'll explore it myself".
             .accessibilityAction(.escape) { app.settings.markFeaturesSeen([news.key]) }
             .transition(.opacity)
         }
@@ -71,18 +72,21 @@ struct WhatsNewOverlay: View {
                 }
             }
             .padding(.top, 14)
-            Button { app.settings.markFeaturesSeen([news.key]) } label: {
-                Text(t("whats_new_continue")).font(.pLabelLarge.weight(.semibold)).foregroundStyle(c.onAccent)
+            // The big button: Show me (the tour) when the card has one, else Got it.
+            Button {
+                app.settings.markFeaturesSeen([news.key])
+                if let action = news.action { run(action) }
+            } label: {
+                Text(t(news.action != nil ? "whats_new_show_me" : "tour_done")).font(.pLabelLarge.weight(.semibold)).foregroundStyle(c.onAccent)
+                    .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, minHeight: 48).background(c.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
             .buttonStyle(PressStyle())
             .padding(.top, 24)
-            if let action = news.action {
-                Button {
-                    app.settings.markFeaturesSeen([news.key])
-                    run(action)
-                } label: {
-                    Text(t("whats_new_show_me")).font(.pLabelLarge).foregroundStyle(c.accent).frame(maxWidth: .infinity, minHeight: 48)
+            if news.action != nil {
+                Button { app.settings.markFeaturesSeen([news.key]) } label: {
+                    Text(t("whats_new_explore_myself")).font(.pLabelLarge).foregroundStyle(c.accent).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 48)
                 }
                 .padding(.top, 4)
             }
@@ -96,9 +100,11 @@ struct WhatsNewOverlay: View {
         case .bibleRuns:
             app.ui.details = nil
             app.ui.expanded = false
-            // The Bible tab at its start, where the Runs sheet opens.
+            // The Bible tab at its start, where the tour lights ⋮.
             app.ui.open(.bible)
-            app.ui.runs.window = .picker
+            app.ui.runs.window = nil
+            app.ui.tourMenuFrame = .zero
+            app.ui.tour = .menu
         }
     }
 }

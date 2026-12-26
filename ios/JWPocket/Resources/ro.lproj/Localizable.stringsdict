@@ -175,11 +175,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>zi · încheiată pe %2$@</string>
+			<string>zi · încheiat pe %2$@</string>
 			<key>few</key>
-			<string>zile · încheiată pe %2$@</string>
+			<string>zile · încheiat pe %2$@</string>
 			<key>other</key>
-			<string>de zile · încheiată pe %2$@</string>
+			<string>de zile · încheiat pe %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_finished</key>
@@ -193,11 +193,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>zi · terminată pe %2$@</string>
+			<string>zi · terminat pe %2$@</string>
 			<key>few</key>
-			<string>zile · terminată pe %2$@</string>
+			<string>zile · terminat pe %2$@</string>
 			<key>other</key>
-			<string>de zile · terminată pe %2$@</string>
+			<string>de zile · terminat pe %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_listened</key>
@@ -247,11 +247,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d capitol ascultat · toate citirile</string>
+			<string>%d capitol ascultat · toate ciclurile</string>
 			<key>few</key>
-			<string>%d capitole ascultate · toate citirile</string>
+			<string>%d capitole ascultate · toate ciclurile</string>
 			<key>other</key>
-			<string>%d de capitole ascultate · toate citirile</string>
+			<string>%d de capitole ascultate · toate ciclurile</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>

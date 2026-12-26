@@ -159,11 +159,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>giorno · chiusa il %2$@</string>
+			<string>giorno · chiuso il %2$@</string>
 			<key>many</key>
-			<string>di giorni · chiusa il %2$@</string>
+			<string>di giorni · chiuso il %2$@</string>
 			<key>other</key>
-			<string>giorni · chiusa il %2$@</string>
+			<string>giorni · chiuso il %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_finished</key>
@@ -177,11 +177,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>giorno · completata il %2$@</string>
+			<string>giorno · completato il %2$@</string>
 			<key>many</key>
-			<string>di giorni · completata il %2$@</string>
+			<string>di giorni · completato il %2$@</string>
 			<key>other</key>
-			<string>giorni · completata il %2$@</string>
+			<string>giorni · completato il %2$@</string>
 		</dict>
 	</dict>
 	<key>runs_days_listened</key>
@@ -231,11 +231,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d capitolo ascoltato · tutte le letture</string>
+			<string>%d capitolo ascoltato · tutti i cicli</string>
 			<key>many</key>
-			<string>%d di capitoli ascoltati · tutte le letture</string>
+			<string>%d di capitoli ascoltati · tutti i cicli</string>
 			<key>other</key>
-			<string>%d capitoli ascoltati · tutte le letture</string>
+			<string>%d capitoli ascoltati · tutti i cicli</string>
 		</dict>
 	</dict>
 	<key>runs_year_short</key>
