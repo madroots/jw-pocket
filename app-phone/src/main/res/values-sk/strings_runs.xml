@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="runs_title">Čítania</string>
+    <string name="runs_title">Cykly čítania</string>
     <string name="runs_heard_label">%1$s · vypočutých kapitol</string>
     <string name="runs_whole_bible">celá Biblia</string>
-    <string name="runs_earlier">Predchádzajúce čítania</string>
+    <string name="runs_earlier">Predchádzajúce cykly</string>
     <string name="runs_by_year">Podľa rokov</string>
     <plurals name="runs_year_description">
         <item quantity="one">%2$d, %1$d vypočutá kapitola</item>
@@ -11,15 +11,15 @@
         <item quantity="many">%2$d, %1$d vypočutej kapitoly</item>
         <item quantity="other">%2$d, %1$d vypočutých kapitol</item>
     </plurals>
-    <string name="runs_start_new">Začať nové čítanie</string>
+    <string name="runs_start_new">Začať nový cyklus</string>
     <string name="runs_name">Názov</string>
     <string name="runs_colour_used_by">%1$s, používa ju „%2$s“</string>
     <string name="runs_start_named">Začať „%1$s“</string>
-    <string name="runs_start_run">Začať čítanie</string>
-    <string name="runs_started">Čítanie „%1$s“ sa začalo. Čítanie „%2$s“ zostáva vyznačené farbou: %3$s.</string>
-    <string name="runs_started_first">Čítanie „%1$s“ sa začalo.</string>
+    <string name="runs_start_run">Začať cyklus</string>
+    <string name="runs_started">Cyklus „%1$s“ sa začal. Cyklus „%2$s“ zostáva vyznačený farbou: %3$s.</string>
+    <string name="runs_started_first">Cyklus „%1$s“ sa začal.</string>
     <string name="runs_undo">Späť</string>
-    <string name="runs_back_to">Späť na čítanie „%1$s“</string>
+    <string name="runs_back_to">Späť na cyklus „%1$s“</string>
     <string name="runs_colour_yellow">žltá</string>
     <string name="runs_colour_green">zelená</string>
     <string name="runs_colour_blue">modrá</string>
@@ -28,43 +28,43 @@
     <string name="runs_colour_purple">fialová</string>
     <string name="runs_run_year">%1$s</string>
     <string name="runs_legend_heard_in">vypočuté: %1$s</string>
-    <string name="runs_heard_in">Vypočuté v čítaní „%1$s“</string>
-    <string name="runs_not_heard_in">Zatiaľ nevypočuté v čítaní „%1$s“</string>
+    <string name="runs_heard_in">Vypočuté v cykle „%1$s“</string>
+    <string name="runs_not_heard_in">Zatiaľ nevypočuté v cykle „%1$s“</string>
     <string name="runs_heard_section">Vypočuté</string>
     <string name="runs_by_hand">označené ručne</string>
-    <string name="runs_not_heard_any">Zatiaľ nevypočuté v žiadnom čítaní</string>
-    <string name="runs_mark_heard_in">Označiť ako vypočuté v čítaní „%1$s“</string>
-    <string name="runs_mark_not_heard_in">Označiť ako nevypočuté v čítaní „%1$s“</string>
+    <string name="runs_not_heard_any">Zatiaľ nevypočuté v žiadnom cykle</string>
+    <string name="runs_mark_heard_in">Označiť ako vypočuté v cykle „%1$s“</string>
+    <string name="runs_mark_not_heard_in">Označiť ako nevypočuté v cykle „%1$s“</string>
     <string name="runs_marked_by_hand">%1$s: označené ako vypočuté (bez dátumu)</string>
-    <string name="runs_unmarked">%1$s: nevypočuté v čítaní „%2$s“</string>
+    <string name="runs_unmarked">%1$s: nevypočuté v cykle „%2$s“</string>
     <string name="runs_chapter">Kapitola %1$d</string>
     <string name="runs_new_year">Nový rok</string>
-    <string name="runs_new_year_title">Začať čítanie „%1$s“?</string>
-    <string name="runs_offer_body">Počítadlo začne od 0. Čítanie „%1$s“ zostane v ⋮ › Čítania.</string>
+    <string name="runs_new_year_title">Začať cyklus „%1$s“?</string>
+    <string name="runs_offer_body">Počítadlo začne od 0. Cyklus „%1$s“ zostane v ⋮ › Cykly čítania.</string>
     <string name="runs_not_now">Teraz nie</string>
     <string name="runs_dismiss">Zavrieť</string>
     <string name="runs_complete_label">Celá Biblia vypočutá</string>
-    <string name="runs_complete_title">Čítanie „%1$s“ je dokončené</string>
+    <string name="runs_complete_title">Cyklus „%1$s“ je dokončený</string>
     <plurals name="runs_complete_detail">
         <item quantity="one">%2$d kapitol za %1$d deň · %3$s – %4$s</item>
         <item quantity="few">%2$d kapitol za %1$d dni · %3$s – %4$s</item>
         <item quantity="many">%2$d kapitol za %1$d dňa · %3$s – %4$s</item>
         <item quantity="other">%2$d kapitol za %1$d dní · %3$s – %4$s</item>
     </plurals>
-    <string name="runs_menu_detail">Cestovanie v čase</string>
+    <string name="runs_menu_detail">Minulé roky a cykly</string>
     <string name="runs_menu_viewing">Zobrazené: %1$s</string>
     <string name="runs_whole_bible_label">%1$s · celá Biblia</string>
     <plurals name="runs_days_finished">
-        <item quantity="one">deň · dokončené %1$s</item>
-        <item quantity="few">dni · dokončené %1$s</item>
-        <item quantity="many">dňa · dokončené %1$s</item>
-        <item quantity="other">dní · dokončené %1$s</item>
+        <item quantity="one">deň · dokončený %1$s</item>
+        <item quantity="few">dni · dokončený %1$s</item>
+        <item quantity="many">dňa · dokončený %1$s</item>
+        <item quantity="other">dní · dokončený %1$s</item>
     </plurals>
     <plurals name="runs_days_ended">
-        <item quantity="one">deň · ukončené %1$s</item>
-        <item quantity="few">dni · ukončené %1$s</item>
-        <item quantity="many">dňa · ukončené %1$s</item>
-        <item quantity="other">dní · ukončené %1$s</item>
+        <item quantity="one">deň · ukončený %1$s</item>
+        <item quantity="few">dni · ukončený %1$s</item>
+        <item quantity="many">dňa · ukončený %1$s</item>
+        <item quantity="other">dní · ukončený %1$s</item>
     </plurals>
     <plurals name="runs_days_listened">
         <item quantity="one">deň počúvania</item>
@@ -72,7 +72,7 @@
         <item quantity="many">dňa počúvania</item>
         <item quantity="other">dní počúvania</item>
     </plurals>
-    <string name="runs_picker_subtitle">Vyber čítanie alebo rok a uvidíš, čo bolo vtedy vypočuté. Pohľad späť nič nezmení.</string>
+    <string name="runs_picker_subtitle">Vyber cyklus alebo rok a uvidíš, čo bolo vtedy vypočuté. Pohľad späť nič nezmení.</string>
     <string name="runs_now">Teraz</string>
     <string name="runs_since">od %1$s</string>
     <plurals name="runs_year_short">
@@ -81,27 +81,27 @@
         <item quantity="many">%d kap.</item>
         <item quantity="other">%d kap.</item>
     </plurals>
-    <string name="runs_new_run">Archivovať toto čítanie a začať nové</string>
+    <string name="runs_new_run">Archivovať tento cyklus a začať nový</string>
     <string name="runs_edit">Upraviť %1$s</string>
-    <string name="runs_edit_title">Upraviť čítanie</string>
+    <string name="runs_edit_title">Upraviť cyklus</string>
     <string name="runs_save">Uložiť</string>
-    <string name="runs_new_title">Začať nové čítanie?</string>
+    <string name="runs_new_title">Začať nový cyklus?</string>
     <string name="runs_new_body">Počítadlo začne od %1$s. %2$s zostáva k dispozícii kedykoľvek v ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Počítadlo začne od %1$s.</string>
-    <string name="runs_colour_this">Farba tohto čítania</string>
+    <string name="runs_colour_this">Farba tohto cyklu</string>
     <string name="runs_viewing_title">Zobrazené: %1$s</string>
     <plurals name="runs_year_detail">
-        <item quantity="one">%d vypočutá kapitola · všetky čítania</item>
-        <item quantity="few">%d vypočuté kapitoly · všetky čítania</item>
-        <item quantity="many">%d vypočutej kapitoly · všetky čítania</item>
-        <item quantity="other">%d vypočutých kapitol · všetky čítania</item>
+        <item quantity="one">%d vypočutá kapitola · všetky cykly</item>
+        <item quantity="few">%d vypočuté kapitoly · všetky cykly</item>
+        <item quantity="many">%d vypočutej kapitoly · všetky cykly</item>
+        <item quantity="other">%d vypočutých kapitol · všetky cykly</item>
     </plurals>
-    <string name="runs_back_to_now">Späť do súčasnosti</string>
-    <string name="runs_run_year_title">Čítanie %1$s</string>
-    <string name="runs_delete">Odstrániť čítanie</string>
-    <string name="runs_delete_title">Odstrániť čítanie „%1$s“?</string>
-    <string name="runs_delete_body">Vypočuté kapitoly z tohto čítania zmiznú. História zostane.</string>
-    <string name="runs_delete_made_current">Pokračovať budete v čítaní „%1$s“.</string>
+    <string name="runs_back_to_now">Späť na dnešok</string>
+    <string name="runs_run_year_title">Cyklus %1$s</string>
+    <string name="runs_delete">Odstrániť cyklus</string>
+    <string name="runs_delete_title">Odstrániť cyklus „%1$s“?</string>
+    <string name="runs_delete_body">Vypočuté kapitoly z tohto cyklu zmiznú. História zostane.</string>
+    <string name="runs_delete_made_current">Pokračovať budeš v cykle „%1$s“.</string>
     <string name="runs_delete_confirm">Odstrániť</string>
-    <string name="runs_deleted">Čítanie „%1$s“ bolo odstránené</string>
+    <string name="runs_deleted">Cyklus „%1$s“ bol odstránený</string>
 </resources>

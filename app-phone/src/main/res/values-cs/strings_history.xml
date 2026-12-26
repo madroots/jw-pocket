@@ -14,11 +14,11 @@
     <string name="history_empty_body">Kapitoly Bible, videa a audio, které přehraješ, se tu zobrazí od nejnovějších. Zůstanou tu a klepnutím se vrátíš přesně tam, kde přehrávání skončilo.</string>
     <string name="history_search">Hledat v historii</string>
     <string name="history_nothing_found">Nic nenalezeno</string>
-    <string name="history_clear_message">Vše v historii se smaže. Místa pro pokračování, značky zhlédnutí a čtení Bible zůstanou.</string>
+    <string name="history_clear_message">Vše v historii se smaže. Místa pro pokračování, značky zhlédnutí a cykly čtení Bible zůstanou.</string>
     <string name="history_bible_subtitle">Jen kapitoly Bible</string>
     <string name="history_clear_bible">Vymazat kapitoly Bible</string>
     <string name="history_clear_bible_title">Vymazat kapitoly Bible?</string>
-    <string name="history_clear_bible_message">Kapitoly Bible zmizí z historie. Videa a audio v ní zůstanou, stejně jako místa pro pokračování a čtení Bible.</string>
+    <string name="history_clear_bible_message">Kapitoly Bible zmizí z historie. Videa a audio v ní zůstanou, stejně jako místa pro pokračování a cykly čtení Bible.</string>
     <string name="history_bible_empty_title">Zatím žádné kapitoly Bible</string>
     <string name="history_bible_empty_body">Kapitoly, které přehraješ, se tu zobrazí od nejnovějších. Klepnutím se vrátíš přesně tam, kde přehrávání skončilo.</string>
 </resources>

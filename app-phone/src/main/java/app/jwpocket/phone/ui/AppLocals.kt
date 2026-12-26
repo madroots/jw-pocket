@@ -22,9 +22,12 @@ import app.jwpocket.core.model.Video
 import app.jwpocket.media.MediaGraph
 import app.jwpocket.media.download.DownloadItem
 
-/** The shared graph, for screens and their ViewModels; [runView]: what the Bible grids show (current run, a past run or a year). */
+/**
+ * The shared graph, for screens and their ViewModels; [runView]: what the Bible grids show (current run, a past run or a year);
+ * [tour]: the guided tour of reading cycles (What's new › Show me).
+ */
 @Stable
-class Pocket(val core: CoreGraph, val media: MediaGraph, val runView: RunViewHolder = RunViewHolder())
+class Pocket(val core: CoreGraph, val media: MediaGraph, val runView: RunViewHolder = RunViewHolder(), val tour: RunsTour = RunsTour())
 
 val LocalPocket = staticCompositionLocalOf<Pocket> { error("Pocket graph not provided") }
 
@@ -76,7 +79,7 @@ sealed interface RunView {
 @Stable
 class RunViewHolder {
     var view: RunView by mutableStateOf(RunView.Current)
-    /** The Runs sheet was asked for from outside the Bible tab ("Show me" on the What's new card): the Bible screen shown opens it. */
+    /** The Reading cycles sheet was asked for from outside the ⋮ menu (the guided tour's last tap): the Bible screen shown opens it. */
     var runsRequested: Boolean by mutableStateOf(false)
 }
 

@@ -198,7 +198,7 @@ internal object RunSeed {
         }
     }
 
-    /** Named after the year of the oldest date; [fallback] ("My first run") when nothing has a date. */
+    /** Named after the year of the oldest date; [fallback] ("My first cycle") when nothing has a date. */
     fun name(marks: List<Mark>, zone: TimeZone, fallback: String): String =
         marks.mapNotNull { it.heardAt }.minOrNull()?.let { RunsState.yearOf(it, zone).toString() } ?: fallback
 

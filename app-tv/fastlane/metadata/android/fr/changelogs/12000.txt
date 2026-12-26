@@ -1,6 +1,6 @@
-- Onglet Bible : les lectures. Chaque parcours de la Bible est une lecture avec sa couleur ; commencez-en une autre à tout moment (⋮ › Lectures)
-- Voyage dans le temps : choisissez une lecture passée ou une année pour voir ce que vous aviez écouté
-- Renommez, recolorez ou supprimez une lecture
+- Onglet Bible : cycles de lecture (lire ou écouter toute la Bible), chacun avec sa couleur ; commencez-en un nouveau à tout moment, l'ancien reste (⋮ › Cycles de lecture)
+- Regard en arrière : revoyez un cycle passé ou une année
+- Renommez, recolorez ou supprimez vos cycles
 - Historique : tout ce que vous avez écouté, jour par jour (Bibliothèque) ; depuis l'onglet Bible, juste ses chapitres
 - Langues de la Bible les plus utilisées en tête
-- Une carte montre les nouveautés
+- Une carte avec visite guidée présente les nouveautés

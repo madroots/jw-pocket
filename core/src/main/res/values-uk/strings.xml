@@ -16,6 +16,6 @@
     <string name="update_download_failed">Не вдалося завантажити оновлення. Спробуйте ще раз.</string>
     <string name="update_from_fdroid">Оновлення надходять через F-Droid.</string>
 
-    <!-- Reading runs: the name of the first run, made from chapters heard before runs existed, when none has a date. -->
-    <string name="runs_first_run">Моє перше читання</string>
+    <!-- Reading cycles: the name of the first cycle, made from chapters heard before cycles existed, when none has a date. -->
+    <string name="runs_first_run">Мій перший цикл</string>
 </resources>

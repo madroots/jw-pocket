@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="runs_title">Letture</string>
+    <string name="runs_title">Cicli di lettura</string>
     <string name="runs_heard_label">%1$s · capitoli ascoltati</string>
     <string name="runs_whole_bible">tutta la Bibbia</string>
-    <string name="runs_earlier">Letture precedenti</string>
+    <string name="runs_earlier">Cicli precedenti</string>
     <string name="runs_by_year">Per anno</string>
     <plurals name="runs_year_description">
         <item quantity="one">%2$d, %1$d capitolo ascoltato</item>
         <item quantity="many">%2$d, %1$d di capitoli ascoltati</item>
         <item quantity="other">%2$d, %1$d capitoli ascoltati</item>
     </plurals>
-    <string name="runs_start_new">Inizia una nuova lettura</string>
+    <string name="runs_start_new">Inizia un nuovo ciclo</string>
     <string name="runs_name">Nome</string>
     <string name="runs_colour_used_by">%1$s, usato da «%2$s»</string>
     <string name="runs_start_named">Inizia «%1$s»</string>
-    <string name="runs_start_run">Inizia lettura</string>
-    <string name="runs_started">Lettura «%1$s» iniziata. «%2$s» resta in %3$s.</string>
-    <string name="runs_started_first">Lettura «%1$s» iniziata.</string>
+    <string name="runs_start_run">Inizia ciclo</string>
+    <string name="runs_started">Ciclo «%1$s» iniziato. «%2$s» resta in %3$s.</string>
+    <string name="runs_started_first">Ciclo «%1$s» iniziato.</string>
     <string name="runs_undo">Annulla</string>
     <string name="runs_back_to">Di nuovo su «%1$s»</string>
     <string name="runs_colour_yellow">giallo</string>
@@ -27,47 +27,47 @@
     <string name="runs_colour_purple">viola</string>
     <string name="runs_run_year">%1$s</string>
     <string name="runs_legend_heard_in">ascoltato: %1$s</string>
-    <string name="runs_heard_in">Ascoltato nella lettura «%1$s»</string>
-    <string name="runs_not_heard_in">Non ancora ascoltato nella lettura «%1$s»</string>
+    <string name="runs_heard_in">Ascoltato nel ciclo «%1$s»</string>
+    <string name="runs_not_heard_in">Non ancora ascoltato nel ciclo «%1$s»</string>
     <string name="runs_heard_section">Ascoltato</string>
     <string name="runs_by_hand">segnato a mano</string>
-    <string name="runs_not_heard_any">Non ancora ascoltato in nessuna lettura</string>
+    <string name="runs_not_heard_any">Non ancora ascoltato in nessun ciclo</string>
     <string name="runs_mark_heard_in">Segna come ascoltato in «%1$s»</string>
     <string name="runs_mark_not_heard_in">Segna come non ascoltato in «%1$s»</string>
     <string name="runs_marked_by_hand">%1$s segnato come ascoltato (senza data)</string>
     <string name="runs_unmarked">%1$s non ascoltato in «%2$s»</string>
     <string name="runs_chapter">Capitolo %1$d</string>
     <string name="runs_new_year">Anno nuovo</string>
-    <string name="runs_new_year_title">Iniziare la lettura «%1$s»?</string>
-    <string name="runs_offer_body">Il tuo contatore riparte da 0. «%1$s» resta in ⋮ › Letture.</string>
+    <string name="runs_new_year_title">Iniziare il ciclo «%1$s»?</string>
+    <string name="runs_offer_body">Il tuo contatore riparte da 0. «%1$s» resta in ⋮ › Cicli di lettura.</string>
     <string name="runs_not_now">Non ora</string>
     <string name="runs_dismiss">Ignora</string>
     <string name="runs_complete_label">Tutta la Bibbia ascoltata</string>
-    <string name="runs_complete_title">Lettura «%1$s» completata</string>
+    <string name="runs_complete_title">Ciclo «%1$s» completato</string>
     <plurals name="runs_complete_detail">
         <item quantity="one">%2$d capitoli in %1$d giorno · %3$s – %4$s</item>
         <item quantity="many">%2$d capitoli in %1$d di giorni · %3$s – %4$s</item>
         <item quantity="other">%2$d capitoli in %1$d giorni · %3$s – %4$s</item>
     </plurals>
-    <string name="runs_menu_detail">Viaggio nel tempo</string>
+    <string name="runs_menu_detail">Anni e cicli passati</string>
     <string name="runs_menu_viewing">Visualizzi %1$s</string>
     <string name="runs_whole_bible_label">%1$s · tutta la Bibbia</string>
     <plurals name="runs_days_finished">
-        <item quantity="one">giorno · completata il %1$s</item>
-        <item quantity="many">di giorni · completata il %1$s</item>
-        <item quantity="other">giorni · completata il %1$s</item>
+        <item quantity="one">giorno · completato il %1$s</item>
+        <item quantity="many">di giorni · completato il %1$s</item>
+        <item quantity="other">giorni · completato il %1$s</item>
     </plurals>
     <plurals name="runs_days_ended">
-        <item quantity="one">giorno · chiusa il %1$s</item>
-        <item quantity="many">di giorni · chiusa il %1$s</item>
-        <item quantity="other">giorni · chiusa il %1$s</item>
+        <item quantity="one">giorno · chiuso il %1$s</item>
+        <item quantity="many">di giorni · chiuso il %1$s</item>
+        <item quantity="other">giorni · chiuso il %1$s</item>
     </plurals>
     <plurals name="runs_days_listened">
         <item quantity="one">giorno di ascolto</item>
         <item quantity="many">di giorni di ascolto</item>
         <item quantity="other">giorni di ascolto</item>
     </plurals>
-    <string name="runs_picker_subtitle">Scegli una lettura o un anno per vedere cosa avevi ascoltato allora. Guardare indietro non cambia nulla.</string>
+    <string name="runs_picker_subtitle">Scegli un ciclo o un anno per vedere cosa avevi ascoltato allora. Guardare indietro non cambia nulla.</string>
     <string name="runs_now">Ora</string>
     <string name="runs_since">dal %1$s</string>
     <plurals name="runs_year_short">
@@ -75,26 +75,26 @@
         <item quantity="many">%d cap.</item>
         <item quantity="other">%d cap.</item>
     </plurals>
-    <string name="runs_new_run">Archivia questa lettura e iniziane una nuova</string>
+    <string name="runs_new_run">Archivia questo ciclo e iniziane uno nuovo</string>
     <string name="runs_edit">Modifica %1$s</string>
-    <string name="runs_edit_title">Modifica lettura</string>
+    <string name="runs_edit_title">Modifica ciclo</string>
     <string name="runs_save">Salva</string>
-    <string name="runs_new_title">Iniziare una nuova lettura?</string>
+    <string name="runs_new_title">Iniziare un nuovo ciclo?</string>
     <string name="runs_new_body">Il tuo contatore riparte da %1$s. %2$s resta disponibile in ⋮ › %3$s, quando vuoi.</string>
     <string name="runs_new_body_first">Il tuo contatore riparte da %1$s.</string>
-    <string name="runs_colour_this">Colore di questa lettura</string>
+    <string name="runs_colour_this">Colore di questo ciclo</string>
     <string name="runs_viewing_title">Vista: %1$s</string>
     <plurals name="runs_year_detail">
-        <item quantity="one">%d capitolo ascoltato · tutte le letture</item>
-        <item quantity="many">%d di capitoli ascoltati · tutte le letture</item>
-        <item quantity="other">%d capitoli ascoltati · tutte le letture</item>
+        <item quantity="one">%d capitolo ascoltato · tutti i cicli</item>
+        <item quantity="many">%d di capitoli ascoltati · tutti i cicli</item>
+        <item quantity="other">%d capitoli ascoltati · tutti i cicli</item>
     </plurals>
-    <string name="runs_back_to_now">Torna al presente</string>
-    <string name="runs_run_year_title">Lettura %1$s</string>
-    <string name="runs_delete">Elimina lettura</string>
-    <string name="runs_delete_title">Eliminare la lettura «%1$s»?</string>
-    <string name="runs_delete_body">I capitoli ascoltati vengono tolti da questa lettura. La cronologia viene conservata.</string>
-    <string name="runs_delete_made_current">Continuerai con la lettura «%1$s».</string>
+    <string name="runs_back_to_now">Torna a oggi</string>
+    <string name="runs_run_year_title">Ciclo %1$s</string>
+    <string name="runs_delete">Elimina ciclo</string>
+    <string name="runs_delete_title">Eliminare il ciclo «%1$s»?</string>
+    <string name="runs_delete_body">I capitoli ascoltati vengono tolti da questo ciclo. La cronologia viene conservata.</string>
+    <string name="runs_delete_made_current">Continuerai con il ciclo «%1$s».</string>
     <string name="runs_delete_confirm">Elimina</string>
-    <string name="runs_deleted">Lettura «%1$s» eliminata</string>
+    <string name="runs_deleted">Ciclo «%1$s» eliminato</string>
 </resources>

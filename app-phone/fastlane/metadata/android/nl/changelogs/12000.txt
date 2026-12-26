@@ -1,6 +1,6 @@
-- Bijbel-tab: rondes. Elke keer door de Bijbel is een ronde met een eigen kleur; begin wanneer je wilt een nieuwe, de oude blijft (⋮ › Rondes)
-- Tijdreizen: kies een eerdere ronde of een jaar en zie wat je toen had beluisterd
-- Rondes hernoemen, een andere kleur geven of verwijderen
+- Bijbel-tab: leescycli. Eén keer de hele Bijbel lezen of beluisteren is een leescyclus met eigen kleur; begin gerust een nieuwe, de oude blijft (⋮ › Leescycli)
+- Terugkijken: zie wat je in een vorige leescyclus of een jaar beluisterde
+- Leescycli hernoemen, herkleuren of verwijderen
 - Geschiedenis: alles wat je afspeelde, dag voor dag (Bibliotheek); vanuit de Bijbel-tab alleen de hoofdstukken
 - Je meestgebruikte Bijbeltalen staan bovenaan
-- Een korte kaart laat zien wat er nieuw is
+- Een korte kaart met rondleiding toont wat nieuw is

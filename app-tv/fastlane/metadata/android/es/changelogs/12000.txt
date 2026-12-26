@@ -1,6 +1,6 @@
-- Pestaña Biblia: lecturas. Cada recorrido por la Biblia es una lectura con su color; empieza otra cuando quieras, la anterior se conserva (⋮ › Lecturas)
-- Viaje en el tiempo: elige una lectura anterior o un año y mira lo que habías escuchado
-- Renombra, cambia de color o elimina lecturas
+- Pestaña Biblia: ciclos de lectura. Cada vez que lees o escuchas toda la Biblia es un ciclo con su color; empieza otro cuando quieras, el anterior se guarda (⋮ › Ciclos de lectura)
+- Mirar atrás: elige un ciclo o año pasado y mira lo que escuchaste
+- Renombra, cambia de color o elimina ciclos
 - Historial: todo lo reproducido, día a día (Biblioteca); desde la pestaña Biblia, solo sus capítulos
 - Tus idiomas de la Biblia más usados, primero
 - Tras actualizar, una tarjeta muestra las novedades

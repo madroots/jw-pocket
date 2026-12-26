@@ -14,7 +14,7 @@ import java.util.TimeZone
  * Version 2: reading runs. The tables are added, and the Bible chapters heard so far
  * become the first run, so nobody loses a chapter. The progress table is not touched.
  *
- * @param firstRunName the run's name when no heard chapter has a date ("My first run").
+ * @param firstRunName the run's name when no heard chapter has a date ("My first cycle").
  */
 internal class Migration1To2(
     private val firstRunName: () -> String,

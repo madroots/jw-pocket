@@ -14,11 +14,11 @@
     <string name="history_empty_body">Capítulos da Bíblia, vídeos e áudios que você reproduzir aparecem aqui, os mais recentes primeiro. Eles ficam, e um toque leva você de volta ao ponto exato.</string>
     <string name="history_search">Pesquisar no histórico</string>
     <string name="history_nothing_found">Nada encontrado</string>
-    <string name="history_clear_message">Todo o histórico é apagado. Pontos de retomada, marcas de assistido e leituras da Bíblia continuam.</string>
+    <string name="history_clear_message">Todo o histórico é apagado. Pontos de retomada, marcas de assistido e ciclos de leitura continuam.</string>
     <string name="history_bible_subtitle">Só capítulos da Bíblia</string>
     <string name="history_clear_bible">Limpar capítulos da Bíblia</string>
     <string name="history_clear_bible_title">Limpar capítulos da Bíblia?</string>
-    <string name="history_clear_bible_message">Os capítulos da Bíblia saem do histórico. Vídeos e áudios continuam nele, assim como os pontos de retomada e as leituras da Bíblia.</string>
+    <string name="history_clear_bible_message">Os capítulos da Bíblia saem do histórico. Vídeos e áudios continuam nele, assim como os pontos de retomada e os ciclos de leitura.</string>
     <string name="history_bible_empty_title">Ainda não há capítulos da Bíblia</string>
     <string name="history_bible_empty_body">Os capítulos que você reproduzir aparecem aqui, os mais recentes primeiro. Um toque leva você de volta ao ponto exato.</string>
 </resources>

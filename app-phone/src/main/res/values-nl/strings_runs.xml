@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="runs_title">Rondes</string>
+    <string name="runs_title">Leescycli</string>
     <string name="runs_heard_label">%1$s · hoofdstukken beluisterd</string>
     <string name="runs_whole_bible">hele Bijbel</string>
-    <string name="runs_earlier">Eerdere rondes</string>
+    <string name="runs_earlier">Eerdere leescycli</string>
     <string name="runs_by_year">Per jaar</string>
     <plurals name="runs_year_description">
         <item quantity="one">%2$d, %1$d hoofdstuk beluisterd</item>
         <item quantity="other">%2$d, %1$d hoofdstukken beluisterd</item>
     </plurals>
-    <string name="runs_start_new">Nieuwe ronde starten</string>
+    <string name="runs_start_new">Nieuwe leescyclus starten</string>
     <string name="runs_name">Naam</string>
     <string name="runs_colour_used_by">%1$s, gebruikt door %2$s</string>
     <string name="runs_start_named">%1$s starten</string>
-    <string name="runs_start_run">Ronde starten</string>
+    <string name="runs_start_run">Leescyclus starten</string>
     <string name="runs_started">%1$s gestart. %2$s blijft %3$s.</string>
     <string name="runs_started_first">%1$s gestart.</string>
     <string name="runs_undo">Ongedaan maken</string>
@@ -24,21 +24,21 @@
     <string name="runs_colour_pink">roze</string>
     <string name="runs_colour_orange">oranje</string>
     <string name="runs_colour_purple">paars</string>
-    <string name="runs_run_year">ronde %1$s</string>
+    <string name="runs_run_year">leescyclus %1$s</string>
     <string name="runs_legend_heard_in">beluisterd in %1$s</string>
     <string name="runs_heard_in">Beluisterd in %1$s</string>
     <string name="runs_not_heard_in">Nog niet beluisterd in %1$s</string>
     <string name="runs_heard_section">Beluisterd</string>
     <string name="runs_by_hand">met de hand gemarkeerd</string>
-    <string name="runs_not_heard_any">Nog in geen enkele ronde beluisterd</string>
+    <string name="runs_not_heard_any">Nog in geen enkele leescyclus beluisterd</string>
     <string name="runs_mark_heard_in">Markeren als beluisterd in %1$s</string>
     <string name="runs_mark_not_heard_in">Markeren als niet beluisterd in %1$s</string>
     <string name="runs_marked_by_hand">%1$s gemarkeerd als beluisterd (geen datum)</string>
     <string name="runs_unmarked">%1$s niet beluisterd in %2$s</string>
     <string name="runs_chapter">Hoofdstuk %1$d</string>
     <string name="runs_new_year">Nieuw jaar</string>
-    <string name="runs_new_year_title">Ronde %1$s starten?</string>
-    <string name="runs_offer_body">Je teller begint bij 0. %1$s blijft in ⋮ › Rondes.</string>
+    <string name="runs_new_year_title">Leescyclus %1$s starten?</string>
+    <string name="runs_offer_body">Je teller begint bij 0. %1$s blijft in ⋮ › Leescycli.</string>
     <string name="runs_not_now">Niet nu</string>
     <string name="runs_dismiss">Sluiten</string>
     <string name="runs_complete_label">Hele Bijbel beluisterd</string>
@@ -47,7 +47,7 @@
         <item quantity="one">%2$d hoofdstukken in %1$d dag · %3$s – %4$s</item>
         <item quantity="other">%2$d hoofdstukken in %1$d dagen · %3$s – %4$s</item>
     </plurals>
-    <string name="runs_menu_detail">Tijdreizen</string>
+    <string name="runs_menu_detail">Vorige jaren en cycli</string>
     <string name="runs_menu_viewing">Je bekijkt %1$s</string>
     <string name="runs_whole_bible_label">%1$s · hele Bijbel</string>
     <plurals name="runs_days_finished">
@@ -62,31 +62,31 @@
         <item quantity="one">dag geluisterd</item>
         <item quantity="other">dagen geluisterd</item>
     </plurals>
-    <string name="runs_picker_subtitle">Kies een ronde of een jaar om te zien wat je toen had beluisterd. Terugkijken verandert niets.</string>
+    <string name="runs_picker_subtitle">Kies een leescyclus of een jaar om te zien wat je toen had beluisterd. Terugkijken verandert niets.</string>
     <string name="runs_now">Nu</string>
     <string name="runs_since">sinds %1$s</string>
     <plurals name="runs_year_short">
         <item quantity="one">%d hfst.</item>
         <item quantity="other">%d hfst.</item>
     </plurals>
-    <string name="runs_new_run">Deze ronde archiveren en een nieuwe starten</string>
+    <string name="runs_new_run">Deze leescyclus archiveren en een nieuwe starten</string>
     <string name="runs_edit">%1$s bewerken</string>
-    <string name="runs_edit_title">Ronde bewerken</string>
+    <string name="runs_edit_title">Leescyclus bewerken</string>
     <string name="runs_save">Opslaan</string>
-    <string name="runs_new_title">Nieuwe ronde starten?</string>
+    <string name="runs_new_title">Nieuwe leescyclus starten?</string>
     <string name="runs_new_body">Je teller begint bij %1$s. %2$s blijft bewaard en staat altijd in ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Je teller begint bij %1$s.</string>
-    <string name="runs_colour_this">Kleur van deze ronde</string>
+    <string name="runs_colour_this">Kleur van deze leescyclus</string>
     <string name="runs_viewing_title">Bekijken: %1$s</string>
     <plurals name="runs_year_detail">
-        <item quantity="one">%d hoofdstuk beluisterd · alle rondes</item>
-        <item quantity="other">%d hoofdstukken beluisterd · alle rondes</item>
+        <item quantity="one">%d hoofdstuk beluisterd · alle leescycli</item>
+        <item quantity="other">%d hoofdstukken beluisterd · alle leescycli</item>
     </plurals>
-    <string name="runs_back_to_now">Terug naar nu</string>
-    <string name="runs_run_year_title">Ronde %1$s</string>
-    <string name="runs_delete">Ronde verwijderen</string>
+    <string name="runs_back_to_now">Terug naar vandaag</string>
+    <string name="runs_run_year_title">Leescyclus %1$s</string>
+    <string name="runs_delete">Leescyclus verwijderen</string>
     <string name="runs_delete_title">Wil je %1$s verwijderen?</string>
-    <string name="runs_delete_body">De beluisterde hoofdstukken worden uit deze ronde gehaald. De geschiedenis blijft bewaard.</string>
+    <string name="runs_delete_body">De beluisterde hoofdstukken worden uit deze leescyclus gehaald. De geschiedenis blijft bewaard.</string>
     <string name="runs_delete_made_current">Je gaat dan verder met %1$s.</string>
     <string name="runs_delete_confirm">Verwijderen</string>
     <string name="runs_deleted">Verwijderd: %1$s</string>

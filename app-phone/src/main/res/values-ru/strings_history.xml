@@ -14,11 +14,11 @@
     <string name="history_empty_body">Здесь появляются главы Библии, видео и аудио, которые вы воспроизводите, — сначала новые. Они сохраняются, а нажатие возвращает точно в то же место.</string>
     <string name="history_search">Поиск по истории</string>
     <string name="history_nothing_found">Ничего не найдено</string>
-    <string name="history_clear_message">Всё в истории будет удалено. Места продолжения, отметки о просмотре и чтения Библии сохранятся.</string>
+    <string name="history_clear_message">Всё в истории будет удалено. Места продолжения, отметки о просмотре и циклы чтения Библии сохранятся.</string>
     <string name="history_bible_subtitle">Только главы Библии</string>
     <string name="history_clear_bible">Очистить главы Библии</string>
     <string name="history_clear_bible_title">Очистить главы Библии?</string>
-    <string name="history_clear_bible_message">Главы Библии будут удалены из истории. Видео и аудио в ней останутся, как и места продолжения и чтения Библии.</string>
+    <string name="history_clear_bible_message">Главы Библии будут удалены из истории. Видео и аудио в ней останутся, как и места продолжения и циклы чтения Библии.</string>
     <string name="history_bible_empty_title">Глав Библии пока нет</string>
     <string name="history_bible_empty_body">Здесь появляются главы, которые вы воспроизводите, — сначала новые. Нажатие возвращает точно в то же место.</string>
 </resources>

@@ -14,11 +14,11 @@
     <string name="history_empty_body">Les chapitres de la Bible, vidéos et audios que vous écoutez apparaissent ici, du plus récent au plus ancien. Ils restent, et un appui vous ramène à l\'endroit exact.</string>
     <string name="history_search">Rechercher dans l\'historique</string>
     <string name="history_nothing_found">Aucun résultat</string>
-    <string name="history_clear_message">Tout l\'historique est effacé. Les points de reprise, les marques «\u00A0vu\u00A0» et les lectures de la Bible restent.</string>
+    <string name="history_clear_message">Tout l\'historique est effacé. Les points de reprise, les marques «\u00A0vu\u00A0» et les cycles de lecture restent.</string>
     <string name="history_bible_subtitle">Uniquement la Bible</string>
     <string name="history_clear_bible">Effacer les chapitres de la Bible</string>
     <string name="history_clear_bible_title">Effacer les chapitres de la Bible\u00A0?</string>
-    <string name="history_clear_bible_message">Les chapitres de la Bible quittent l\'historique. Les vidéos et audios y restent, tout comme les points de reprise et les lectures de la Bible.</string>
+    <string name="history_clear_bible_message">Les chapitres de la Bible quittent l\'historique. Les vidéos et audios y restent, tout comme les points de reprise et les cycles de lecture.</string>
     <string name="history_bible_empty_title">Aucun chapitre de la Bible pour l\'instant</string>
     <string name="history_bible_empty_body">Les chapitres que vous écoutez apparaissent ici, du plus récent au plus ancien. Un appui vous ramène à l\'endroit exact.</string>
 </resources>

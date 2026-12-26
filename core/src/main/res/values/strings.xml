@@ -19,6 +19,6 @@
     <string name="update_download_failed">Update download failed. Please try again.</string>
     <string name="update_from_fdroid">Updates come through F-Droid.</string>
 
-    <!-- Reading runs: the name of the first run, made from chapters heard before runs existed, when none has a date. -->
-    <string name="runs_first_run">My first run</string>
+    <!-- Reading cycles: the name of the first cycle, made from chapters heard before cycles existed, when none has a date. -->
+    <string name="runs_first_run">My first cycle</string>
 </resources>

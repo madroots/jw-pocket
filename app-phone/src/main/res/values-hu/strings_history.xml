@@ -14,11 +14,11 @@
     <string name="history_empty_body">Az általad lejátszott bibliai fejezetek, videók és hanganyagok itt jelennek meg, a legújabb elöl. Megmaradnak, és egy koppintással pontosan oda térsz vissza, ahol abbahagytad.</string>
     <string name="history_search">Keresés az előzményekben</string>
     <string name="history_nothing_found">Nincs találat</string>
-    <string name="history_clear_message">Az előzmények teljesen törlődnek. A folytatási pontok, a megnézett jelölések és a bibliaolvasások megmaradnak.</string>
+    <string name="history_clear_message">Az előzmények teljesen törlődnek. A folytatási pontok, a megnézett jelölések és az olvasási ciklusok megmaradnak.</string>
     <string name="history_bible_subtitle">Csak bibliai fejezetek</string>
     <string name="history_clear_bible">Bibliai fejezetek törlése</string>
     <string name="history_clear_bible_title">Törlöd a bibliai fejezeteket?</string>
-    <string name="history_clear_bible_message">A bibliai fejezetek kikerülnek az előzményekből. A videók és hanganyagok maradnak, ahogy a folytatási pontok és a bibliaolvasások is.</string>
+    <string name="history_clear_bible_message">A bibliai fejezetek kikerülnek az előzményekből. A videók és hanganyagok maradnak, ahogy a folytatási pontok és az olvasási ciklusok is.</string>
     <string name="history_bible_empty_title">Még nincs bibliai fejezet</string>
     <string name="history_bible_empty_body">Az általad lejátszott fejezetek itt jelennek meg, a legújabb elöl. Egy koppintással pontosan oda térsz vissza, ahol abbahagytad.</string>
 </resources>

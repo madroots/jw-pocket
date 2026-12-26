@@ -114,7 +114,7 @@ class DatabaseMigrationTest {
         val db = PocketDatabase.builder(ApplicationProvider.getApplicationContext(), name).build()
         try {
             val run = db.runs().current()!!
-            assertEquals("My first run", run.name) // no chapter has a date
+            assertEquals("My first cycle", run.name) // no chapter has a date
             assertEquals(listOf(RunChapterEntity(run.id, 43, 3, null, "E")), db.runs().chapters(run.id))
             assertEquals(1, db.progress().observeAll().first().size)
             assertEquals(1, db.favorites().observeAll().first().size)

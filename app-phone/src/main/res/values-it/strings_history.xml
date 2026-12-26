@@ -14,11 +14,11 @@
     <string name="history_empty_body">I capitoli della Bibbia, i video e gli audio che riproduci compaiono qui, dal più recente. Restano, e con un tocco torni al punto esatto.</string>
     <string name="history_search">Cerca nella cronologia</string>
     <string name="history_nothing_found">Nessun risultato</string>
-    <string name="history_clear_message">Tutta la cronologia viene cancellata. Punti di ripresa, segni di visto e letture della Bibbia restano.</string>
+    <string name="history_clear_message">Tutta la cronologia viene cancellata. Punti di ripresa, segni di visto e cicli di lettura restano.</string>
     <string name="history_bible_subtitle">Solo capitoli della Bibbia</string>
     <string name="history_clear_bible">Cancella capitoli della Bibbia</string>
     <string name="history_clear_bible_title">Cancellare i capitoli della Bibbia?</string>
-    <string name="history_clear_bible_message">I capitoli della Bibbia escono dalla cronologia. Video e audio restano, come i punti di ripresa e le letture della Bibbia.</string>
+    <string name="history_clear_bible_message">I capitoli della Bibbia escono dalla cronologia. Video e audio restano, come i punti di ripresa e i cicli di lettura.</string>
     <string name="history_bible_empty_title">Ancora nessun capitolo della Bibbia</string>
     <string name="history_bible_empty_body">I capitoli che riproduci compaiono qui, dal più recente. Con un tocco torni al punto esatto.</string>
 </resources>

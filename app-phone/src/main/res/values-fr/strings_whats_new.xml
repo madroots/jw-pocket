@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="whats_new_label">Nouveau</string>
-    <string name="whats_new_continue">Continuer</string>
-    <string name="whats_new_show_me">Me montrer</string>
-    <string name="whats_new_runs_title">Les lectures dans l\'onglet Bible</string>
-    <string name="whats_new_runs_line1">Une lecture regroupe tout ce que vous écoutez de la Bible sous une couleur.</string>
-    <string name="whats_new_runs_line2">Commencez quand vous voulez une nouvelle lecture d\'une autre couleur. L\'ancienne est conservée.</string>
-    <string name="whats_new_runs_line3">Revoyez à tout moment ce que vous avez écouté l\'an dernier ou lors de votre dernière lecture\u00A0: ⋮\u00A0›\u00A0Lectures.</string>
+    <string name="whats_new_show_me">Montrez-moi</string>
+    <string name="whats_new_explore_myself">Je découvrirai par moi-même</string>
+    <string name="whats_new_runs_title">Cycles de lecture dans l\'onglet Bible</string>
+    <string name="whats_new_runs_line1">Votre progression dans la lecture ou l\'écoute de toute la Bible s\'affiche dans une couleur.</string>
+    <string name="whats_new_runs_line2">Commencez à tout moment un nouveau cycle dans une nouvelle couleur. L\'ancien est conservé.</string>
+    <string name="whats_new_runs_line3">Revenez à tout moment à une année passée ou à un cycle précédent\u00A0: ⋮\u00A0›\u00A0Cycles\u00A0de\u00A0lecture.</string>
+    <string name="tour_skip">Passer</string>
+    <string name="tour_runs_menu">Touchez ici pour trouver vos cycles de lecture</string>
+    <string name="tour_runs_entry">Les voici. Touchez pour les ouvrir.</string>
+    <string name="tour_runs_sheet">Choisissez un cycle passé ou une année. Commencez un nouveau cycle en bas.</string>
+    <string name="tour_done">Compris</string>
 </resources>

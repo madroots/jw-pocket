@@ -22,13 +22,13 @@
     <string name="history_search">Search History</string>
     <string name="history_nothing_found">Nothing found</string>
     <!-- The "Clear history?" dialog. -->
-    <string name="history_clear_message">Everything in History goes. Resume points, watched marks and reading runs stay.</string>
+    <string name="history_clear_message">Everything in History goes. Resume points, watched marks and reading cycles stay.</string>
     <!-- History opened from the Bible tab's ⋮: the same screen with Bible chapters only. Under its title "History": -->
     <string name="history_bible_subtitle">Bible chapters only</string>
     <!-- Its ⋮ menu and dialog: only the Bible chapters are cleared. -->
     <string name="history_clear_bible">Clear Bible chapters</string>
     <string name="history_clear_bible_title">Clear Bible chapters?</string>
-    <string name="history_clear_bible_message">Bible chapters leave History. Videos and audio stay in it, and so do resume points and reading runs.</string>
+    <string name="history_clear_bible_message">Bible chapters leave History. Videos and audio stay in it, and so do resume points and reading cycles.</string>
     <!-- Nothing heard yet. -->
     <string name="history_bible_empty_title">No Bible chapters yet</string>
     <string name="history_bible_empty_body">Chapters you play show up here, newest first. A tap takes you back to the exact spot.</string>

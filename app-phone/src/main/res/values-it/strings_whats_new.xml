@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="whats_new_label">Novità</string>
-    <string name="whats_new_continue">Continua</string>
     <string name="whats_new_show_me">Mostrami</string>
-    <string name="whats_new_runs_title">Letture nella scheda Bibbia</string>
-    <string name="whats_new_runs_line1">Una lettura raccoglie tutto ciò che ascolti della Bibbia sotto un colore.</string>
-    <string name="whats_new_runs_line2">Inizia quando vuoi una nuova lettura con un altro colore. Quella vecchia resta.</string>
-    <string name="whats_new_runs_line3">Rivedi quando vuoi cosa hai ascoltato l\'anno scorso o nell\'ultima lettura: ⋮\u00A0›\u00A0Letture.</string>
+    <string name="whats_new_explore_myself">Esploro per conto mio</string>
+    <string name="whats_new_runs_title">Cicli di lettura nella scheda Bibbia</string>
+    <string name="whats_new_runs_line1">I tuoi progressi nel leggere o ascoltare tutta la Bibbia appaiono in un unico colore.</string>
+    <string name="whats_new_runs_line2">Inizia quando vuoi un nuovo ciclo con un nuovo colore. Quello vecchio viene salvato.</string>
+    <string name="whats_new_runs_line3">Torna quando vuoi a un anno passato o a un ciclo precedente: ⋮\u00A0›\u00A0Cicli\u00A0di\u00A0lettura.</string>
+    <string name="tour_skip">Salta</string>
+    <string name="tour_runs_menu">Tocca qui per trovare i tuoi cicli di lettura</string>
+    <string name="tour_runs_entry">Eccoli. Tocca per aprirli.</string>
+    <string name="tour_runs_sheet">Scegli un ciclo passato o un anno. In basso puoi iniziarne uno nuovo.</string>
+    <string name="tour_done">Ho capito</string>
 </resources>

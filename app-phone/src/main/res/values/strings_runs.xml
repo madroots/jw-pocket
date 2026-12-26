@@ -1,24 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Reading runs, on the Bible tab. A run is one time through the Bible (1189 chapters); each chapter counts
-         once per run, whatever language it was heard in. Runs have a name (often a year, "2026") and a colour.
-         Looking at a past run or a year ("time travel") shows what was heard back then. -->
+    <!-- Reading cycles, on the Bible tab (in code: "runs"). A reading cycle is one time through the whole Bible
+         (1189 chapters), read or listened to; each chapter counts once per cycle, whatever language it was heard in.
+         Cycles have a name (often a year, "2026") and a colour. Looking at a past cycle or a year shows what was
+         heard back then. Use your language's natural words for "reading cycle" (people mostly listen, but
+         "reading the Bible" covers both), and keep singular and plural consistent everywhere. -->
     <!-- The entry of the Bible tab's ⋮ menu and the title of its sheet. -->
-    <string name="runs_title">Runs</string>
-    <!-- Under "Runs" in the ⋮ menu. -->
-    <string name="runs_menu_detail">Time travel</string>
-    <!-- Right of "Runs" in the ⋮ menu while a past run or year is shown. %1$s = the run's name or the year. -->
+    <string name="runs_title">Reading cycles</string>
+    <!-- Under "Reading cycles" in the ⋮ menu: what you find there. Short (one line in a menu). -->
+    <string name="runs_menu_detail">Past years and cycles</string>
+    <!-- Right of "Reading cycles" in the ⋮ menu while a past cycle or year is shown. %1$s = the cycle's name or the year. -->
     <string name="runs_menu_viewing">Viewing %1$s</string>
-    <!-- The box on the Bible tab under the count "412 / 1189". %1$s = a run's name or a year. -->
+    <!-- The box on the Bible tab under the count "412 / 1189". %1$s = a cycle's name or a year. -->
     <string name="runs_heard_label">%1$s · chapters heard</string>
-    <!-- The same box for a run in which every chapter was heard. %1$s = the run's name. -->
+    <!-- The same box for a cycle in which every chapter was heard. %1$s = the cycle's name. -->
     <string name="runs_whole_bible_label">%1$s · whole Bible</string>
-    <!-- Second box while looking at a past run, under a number of days. %1$s = a date ("2 Nov"). -->
+    <!-- Second box while looking at a past cycle, under a number of days. %1$s = a date ("2 Nov"). -->
     <plurals name="runs_days_finished">
         <item quantity="one">day · finished %1$s</item>
         <item quantity="other">days · finished %1$s</item>
     </plurals>
-    <!-- The same for a run that ended before the whole Bible was heard (a new run was started). -->
+    <!-- The same for a cycle that ended before the whole Bible was heard (a new cycle was started). -->
     <plurals name="runs_days_ended">
         <item quantity="one">day · ended %1$s</item>
         <item quantity="other">days · ended %1$s</item>
@@ -30,13 +32,13 @@
     </plurals>
     <string name="runs_whole_bible">whole Bible</string>
 
-    <!-- The Runs sheet. -->
-    <string name="runs_picker_subtitle">Pick a run or a year to see what you had heard back then. Looking back changes nothing.</string>
-    <!-- The first entry: the current run, as it is today. -->
+    <!-- The Reading cycles sheet. -->
+    <string name="runs_picker_subtitle">Pick a cycle or a year to see what you had heard back then. Looking back changes nothing.</string>
+    <!-- The first entry: the current cycle, as it is today. -->
     <string name="runs_now">Now</string>
     <!-- Under "Now": "412 / 1189 · since 3 Nov 2025". -->
     <string name="runs_since">since %1$s</string>
-    <string name="runs_earlier">Earlier runs</string>
+    <string name="runs_earlier">Earlier cycles</string>
     <string name="runs_by_year">By year</string>
     <!-- Under a year: chapters heard that year, short ("353 ch."). -->
     <plurals name="runs_year_short">
@@ -48,35 +50,35 @@
         <item quantity="one">%2$d, %1$d chapter heard</item>
         <item quantity="other">%2$d, %1$d chapters heard</item>
     </plurals>
-    <!-- The Runs sheet's button: the current run is kept as it is (archived) and a new one starts at 0. -->
-    <string name="runs_new_run">Archive this run and start a new one</string>
-    <!-- The pencil on each run in the Runs sheet (screen readers: "Edit Run 2025"), and its dialog. -->
+    <!-- The sheet's button: the current cycle is kept as it is (archived) and a new one starts at 0. -->
+    <string name="runs_new_run">Archive this cycle and start a new one</string>
+    <!-- The pencil on each cycle in the sheet (screen readers: "Edit Cycle 2025"), and its dialog. -->
     <string name="runs_edit">Edit %1$s</string>
-    <string name="runs_edit_title">Edit run</string>
+    <string name="runs_edit_title">Edit cycle</string>
     <string name="runs_save">Save</string>
-    <string name="runs_start_new">Start a new run</string>
+    <string name="runs_start_new">Start a new cycle</string>
 
-    <!-- The New run dialog. -->
-    <string name="runs_new_title">Start a new run?</string>
-    <!-- %1$s = "0", %2$s = the run that ends now ("Run 2026", see runs_run_year_title), %3$s = "Runs" (runs_title). ⋮ is the menu button. -->
+    <!-- The New cycle dialog. -->
+    <string name="runs_new_title">Start a new cycle?</string>
+    <!-- %1$s = "0", %2$s = the cycle that ends now ("Cycle 2026", see runs_run_year_title), %3$s = "Reading cycles" (runs_title). ⋮ is the menu button. -->
     <string name="runs_new_body">Your counter starts at %1$s. %2$s is kept: open it any time from ⋮ › %3$s.</string>
-    <!-- The same before any chapter was heard (no run yet). %1$s = "0". -->
+    <!-- The same before any chapter was heard (no cycle yet). %1$s = "0". -->
     <string name="runs_new_body_first">Your counter starts at %1$s.</string>
     <string name="runs_name">Name</string>
-    <string name="runs_colour_this">Colour of this run</string>
-    <!-- Screen readers, a colour already used: "green, used by Run 1". -->
+    <string name="runs_colour_this">Colour of this cycle</string>
+    <!-- Screen readers, a colour already used: "green, used by Cycle 1". -->
     <string name="runs_colour_used_by">%1$s, used by %2$s</string>
     <!-- The card buttons: "Start 2027". -->
     <string name="runs_start_named">Start %1$s</string>
-    <string name="runs_start_run">Start run</string>
-    <!-- Snackbar after starting a run: "2027 started. 2026 stays blue." -->
+    <string name="runs_start_run">Start cycle</string>
+    <!-- Snackbar after starting a cycle: "2027 started. 2026 stays blue." -->
     <string name="runs_started">%1$s started. %2$s stays %3$s.</string>
     <string name="runs_started_first">%1$s started.</string>
     <string name="runs_undo">Undo</string>
     <!-- Snackbar after Undo: "Back to 2026". -->
     <string name="runs_back_to">Back to %1$s</string>
 
-    <!-- The six run colours (JW Library's highlight colours), as used inside sentences ("stay blue"). -->
+    <!-- The six cycle colours (JW Library's highlight colours), as used inside sentences ("stay blue"). -->
     <string name="runs_colour_yellow">yellow</string>
     <string name="runs_colour_green">green</string>
     <string name="runs_colour_blue">blue</string>
@@ -84,32 +86,32 @@
     <string name="runs_colour_orange">orange</string>
     <string name="runs_colour_purple">purple</string>
 
-    <!-- The bar at the top while looking at a past run or a year. %1$s = "Run 2025" (runs_run_year_title) or "2025". -->
+    <!-- The bar at the top while looking at a past cycle or a year. %1$s = "Cycle 2025" (runs_run_year_title) or "2025". -->
     <string name="runs_viewing_title">Viewing: %1$s</string>
     <!-- Under "Viewing: 2025". -->
     <plurals name="runs_year_detail">
-        <item quantity="one">%d chapter heard · every run</item>
-        <item quantity="other">%d chapters heard · every run</item>
+        <item quantity="one">%d chapter heard · every cycle</item>
+        <item quantity="other">%d chapters heard · every cycle</item>
     </plurals>
-    <!-- The bar's button: back to the current run. -->
-    <string name="runs_back_to_now">Back to now</string>
-    <!-- A run named after a year, inside a sentence: "Heard in run 2026". Runs with other names
-         ("Run 1", "My first run") are used as they are. If your language can't put this inside the sentences
+    <!-- The bar's button: back to the current cycle, as it is today. -->
+    <string name="runs_back_to_now">Back to today</string>
+    <!-- A cycle named after a year, inside a sentence: "Heard in cycle 2026". Cycles with other names
+         ("Cycle 1", "My first cycle") are used as they are. If your language can't put this inside the sentences
          below (cases), make it just "%1$s". -->
-    <string name="runs_run_year">run %1$s</string>
-    <!-- A run named after a year on its own (lists, the bar at the top): "Run 2025". -->
-    <string name="runs_run_year_title">Run %1$s</string>
+    <string name="runs_run_year">cycle %1$s</string>
+    <!-- A cycle named after a year on its own (lists, the bar at the top): "Cycle 2025". -->
+    <string name="runs_run_year_title">Cycle %1$s</string>
 
-    <!-- Legend under the chapter grid. %1$s = a run's name or a year. -->
+    <!-- Legend under the chapter grid. %1$s = a cycle's name or a year. -->
     <string name="runs_legend_heard_in">heard in %1$s</string>
 
-    <!-- A held chapter. %1$s = a run (see runs_run_year). -->
+    <!-- A held chapter. %1$s = a cycle (see runs_run_year). -->
     <string name="runs_heard_in">Heard in %1$s</string>
     <string name="runs_not_heard_in">Not heard yet in %1$s</string>
-    <!-- Section title: when and in which language the chapter was heard, run by run. -->
+    <!-- Section title: when and in which language the chapter was heard, cycle by cycle. -->
     <string name="runs_heard_section">Heard</string>
     <string name="runs_by_hand">marked by hand</string>
-    <string name="runs_not_heard_any">Not heard in any run yet</string>
+    <string name="runs_not_heard_any">Not heard in any cycle yet</string>
     <string name="runs_mark_heard_in">Mark as heard in %1$s</string>
     <string name="runs_mark_not_heard_in">Mark as not heard in %1$s</string>
     <!-- Snackbars. %1$s = "Genesis 3". -->
@@ -121,12 +123,12 @@
     <!-- Card on the Bible tab in January. -->
     <string name="runs_new_year">New year</string>
     <!-- %1$s = the new year, "2027". -->
-    <string name="runs_new_year_title">Start run %1$s?</string>
-    <!-- %1$s = the current run. ⋮ is the menu button, "Runs" its entry (runs_title). -->
-    <string name="runs_offer_body">Your counter starts at 0. %1$s stays in ⋮ › Runs.</string>
+    <string name="runs_new_year_title">Start cycle %1$s?</string>
+    <!-- %1$s = the current cycle. ⋮ is the menu button, "Reading cycles" its entry (runs_title). -->
+    <string name="runs_offer_body">Your counter starts at 0. %1$s stays in ⋮ › Reading cycles.</string>
     <string name="runs_not_now">Not now</string>
     <string name="runs_dismiss">Dismiss</string>
-    <!-- Card on the Bible tab when every chapter of the current run is heard. -->
+    <!-- Card on the Bible tab when every chapter of the current cycle is heard. -->
     <string name="runs_complete_label">Whole Bible heard</string>
     <string name="runs_complete_title">%1$s is complete</string>
     <!-- %1$d = days, %2$d = chapters, %3$s and %4$s = first and last date. -->
@@ -134,15 +136,15 @@
         <item quantity="one">%2$d chapters in %1$d day · %3$s – %4$s</item>
         <item quantity="other">%2$d chapters in %1$d days · %3$s – %4$s</item>
     </plurals>
-    <!-- Delete run, in the Edit run dialog (the only run can't be deleted), and its confirmation. -->
-    <string name="runs_delete">Delete run</string>
-    <!-- %1$s = the run inside a sentence (runs_run_year): "Delete run 2025?". -->
+    <!-- Delete cycle, in the Edit cycle dialog (the only cycle can't be deleted), and its confirmation. -->
+    <string name="runs_delete">Delete cycle</string>
+    <!-- %1$s = the cycle inside a sentence (runs_run_year): "Delete cycle 2025?". -->
     <string name="runs_delete_title">Delete %1$s?</string>
     <!-- "History" is the list of what was played (⋮ › History); it doesn't change. -->
-    <string name="runs_delete_body">Its heard chapters are removed from this run. History is kept.</string>
-    <!-- Added when the current run is deleted. %1$s = the run before it, inside a sentence (runs_run_year): "You'll continue with run 2025." -->
+    <string name="runs_delete_body">Its heard chapters are removed from this cycle. History is kept.</string>
+    <!-- Added when the current cycle is deleted. %1$s = the cycle before it, inside a sentence (runs_run_year): "You'll continue with cycle 2025." -->
     <string name="runs_delete_made_current">You\'ll continue with %1$s.</string>
     <string name="runs_delete_confirm">Delete</string>
-    <!-- Snackbar with Undo. %1$s = the run inside a sentence (runs_run_year): "Deleted run 2025". -->
+    <!-- Snackbar with Undo. %1$s = the cycle inside a sentence (runs_run_year): "Deleted cycle 2025". -->
     <string name="runs_deleted">Deleted %1$s</string>
 </resources>

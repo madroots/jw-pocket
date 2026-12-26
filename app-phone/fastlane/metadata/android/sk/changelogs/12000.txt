@@ -1,6 +1,6 @@
-- Karta Biblia: čítania. Každé prečítanie celej Biblie je čítanie s vlastnou farbou; nové môžete začať kedykoľvek, staré zostane (⋮ › Čítania)
-- Cestovanie v čase: vyberte skoršie čítanie alebo rok a uvidíte, čo ste vtedy vypočuli
-- Čítania môžete premenovať, prefarbiť alebo odstrániť
+- Karta Biblia: cykly čítania. Každé prečítanie alebo vypočutie celej Biblie je cyklus s vlastnou farbou; nový môžete začať kedykoľvek, starý sa uloží (⋮ › Cykly čítania)
+- Pohľad späť: vyberte minulý cyklus alebo rok a uvidíte, čo ste vtedy vypočuli
+- Cykly môžete premenovať, prefarbiť alebo odstrániť
 - História: všetko, čo ste prehrávali, deň po dni (Knižnica); z karty Biblia len kapitoly Biblie
 - Najpoužívanejšie jazyky Biblie sú hore
 - Po aktualizácii krátka karta ukáže, čo je nové

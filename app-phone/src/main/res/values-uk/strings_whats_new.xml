@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="whats_new_label">Нове</string>
-    <string name="whats_new_continue">Продовжити</string>
     <string name="whats_new_show_me">Показати</string>
-    <string name="whats_new_runs_title">Читання на вкладці «Біблія»</string>
-    <string name="whats_new_runs_line1">Читання збирає все, що ви слухаєте з Біблії, під одним кольором.</string>
-    <string name="whats_new_runs_line2">Почніть нове читання іншого кольору, коли захочете. Попереднє збережеться.</string>
-    <string name="whats_new_runs_line3">Будь-коли погляньте, що ви слухали торік або в минулому читанні: ⋮\u00A0›\u00A0Читання.</string>
+    <string name="whats_new_explore_myself">Розберуся самостійно</string>
+    <string name="whats_new_runs_title">Цикли читання на вкладці «Біблія»</string>
+    <string name="whats_new_runs_line1">Ваш прогрес у читанні чи слуханні всієї Біблії позначено одним кольором.</string>
+    <string name="whats_new_runs_line2">Почніть новий цикл іншого кольору, коли захочете. Попередній збережеться.</string>
+    <string name="whats_new_runs_line3">Будь-коли можна повернутися до минулого року чи попереднього циклу: ⋮\u00A0›\u00A0Цикли\u00A0читання.</string>
+    <string name="tour_skip">Пропустити</string>
+    <string name="tour_runs_menu">Натисніть тут, щоб знайти свої цикли читання</string>
+    <string name="tour_runs_entry">Ось вони. Натисніть, щоб відкрити.</string>
+    <string name="tour_runs_sheet">Виберіть минулий цикл або рік, щоб озирнутися назад. Новий цикл — унизу.</string>
+    <string name="tour_done">Зрозуміло</string>
 </resources>

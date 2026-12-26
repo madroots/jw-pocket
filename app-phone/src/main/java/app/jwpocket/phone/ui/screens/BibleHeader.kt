@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -64,11 +65,12 @@ import app.jwpocket.core.model.Language
 import app.jwpocket.phone.R
 import app.jwpocket.phone.ui.LocalPocket
 import app.jwpocket.phone.ui.LocalSnackbar
+import app.jwpocket.phone.ui.TourStep
 import app.jwpocket.phone.ui.theme.Pocket
 
 /**
  * The right side of every Bible screen's top bar: the Bible language chip ("SK") right
- * next to ⋮, whose menu has Runs (time travel) and History.
+ * next to ⋮, whose menu has Reading cycles (past cycles and years) and History.
  */
 @Composable
 internal fun BibleActions(onOpenRuns: () -> Unit, onOpenHistory: () -> Unit) {
@@ -111,24 +113,39 @@ private fun LanguageChip(onClick: () -> Unit) {
     }
 }
 
-/** ⋮: Runs first (with the run shown now: its colour and name), then History. */
+/**
+ * ⋮: Reading cycles first (with the cycle shown now: its colour and name), then History. The guided tour
+ * (What's new › Show me) lights the button and the entry, and holds the menu open on its second step.
+ */
 @Composable
 private fun BibleMenu(onOpenRuns: () -> Unit, onOpenHistory: () -> Unit) {
     val pocket = LocalPocket.current
+    val tour = pocket.tour
     val runs by pocket.core.runs.state.collectAsState()
     val lens = rememberGridLens(runs, pocket.runView.view)
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.common_more)) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Pocket.SurfaceHigh) {
-            val hint = when {
+        IconButton(onClick = { open = true }, modifier = Modifier.onGloballyPositioned { tour.menuButton = it }) {
+            Icon(Icons.Rounded.MoreVert, stringResource(R.string.common_more))
+        }
+        DropdownMenu(
+            expanded = open || tour.step == TourStep.Entry,
+            // On the tour's step the tour's own window takes the taps (and Back skips the tour).
+            onDismissRequest = { if (tour.step != TourStep.Entry) open = false },
+            containerColor = Pocket.SurfaceHigh,
+        ) {
+            // Looking back: "Viewing 2025" in its colour takes the line under the title (beside it, long titles wrap).
+            val viewing = when {
                 lens.run != null -> stringResource(R.string.runs_menu_viewing, lens.run.name)
                 lens.year != null -> stringResource(R.string.runs_menu_viewing, "${lens.year}")
-                else -> runs.current?.name
+                else -> null
             }
+            val hint = if (viewing == null) runs.current?.name else null
             MenuEntry(
-                Icons.Rounded.Flag, runInk(lens.color), stringResource(R.string.runs_title), stringResource(R.string.runs_menu_detail),
-                hint = hint, hintColor = if (lens.isCurrent) Pocket.TextSecondary else runInk(lens.color), dot = lens.color.takeIf { hint != null },
+                Icons.Rounded.Flag, runInk(lens.color), stringResource(R.string.runs_title), viewing ?: stringResource(R.string.runs_menu_detail),
+                detailColor = if (viewing != null) runInk(lens.color) else Pocket.TextSecondary,
+                hint = hint, dot = lens.color.takeIf { hint != null },
+                modifier = Modifier.onGloballyPositioned { tour.menuEntry = it },
             ) { open = false; onOpenRuns() }
             MenuEntry(Icons.Rounded.History, Pocket.TextSecondary, stringResource(R.string.library_history), stringResource(R.string.history_menu_detail)) {
                 open = false; onOpenHistory()
@@ -143,16 +160,18 @@ private fun MenuEntry(
     iconTint: Color,
     title: String,
     detail: String,
+    detailColor: Color = Pocket.TextSecondary,
     hint: String? = null,
     hintColor: Color = Pocket.TextSecondary,
     dot: Color? = null,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
         text = {
             Column {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = Pocket.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = detailColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
         leadingIcon = { Icon(icon, null, tint = iconTint) },
@@ -166,7 +185,7 @@ private fun MenuEntry(
             }
         }) else null,
         onClick = onClick,
-        modifier = Modifier.heightIn(min = 56.dp),
+        modifier = modifier.heightIn(min = 56.dp),
     )
 }
 

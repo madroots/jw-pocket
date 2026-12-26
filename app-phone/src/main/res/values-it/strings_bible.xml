@@ -61,6 +61,6 @@
     <string name="bible_mark_not_heard">Segna come non ascoltato</string>
     <string name="bible_download_chapter">Scarica · %1$s</string>
     <string name="bible_remove_download">Rimuovi download</string>
-    <!-- No longer used on Android (the Bible tab shows reading runs); iOS still reads it through ios/tools/convert_strings.py. -->
+    <!-- No longer used on Android (the Bible tab shows reading cycles); iOS still reads it through ios/tools/convert_strings.py. -->
     <string name="bible_status_heard" tools:ignore="UnusedResources">Ascoltato</string>
 </resources>

@@ -57,14 +57,14 @@ import app.jwpocket.phone.ui.theme.Pocket
 
 /** What "Show me" on a What's new card opens. */
 internal enum class FeatureAction {
-    /** The Bible tab with its Runs sheet open. */
+    /** The Bible tab, with the guided tour to its Reading cycles ([RunsTour]). */
     BibleRuns,
 }
 
 /**
  * A feature greeted once with a What's new card: its [key] (saved once seen, so never reuse one; no commas),
  * a picture ([art]), a [title], two or three short [lines], and what "Show me" opens
- * ([action]; null = only Continue).
+ * ([action]; null = only Got it).
  */
 @Immutable
 internal class FeatureNews(
@@ -82,7 +82,8 @@ internal class FeatureNews(
  */
 internal val FEATURE_NEWS = listOf(
     FeatureNews(
-        key = "runs",
+        // Not "runs": the test builds before the rename showed that card, and this one (with the tour) must show again.
+        key = "reading_cycles",
         art = { RunsArt() },
         title = R.string.whats_new_runs_title,
         lines = listOf(R.string.whats_new_runs_line1, R.string.whats_new_runs_line2, R.string.whats_new_runs_line3),
@@ -92,7 +93,7 @@ internal val FEATURE_NEWS = listOf(
 
 /**
  * The first What's new card not seen yet, once [enabled] (the launch animation is over and no other
- * window asks first). Continue, Back or Show me puts it away for good. A fresh install has nothing
+ * window asks first). Show me, "I'll explore it myself" or Back puts it away for good. A fresh install has nothing
  * new: every card counts as seen from its first start.
  */
 @Composable
@@ -117,10 +118,10 @@ internal fun WhatsNew(enabled: Boolean, onAction: (FeatureAction) -> Unit) {
     )
 }
 
-/** One card: the picture, "New", the title, its lines, Continue (and Show me). */
+/** One card: the picture, "New", the title, its lines; Show me (big) and "I'll explore it myself", or just Got it. */
 @Composable
 private fun WhatsNewCard(news: FeatureNews, onContinue: () -> Unit, onAction: (FeatureAction) -> Unit) {
-    // Back closes it like Continue.
+    // Back closes it like "I'll explore it myself".
     Dialog(onDismissRequest = onContinue, properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false)) {
         Column(
             Modifier.padding(24.dp).widthIn(max = 420.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Pocket.SurfaceHigh)
@@ -150,15 +151,16 @@ private fun WhatsNewCard(news: FeatureNews, onContinue: () -> Unit, onAction: (F
                 }
             }
             Spacer(Modifier.height(24.dp))
+            val action = news.action
             Button(
-                onClick = onContinue,
+                onClick = { if (action != null) onAction(action) else onContinue() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Pocket.Accent, contentColor = Pocket.OnAccent),
                 shape = RoundedCornerShape(14.dp),
-            ) { Text(stringResource(R.string.whats_new_continue), textAlign = TextAlign.Center) }
-            news.action?.let { action ->
-                TextButton(onClick = { onAction(action) }, modifier = Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.whats_new_show_me), color = Pocket.Accent, textAlign = TextAlign.Center)
+            ) { Text(stringResource(if (action != null) R.string.whats_new_show_me else R.string.tour_done), textAlign = TextAlign.Center) }
+            if (action != null) {
+                TextButton(onClick = onContinue, modifier = Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.whats_new_explore_myself), color = Pocket.Accent, textAlign = TextAlign.Center)
                 }
             }
         }

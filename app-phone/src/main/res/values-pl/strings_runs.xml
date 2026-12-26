@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="runs_title">Czytania</string>
+    <string name="runs_title">Cykle czytania</string>
     <string name="runs_heard_label">%1$s · wysłuchanych rozdziałów</string>
     <string name="runs_whole_bible">cała Biblia</string>
-    <string name="runs_earlier">Wcześniejsze czytania</string>
+    <string name="runs_earlier">Wcześniejsze cykle</string>
     <string name="runs_by_year">Według lat</string>
     <plurals name="runs_year_description">
         <item quantity="one">%2$d, %1$d wysłuchany rozdział</item>
@@ -11,15 +11,15 @@
         <item quantity="many">%2$d, %1$d wysłuchanych rozdziałów</item>
         <item quantity="other">%2$d, %1$d wysłuchanego rozdziału</item>
     </plurals>
-    <string name="runs_start_new">Zacznij nowe czytanie</string>
+    <string name="runs_start_new">Zacznij nowy cykl</string>
     <string name="runs_name">Nazwa</string>
     <string name="runs_colour_used_by">%1$s, używa go „%2$s”</string>
     <string name="runs_start_named">Zacznij „%1$s”</string>
-    <string name="runs_start_run">Zacznij czytanie</string>
-    <string name="runs_started">Rozpoczęto czytanie „%1$s”. Czytanie „%2$s” zachowuje kolor: %3$s.</string>
-    <string name="runs_started_first">Rozpoczęto czytanie „%1$s”.</string>
+    <string name="runs_start_run">Zacznij cykl</string>
+    <string name="runs_started">Rozpoczęto cykl „%1$s”. Cykl „%2$s” zachowuje kolor: %3$s.</string>
+    <string name="runs_started_first">Rozpoczęto cykl „%1$s”.</string>
     <string name="runs_undo">Cofnij</string>
-    <string name="runs_back_to">Powrót do czytania „%1$s”</string>
+    <string name="runs_back_to">Powrót do cyklu „%1$s”</string>
     <string name="runs_colour_yellow">żółty</string>
     <string name="runs_colour_green">zielony</string>
     <string name="runs_colour_blue">niebieski</string>
@@ -28,43 +28,43 @@
     <string name="runs_colour_purple">fioletowy</string>
     <string name="runs_run_year">%1$s</string>
     <string name="runs_legend_heard_in">wysłuchane: %1$s</string>
-    <string name="runs_heard_in">Wysłuchane w czytaniu „%1$s”</string>
-    <string name="runs_not_heard_in">Jeszcze niewysłuchane w czytaniu „%1$s”</string>
+    <string name="runs_heard_in">Wysłuchane w cyklu „%1$s”</string>
+    <string name="runs_not_heard_in">Jeszcze niewysłuchane w cyklu „%1$s”</string>
     <string name="runs_heard_section">Wysłuchane</string>
     <string name="runs_by_hand">oznaczone ręcznie</string>
-    <string name="runs_not_heard_any">Jeszcze niewysłuchane w żadnym czytaniu</string>
-    <string name="runs_mark_heard_in">Oznacz jako wysłuchane w czytaniu „%1$s”</string>
-    <string name="runs_mark_not_heard_in">Oznacz jako niewysłuchane w czytaniu „%1$s”</string>
+    <string name="runs_not_heard_any">Jeszcze niewysłuchane w żadnym cyklu</string>
+    <string name="runs_mark_heard_in">Oznacz jako wysłuchane w cyklu „%1$s”</string>
+    <string name="runs_mark_not_heard_in">Oznacz jako niewysłuchane w cyklu „%1$s”</string>
     <string name="runs_marked_by_hand">%1$s: oznaczono jako wysłuchane (bez daty)</string>
-    <string name="runs_unmarked">%1$s: niewysłuchane w czytaniu „%2$s”</string>
+    <string name="runs_unmarked">%1$s: niewysłuchane w cyklu „%2$s”</string>
     <string name="runs_chapter">Rozdział %1$d</string>
     <string name="runs_new_year">Nowy rok</string>
-    <string name="runs_new_year_title">Zacząć czytanie „%1$s”?</string>
-    <string name="runs_offer_body">Licznik zacznie od 0. Czytanie „%1$s” zostanie w ⋮ › Czytania.</string>
+    <string name="runs_new_year_title">Zacząć cykl „%1$s”?</string>
+    <string name="runs_offer_body">Licznik zacznie od 0. Cykl „%1$s” zostanie w ⋮ › Cykle czytania.</string>
     <string name="runs_not_now">Nie teraz</string>
     <string name="runs_dismiss">Zamknij</string>
     <string name="runs_complete_label">Cała Biblia wysłuchana</string>
-    <string name="runs_complete_title">Czytanie „%1$s” ukończone</string>
+    <string name="runs_complete_title">Cykl „%1$s” ukończony</string>
     <plurals name="runs_complete_detail">
         <item quantity="one">%2$d rozdziałów w %1$d dzień · %3$s – %4$s</item>
         <item quantity="few">%2$d rozdziałów w %1$d dni · %3$s – %4$s</item>
         <item quantity="many">%2$d rozdziałów w %1$d dni · %3$s – %4$s</item>
         <item quantity="other">%2$d rozdziałów w %1$d dnia · %3$s – %4$s</item>
     </plurals>
-    <string name="runs_menu_detail">Podróż w czasie</string>
+    <string name="runs_menu_detail">Minione lata i cykle</string>
     <string name="runs_menu_viewing">Widok: %1$s</string>
     <string name="runs_whole_bible_label">%1$s · cała Biblia</string>
     <plurals name="runs_days_finished">
-        <item quantity="one">dzień · ukończone %1$s</item>
-        <item quantity="few">dni · ukończone %1$s</item>
-        <item quantity="many">dni · ukończone %1$s</item>
-        <item quantity="other">dnia · ukończone %1$s</item>
+        <item quantity="one">dzień · ukończony %1$s</item>
+        <item quantity="few">dni · ukończony %1$s</item>
+        <item quantity="many">dni · ukończony %1$s</item>
+        <item quantity="other">dnia · ukończony %1$s</item>
     </plurals>
     <plurals name="runs_days_ended">
-        <item quantity="one">dzień · zakończone %1$s</item>
-        <item quantity="few">dni · zakończone %1$s</item>
-        <item quantity="many">dni · zakończone %1$s</item>
-        <item quantity="other">dnia · zakończone %1$s</item>
+        <item quantity="one">dzień · zakończony %1$s</item>
+        <item quantity="few">dni · zakończony %1$s</item>
+        <item quantity="many">dni · zakończony %1$s</item>
+        <item quantity="other">dnia · zakończony %1$s</item>
     </plurals>
     <plurals name="runs_days_listened">
         <item quantity="one">dzień słuchania</item>
@@ -72,7 +72,7 @@
         <item quantity="many">dni słuchania</item>
         <item quantity="other">dnia słuchania</item>
     </plurals>
-    <string name="runs_picker_subtitle">Wybierz czytanie lub rok, by zobaczyć, co było wtedy wysłuchane. Spojrzenie wstecz niczego nie zmienia.</string>
+    <string name="runs_picker_subtitle">Wybierz cykl lub rok, by zobaczyć, co było wtedy wysłuchane. Spojrzenie wstecz niczego nie zmienia.</string>
     <string name="runs_now">Teraz</string>
     <string name="runs_since">od %1$s</string>
     <plurals name="runs_year_short">
@@ -81,27 +81,27 @@
         <item quantity="many">%d rozdz.</item>
         <item quantity="other">%d rozdz.</item>
     </plurals>
-    <string name="runs_new_run">Zarchiwizuj to czytanie i zacznij nowe</string>
+    <string name="runs_new_run">Zarchiwizuj ten cykl i zacznij nowy</string>
     <string name="runs_edit">Edytuj %1$s</string>
-    <string name="runs_edit_title">Edytuj czytanie</string>
+    <string name="runs_edit_title">Edytuj cykl</string>
     <string name="runs_save">Zapisz</string>
-    <string name="runs_new_title">Zacząć nowe czytanie?</string>
+    <string name="runs_new_title">Zacząć nowy cykl?</string>
     <string name="runs_new_body">Licznik zacznie od %1$s. %2$s znajdziesz w każdej chwili w ⋮ › %3$s.</string>
     <string name="runs_new_body_first">Licznik zacznie od %1$s.</string>
-    <string name="runs_colour_this">Kolor tego czytania</string>
+    <string name="runs_colour_this">Kolor tego cyklu</string>
     <string name="runs_viewing_title">Widok: %1$s</string>
     <plurals name="runs_year_detail">
-        <item quantity="one">%d wysłuchany rozdział · wszystkie czytania</item>
-        <item quantity="few">%d wysłuchane rozdziały · wszystkie czytania</item>
-        <item quantity="many">%d wysłuchanych rozdziałów · wszystkie czytania</item>
-        <item quantity="other">%d wysłuchanego rozdziału · wszystkie czytania</item>
+        <item quantity="one">%d wysłuchany rozdział · wszystkie cykle</item>
+        <item quantity="few">%d wysłuchane rozdziały · wszystkie cykle</item>
+        <item quantity="many">%d wysłuchanych rozdziałów · wszystkie cykle</item>
+        <item quantity="other">%d wysłuchanego rozdziału · wszystkie cykle</item>
     </plurals>
-    <string name="runs_back_to_now">Wróć do teraz</string>
-    <string name="runs_run_year_title">Czytanie %1$s</string>
-    <string name="runs_delete">Usuń czytanie</string>
-    <string name="runs_delete_title">Usunąć czytanie „%1$s”?</string>
-    <string name="runs_delete_body">Wysłuchane rozdziały znikną z tego czytania. Historia zostanie zachowana.</string>
-    <string name="runs_delete_made_current">Będziesz kontynuować czytanie „%1$s”.</string>
+    <string name="runs_back_to_now">Wróć do dzisiaj</string>
+    <string name="runs_run_year_title">Cykl %1$s</string>
+    <string name="runs_delete">Usuń cykl</string>
+    <string name="runs_delete_title">Usunąć cykl „%1$s”?</string>
+    <string name="runs_delete_body">Wysłuchane rozdziały znikną z tego cyklu. Historia zostanie zachowana.</string>
+    <string name="runs_delete_made_current">Będziesz kontynuować cykl „%1$s”.</string>
     <string name="runs_delete_confirm">Usuń</string>
-    <string name="runs_deleted">Usunięto czytanie „%1$s”</string>
+    <string name="runs_deleted">Usunięto cykl „%1$s”</string>
 </resources>

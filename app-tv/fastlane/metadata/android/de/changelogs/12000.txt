@@ -1,6 +1,6 @@
-- Bibel-Tab: Durchgänge. Jeder Weg durch die Bibel ist ein Durchgang mit eigener Farbe; starte jederzeit einen neuen, der alte bleibt (⋮ › Durchgänge)
-- Zeitreise: Wähle einen früheren Durchgang oder ein Jahr und sieh, was du damals gehört hattest
-- Durchgänge umbenennen, umfärben oder löschen
+- Bibel-Tab: Lesezyklen. Jeder Lesezyklus ist einmal die ganze Bibel, gelesen oder gehört, in eigener Farbe; jederzeit neu starten, der alte bleibt (⋮ › Lesezyklen)
+- Rückblick: früheren Lesezyklus oder ein Jahr wählen und sehen, was du damals gehört hattest
+- Lesezyklen umbenennen, umfärben oder löschen
 - Verlauf: alles Abgespielte, Tag für Tag (Mediathek); im Bibel-Tab nur die Bibelkapitel
 - Deine meistgenutzten Bibelsprachen stehen oben
-- Nach einem Update zeigt eine Karte, was neu ist
+- Eine kurze Karte mit kleiner Tour zeigt, was neu ist

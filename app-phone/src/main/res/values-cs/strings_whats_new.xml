@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="whats_new_label">Novinka</string>
-    <string name="whats_new_continue">Pokračovat</string>
-    <string name="whats_new_show_me">Ukázat</string>
-    <string name="whats_new_runs_title">Čtení na kartě Bible</string>
-    <string name="whats_new_runs_line1">Čtení shromáždí vše, co z Bible posloucháš, pod jednou barvou.</string>
-    <string name="whats_new_runs_line2">Kdykoli můžeš začít nové čtení v jiné barvě. To staré zůstane.</string>
-    <string name="whats_new_runs_line3">Kdykoli se vrať k loňskému roku nebo k minulému čtení: ⋮\u00A0›\u00A0Čtení.</string>
+    <string name="whats_new_show_me">Ukaž mi to</string>
+    <string name="whats_new_explore_myself">Prozkoumám to po svém</string>
+    <string name="whats_new_runs_title">Cykly čtení na kartě Bible</string>
+    <string name="whats_new_runs_line1">Tvůj pokrok ve čtení nebo poslechu celé Bible se zobrazuje jednou barvou.</string>
+    <string name="whats_new_runs_line2">Nový cyklus můžeš kdykoli začít v nové barvě. Ten starý se uloží.</string>
+    <string name="whats_new_runs_line3">Kdykoli se můžeš vrátit k minulému roku nebo předchozímu cyklu: ⋮\u00A0›\u00A0Cykly\u00A0čtení.</string>
+    <string name="tour_skip">Přeskočit</string>
+    <string name="tour_runs_menu">Klepni sem a najdeš své cykly čtení</string>
+    <string name="tour_runs_entry">Tady jsou. Klepnutím je otevřeš.</string>
+    <string name="tour_runs_sheet">Vyber minulý cyklus nebo rok a podívej se zpět. Nový cyklus začneš dole.</string>
+    <string name="tour_done">Rozumím</string>
 </resources>

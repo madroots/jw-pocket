@@ -14,11 +14,11 @@
     <string name="history_empty_body">Rozdziały Biblii, filmy i audio, które odtworzysz, pojawią się tutaj, od najnowszych. Zostają, a dotknięcie zabierze cię dokładnie tam, gdzie przerwano.</string>
     <string name="history_search">Szukaj w historii</string>
     <string name="history_nothing_found">Nic nie znaleziono</string>
-    <string name="history_clear_message">Wszystko w historii zostanie usunięte. Miejsca wznowienia, oznaczenia obejrzanych i czytania Biblii pozostaną.</string>
+    <string name="history_clear_message">Wszystko w historii zostanie usunięte. Miejsca wznowienia, oznaczenia obejrzanych i cykle czytania Biblii pozostaną.</string>
     <string name="history_bible_subtitle">Tylko rozdziały Biblii</string>
     <string name="history_clear_bible">Wyczyść rozdziały Biblii</string>
     <string name="history_clear_bible_title">Wyczyścić rozdziały Biblii?</string>
-    <string name="history_clear_bible_message">Rozdziały Biblii znikną z historii. Filmy i audio w niej zostaną, podobnie jak miejsca wznowienia i czytania Biblii.</string>
+    <string name="history_clear_bible_message">Rozdziały Biblii znikną z historii. Filmy i audio w niej zostaną, podobnie jak miejsca wznowienia i cykle czytania Biblii.</string>
     <string name="history_bible_empty_title">Jeszcze brak rozdziałów Biblii</string>
     <string name="history_bible_empty_body">Rozdziały, które odtworzysz, pojawią się tutaj, od najnowszych. Dotknięcie zabierze cię dokładnie tam, gdzie przerwano.</string>
 </resources>

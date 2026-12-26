@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="runs_title">Citiri</string>
+    <string name="runs_title">Cicluri de citire</string>
     <string name="runs_heard_label">%1$s · capitole ascultate</string>
     <string name="runs_whole_bible">toată Biblia</string>
-    <string name="runs_earlier">Citiri anterioare</string>
+    <string name="runs_earlier">Cicluri anterioare</string>
     <string name="runs_by_year">Pe ani</string>
     <plurals name="runs_year_description">
         <item quantity="one">%2$d, %1$d capitol ascultat</item>
         <item quantity="few">%2$d, %1$d capitole ascultate</item>
         <item quantity="other">%2$d, %1$d de capitole ascultate</item>
     </plurals>
-    <string name="runs_start_new">Începe o citire nouă</string>
+    <string name="runs_start_new">Începe un ciclu nou</string>
     <string name="runs_name">Nume</string>
     <string name="runs_colour_used_by">%1$s, folosit de „%2$s”</string>
     <string name="runs_start_named">Începe „%1$s”</string>
-    <string name="runs_start_run">Începe citirea</string>
-    <string name="runs_started">Citirea „%1$s” a început. Citirea „%2$s” rămâne cu culoarea: %3$s.</string>
-    <string name="runs_started_first">Citirea „%1$s” a început.</string>
+    <string name="runs_start_run">Începe ciclul</string>
+    <string name="runs_started">Ciclul „%1$s” a început. Ciclul „%2$s” rămâne cu culoarea: %3$s.</string>
+    <string name="runs_started_first">Ciclul „%1$s” a început.</string>
     <string name="runs_undo">Anulează</string>
     <string name="runs_back_to">Înapoi la „%1$s”</string>
     <string name="runs_colour_yellow">galben</string>
@@ -27,47 +27,47 @@
     <string name="runs_colour_purple">mov</string>
     <string name="runs_run_year">%1$s</string>
     <string name="runs_legend_heard_in">ascultat: %1$s</string>
-    <string name="runs_heard_in">Ascultat în citirea „%1$s”</string>
-    <string name="runs_not_heard_in">Neascultat încă în citirea „%1$s”</string>
+    <string name="runs_heard_in">Ascultat în ciclul „%1$s”</string>
+    <string name="runs_not_heard_in">Neascultat încă în ciclul „%1$s”</string>
     <string name="runs_heard_section">Ascultat</string>
     <string name="runs_by_hand">marcat manual</string>
-    <string name="runs_not_heard_any">Neascultat încă în nicio citire</string>
-    <string name="runs_mark_heard_in">Marchează ca ascultat în citirea „%1$s”</string>
-    <string name="runs_mark_not_heard_in">Marchează ca neascultat în citirea „%1$s”</string>
+    <string name="runs_not_heard_any">Neascultat încă în niciun ciclu</string>
+    <string name="runs_mark_heard_in">Marchează ca ascultat în ciclul „%1$s”</string>
+    <string name="runs_mark_not_heard_in">Marchează ca neascultat în ciclul „%1$s”</string>
     <string name="runs_marked_by_hand">%1$s marcat ca ascultat (fără dată)</string>
-    <string name="runs_unmarked">%1$s: neascultat în citirea „%2$s”</string>
+    <string name="runs_unmarked">%1$s: neascultat în ciclul „%2$s”</string>
     <string name="runs_chapter">Capitolul %1$d</string>
     <string name="runs_new_year">An nou</string>
-    <string name="runs_new_year_title">Începi citirea „%1$s”?</string>
-    <string name="runs_offer_body">Contorul pornește de la 0. Citirea „%1$s” rămâne în ⋮ › Citiri.</string>
+    <string name="runs_new_year_title">Începi ciclul „%1$s”?</string>
+    <string name="runs_offer_body">Contorul pornește de la 0. Ciclul „%1$s” rămâne în ⋮ › Cicluri de citire.</string>
     <string name="runs_not_now">Nu acum</string>
     <string name="runs_dismiss">Închide</string>
     <string name="runs_complete_label">Toată Biblia ascultată</string>
-    <string name="runs_complete_title">Citirea „%1$s” e completă</string>
+    <string name="runs_complete_title">Ciclul „%1$s” e complet</string>
     <plurals name="runs_complete_detail">
         <item quantity="one">%2$d de capitole în %1$d zi · %3$s – %4$s</item>
         <item quantity="few">%2$d de capitole în %1$d zile · %3$s – %4$s</item>
         <item quantity="other">%2$d de capitole în %1$d de zile · %3$s – %4$s</item>
     </plurals>
-    <string name="runs_menu_detail">Călătorie în timp</string>
+    <string name="runs_menu_detail">Ani și cicluri anterioare</string>
     <string name="runs_menu_viewing">Vizualizare: %1$s</string>
     <string name="runs_whole_bible_label">%1$s · toată Biblia</string>
     <plurals name="runs_days_finished">
-        <item quantity="one">zi · terminată pe %1$s</item>
-        <item quantity="few">zile · terminată pe %1$s</item>
-        <item quantity="other">de zile · terminată pe %1$s</item>
+        <item quantity="one">zi · terminat pe %1$s</item>
+        <item quantity="few">zile · terminat pe %1$s</item>
+        <item quantity="other">de zile · terminat pe %1$s</item>
     </plurals>
     <plurals name="runs_days_ended">
-        <item quantity="one">zi · încheiată pe %1$s</item>
-        <item quantity="few">zile · încheiată pe %1$s</item>
-        <item quantity="other">de zile · încheiată pe %1$s</item>
+        <item quantity="one">zi · încheiat pe %1$s</item>
+        <item quantity="few">zile · încheiat pe %1$s</item>
+        <item quantity="other">de zile · încheiat pe %1$s</item>
     </plurals>
     <plurals name="runs_days_listened">
         <item quantity="one">zi de ascultare</item>
         <item quantity="few">zile de ascultare</item>
         <item quantity="other">de zile de ascultare</item>
     </plurals>
-    <string name="runs_picker_subtitle">Alege o citire sau un an ca să vezi ce ascultaseși atunci. Privitul înapoi nu schimbă nimic.</string>
+    <string name="runs_picker_subtitle">Alege un ciclu sau un an ca să vezi ce ascultaseși atunci. Privitul înapoi nu schimbă nimic.</string>
     <string name="runs_now">Acum</string>
     <string name="runs_since">din %1$s</string>
     <plurals name="runs_year_short">
@@ -75,26 +75,26 @@
         <item quantity="few">%d cap.</item>
         <item quantity="other">%d cap.</item>
     </plurals>
-    <string name="runs_new_run">Arhivează această citire și începe una nouă</string>
+    <string name="runs_new_run">Arhivează acest ciclu și începe unul nou</string>
     <string name="runs_edit">Editează %1$s</string>
-    <string name="runs_edit_title">Editează citirea</string>
+    <string name="runs_edit_title">Editează ciclul</string>
     <string name="runs_save">Salvează</string>
-    <string name="runs_new_title">Începi o citire nouă?</string>
+    <string name="runs_new_title">Începi un ciclu nou?</string>
     <string name="runs_new_body">Contorul pornește de la %1$s. %2$s se păstrează în ⋮ › %3$s, oricând la îndemână.</string>
     <string name="runs_new_body_first">Contorul pornește de la %1$s.</string>
-    <string name="runs_colour_this">Culoarea acestei citiri</string>
+    <string name="runs_colour_this">Culoarea acestui ciclu</string>
     <string name="runs_viewing_title">Vizualizare: %1$s</string>
     <plurals name="runs_year_detail">
-        <item quantity="one">%d capitol ascultat · toate citirile</item>
-        <item quantity="few">%d capitole ascultate · toate citirile</item>
-        <item quantity="other">%d de capitole ascultate · toate citirile</item>
+        <item quantity="one">%d capitol ascultat · toate ciclurile</item>
+        <item quantity="few">%d capitole ascultate · toate ciclurile</item>
+        <item quantity="other">%d de capitole ascultate · toate ciclurile</item>
     </plurals>
-    <string name="runs_back_to_now">Înapoi în prezent</string>
-    <string name="runs_run_year_title">Citirea %1$s</string>
-    <string name="runs_delete">Șterge citirea</string>
-    <string name="runs_delete_title">Ștergi citirea „%1$s”?</string>
-    <string name="runs_delete_body">Capitolele ascultate sunt scoase din această citire. Istoricul rămâne.</string>
-    <string name="runs_delete_made_current">Vei continua cu citirea „%1$s”.</string>
+    <string name="runs_back_to_now">Înapoi la azi</string>
+    <string name="runs_run_year_title">Ciclul %1$s</string>
+    <string name="runs_delete">Șterge ciclul</string>
+    <string name="runs_delete_title">Ștergi ciclul „%1$s”?</string>
+    <string name="runs_delete_body">Capitolele ascultate sunt scoase din acest ciclu. Istoricul rămâne.</string>
+    <string name="runs_delete_made_current">Vei continua cu ciclul „%1$s”.</string>
     <string name="runs_delete_confirm">Șterge</string>
-    <string name="runs_deleted">Citirea „%1$s” a fost ștearsă</string>
+    <string name="runs_deleted">Ciclul „%1$s” a fost șters</string>
 </resources>

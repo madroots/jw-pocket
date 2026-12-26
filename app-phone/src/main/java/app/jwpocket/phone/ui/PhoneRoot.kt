@@ -330,12 +330,13 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
                         launchSingleTop = true
                         restoreState = true
                     }
-                    // The Bible tab at its start (its saved stack may end in History), where the Runs sheet opens.
+                    // The Bible tab at its start (its saved stack may end in History), where the tour lights ⋮.
                     nav.popBackStack("bible", inclusive = false)
-                    pocket.runView.runsRequested = true
+                    pocket.tour.step = TourStep.Menu
                 }
             }
         }
+        RunsTourOverlay()
 
         if (updates.showDialog && themePicked) {
             val update = updates.available!!
