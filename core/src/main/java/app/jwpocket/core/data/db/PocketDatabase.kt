@@ -14,7 +14,7 @@ import app.jwpocket.core.R
 import app.jwpocket.core.util.withAppLanguage
 import kotlinx.coroutines.flow.Flow
 
-/** Where the person is in a video. Finished videos stay, for History and "Watched" marks. */
+/** Where the person is in a video. Finished videos stay, for Recently played and "Watched" marks. */
 @Entity(tableName = "progress")
 data class ProgressEntity(
     @PrimaryKey val videoId: String,
@@ -45,9 +45,6 @@ interface ProgressDao {
 
     @Query("DELETE FROM progress WHERE videoId = :videoId")
     suspend fun delete(videoId: String)
-
-    @Query("DELETE FROM progress")
-    suspend fun clear()
 }
 
 @Dao
@@ -66,19 +63,20 @@ interface FavoriteDao {
 }
 
 /**
- * Progress, favourites and reading runs. Each version's schema is exported to core/schemas and committed;
+ * Progress, favourites, reading runs and History. Each version's schema is exported to core/schemas and committed;
  * a new version needs a real migration (tested in DatabaseMigrationTest): an update must
  * never cost anyone their progress, so there is no destructive fallback.
  */
 @Database(
-    entities = [ProgressEntity::class, FavoriteEntity::class, RunEntity::class, RunChapterEntity::class],
-    version = 2,
+    entities = [ProgressEntity::class, FavoriteEntity::class, RunEntity::class, RunChapterEntity::class, HistoryEntity::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class PocketDatabase : RoomDatabase() {
     abstract fun progress(): ProgressDao
     abstract fun favorites(): FavoriteDao
     abstract fun runs(): RunDao
+    abstract fun history(): HistoryDao
 
     companion object {
         const val NAME = "jw_pocket.db"
@@ -89,7 +87,7 @@ abstract class PocketDatabase : RoomDatabase() {
         internal fun builder(context: Context, name: String): RoomDatabase.Builder<PocketDatabase> {
             val app = context.applicationContext
             return Room.databaseBuilder(app, PocketDatabase::class.java, name)
-                .addMigrations(Migration1To2(firstRunName = { app.withAppLanguage().getString(R.string.runs_first_run) }))
+                .addMigrations(Migration1To2(firstRunName = { app.withAppLanguage().getString(R.string.runs_first_run) }), Migration2To3())
         }
     }
 }

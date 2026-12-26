@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_menu_detail">Kapitoly po dňoch</string>
+    <string name="history_filter_all">Všetko</string>
+    <string name="history_today">Dnes</string>
+    <string name="history_yesterday">Včera</string>
+    <string name="history_kind_video">Video</string>
+    <string name="history_kind_drama">Audionahrávka drámy</string>
+    <string name="history_stopped_verse">zastavené pri verši %1$d · %2$s</string>
+    <string name="history_stopped_at">zastavené v %1$s z %2$s</string>
+    <string name="history_heard_end">vypočuté do konca</string>
+    <string name="history_played_end">prehrané do konca</string>
+    <string name="history_empty_title">Zatiaľ nebolo nič prehrané</string>
+    <string name="history_empty_body">Kapitoly Biblie, videá a audio, ktoré prehráš, sa tu zobrazia od najnovších. Zostanú tu a ťuknutím sa vrátiš presne tam, kde prehrávanie skončilo.</string>
+    <string name="history_search">Hľadať v histórii</string>
+    <string name="history_nothing_found">Nič sa nenašlo</string>
+    <string name="history_clear_message">Všetko v histórii sa vymaže. Miesta na pokračovanie, značky pozretia a cykly čítania Biblie zostanú.</string>
+    <string name="history_bible_subtitle">Len kapitoly Biblie</string>
+    <string name="history_clear_bible">Vymazať kapitoly Biblie</string>
+    <string name="history_clear_bible_title">Vymazať kapitoly Biblie?</string>
+    <string name="history_clear_bible_message">Kapitoly Biblie zmiznú z histórie. Videá a audio v nej zostanú, rovnako ako miesta na pokračovanie a cykly čítania Biblie.</string>
+    <string name="history_bible_empty_title">Zatiaľ žiadne kapitoly Biblie</string>
+    <string name="history_bible_empty_body">Kapitoly, ktoré prehráš, sa tu zobrazia od najnovších. Ťuknutím sa vrátiš presne tam, kde prehrávanie skončilo.</string>
+</resources>

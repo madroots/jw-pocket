@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Új</string>
+    <string name="whats_new_show_me">Mutasd meg</string>
+    <string name="whats_new_explore_myself">Inkább magam fedezem fel</string>
+    <string name="whats_new_runs_title">Olvasási ciklusok a Biblia lapon</string>
+    <string name="whats_new_runs_line1">Az egész Biblia olvasásában vagy meghallgatásában elért haladásod egy színnel látszik.</string>
+    <string name="whats_new_runs_line2">Bármikor kezdhetsz új ciklust új színnel. A régi megmarad.</string>
+    <string name="whats_new_runs_line3">Bármikor visszatérhetsz egy korábbi évhez vagy ciklushoz: ⋮\u00A0›\u00A0Olvasási\u00A0ciklusok.</string>
+    <string name="tour_skip">Kihagyás</string>
+    <string name="tour_runs_menu">Koppints ide, itt találod az olvasási ciklusaidat</string>
+    <string name="tour_runs_entry">Itt vannak. Koppints a megnyitásukhoz.</string>
+    <string name="tour_runs_sheet">Válassz korábbi ciklust vagy évet a visszatekintéshez. Lent új ciklust kezdhetsz.</string>
+    <string name="tour_done">Értem</string>
+</resources>

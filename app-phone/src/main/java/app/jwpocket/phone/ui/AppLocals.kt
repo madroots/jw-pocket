@@ -22,9 +22,12 @@ import app.jwpocket.core.model.Video
 import app.jwpocket.media.MediaGraph
 import app.jwpocket.media.download.DownloadItem
 
-/** The shared graph, for screens and their ViewModels; [runView]: what the Bible grids show (current run, a past run or a year). */
+/**
+ * The shared graph, for screens and their ViewModels; [runView]: what the Bible grids show (current run, a past run or a year);
+ * [tour]: the guided tour of reading cycles (What's new › Show me).
+ */
 @Stable
-class Pocket(val core: CoreGraph, val media: MediaGraph, val runView: RunViewHolder = RunViewHolder())
+class Pocket(val core: CoreGraph, val media: MediaGraph, val runView: RunViewHolder = RunViewHolder(), val tour: RunsTour = RunsTour())
 
 val LocalPocket = staticCompositionLocalOf<Pocket> { error("Pocket graph not provided") }
 
@@ -60,6 +63,8 @@ class VideoActions(
     /** Opens the details sheet; [row] is the list it came from (for autoplay). */
     val open: (video: Video, row: List<Video>) -> Unit,
     val play: (video: Video, row: List<Video>, fromStart: Boolean) -> Unit,
+    /** Plays [Video] on its own from a given point (History: where it stopped that day). */
+    val playFrom: (video: Video, startAtMs: Long) -> Unit,
 )
 
 val LocalVideoActions = staticCompositionLocalOf<VideoActions> { error("Actions not provided") }
@@ -74,6 +79,8 @@ sealed interface RunView {
 @Stable
 class RunViewHolder {
     var view: RunView by mutableStateOf(RunView.Current)
+    /** The Reading cycles sheet was asked for from outside the ⋮ menu (the guided tour's last tap): the Bible screen shown opens it. */
+    var runsRequested: Boolean by mutableStateOf(false)
 }
 
 /** Short messages at the bottom, with an optional action (Undo); they outlive the screen that showed them. */
@@ -92,10 +99,14 @@ class PocketSnackbar(private val host: SnackbarHostState, private val scope: Cor
         }
     }
 
-    fun show(message: String, action: String? = null, onAction: () -> Unit = {}) {
+    /** [long]: for undoing something bigger (a deleted run), where 4 seconds is short. */
+    fun show(message: String, action: String? = null, long: Boolean = false, onAction: () -> Unit = {}) {
         scope.launch {
             host.currentSnackbarData?.dismiss()
-            val result = host.showSnackbar(message, actionLabel = action, withDismissAction = false, duration = SnackbarDuration.Short)
+            val result = host.showSnackbar(
+                message, actionLabel = action, withDismissAction = false,
+                duration = if (long) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
             if (result == SnackbarResult.ActionPerformed) onAction()
         }
     }

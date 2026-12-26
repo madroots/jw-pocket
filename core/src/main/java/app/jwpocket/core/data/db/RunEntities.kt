@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.Flow
 /**
  * One reading run through the Bible. The run with no [endedAt] is the current one.
  * [color] is an index into RunColors (JW Library's six highlight colours).
- * [showPrevious]: chapters heard only in the run before this one get a faint stripe.
+ * [showPrevious]: no longer used (the faint stripe of the run before was dropped); the
+ * column stays so version 2 databases keep their schema. New runs save false.
  */
 @Entity(tableName = "reading_run")
 data class RunEntity(
@@ -62,15 +63,14 @@ interface RunDao {
     @Query("SELECT * FROM reading_run WHERE id = :id")
     suspend fun run(id: Long): RunEntity?
 
+    @Query("SELECT * FROM reading_run")
+    suspend fun runs(): List<RunEntity>
+
     @Query("SELECT name FROM reading_run")
     suspend fun names(): List<String>
 
     @Insert
     suspend fun insertRun(run: RunEntity): Long
-
-    /** Puts a deleted run back as it was (same id). */
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun restoreRun(run: RunEntity)
 
     @Update
     suspend fun updateRun(run: RunEntity)

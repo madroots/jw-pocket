@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Settings: language of the Bible tab and reading; it follows the video language unless another is picked. -->
+    <!-- Language of the Bible tab and reading, picked with the language chip ("SK") at the top of the Bible tab;
+         it follows the video language until another is picked. -->
     <string name="bible_language_title">Bible language</string>
+    <string name="bible_language_note">Only the Bible. Heard chapters count in every language.</string>
+    <!-- Screen readers, the language chip: "Bible language: Slovenčina". -->
+    <string name="bible_language_chip">Bible language: %1$s</string>
+    <!-- Snackbar after picking a language. %1$s = the language ("English"). -->
+    <string name="bible_language_changed">Bible in %1$s. Your heard chapters stay.</string>
+    <!-- Headings in the language list. -->
+    <string name="language_most_used">Most used</string>
+    <string name="language_all">All languages</string>
 </resources>

@@ -21,7 +21,10 @@ data class Settings(
     val wifiOnlyDownloads: Boolean = false,
     /** Default subtitles: null = follow the video language, [SUBTITLES_OFF], or a language picked (kept even if the videos later use it too). */
     val subtitleLanguage: String? = null,
-    /** Other languages picked (subtitles, or a video's language in the player) and how often, most recent first. */
+    /**
+     * Languages picked (subtitles, a video's language in the player, the Bible's language) and how
+     * often, most recent first. Every language list puts the most used ones on top.
+     */
     val languageUses: List<LanguageUse> = emptyList(),
     /** Language of the Bible tab and its reading; null = follow the video language, else a language picked (kept). */
     val bibleLanguage: String? = null,
@@ -44,11 +47,16 @@ data class Settings(
     val runOfferYear: Int = 0,
     /** The run whose "Whole Bible heard" card was put away; 0 = none. */
     val runCompleteSeen: Long = 0,
+    /** Phone: the "What's new" cards already shown (their keys). */
+    val featuresSeen: Set<String> = emptySet(),
 ) {
-    /** The two languages picked most (the more recent first on a tie), always at the top of language lists; English until two are used. */
-    val pinnedLanguages: List<String>
-        get() = (languageUses.withIndex().sortedWith(compareByDescending<IndexedValue<LanguageUse>> { it.value.count }.thenBy { it.index })
-            .map { it.value.code } + ENGLISH).distinct().take(2)
+    /** Every language picked, the most used first (the more recent first on a tie). */
+    val languagesByUse: List<String>
+        get() = languageUses.withIndex().sortedWith(compareByDescending<IndexedValue<LanguageUse>> { it.value.count }.thenBy { it.index })
+            .map { it.value.code }
+
+    /** The two languages picked most, always at the top of language lists; English until two are used. */
+    val pinnedLanguages: List<String> get() = (languagesByUse + ENGLISH).distinct().take(2)
 
     /** Of [pinnedLanguages], those really picked before (labelled "most used" in lists). */
     val mostUsedLanguages: List<String> get() = pinnedLanguages.filter { code -> languageUses.any { it.code == code } }
@@ -87,6 +95,8 @@ class SettingsRepository(context: Context) {
     val settings: StateFlow<Settings> = _settings.asStateFlow()
     val current: Settings get() = _settings.value
 
+    /** Synchronized with [markFeaturesSeen]: the first start's language match saves from another thread. */
+    @Synchronized
     fun update(transform: (Settings) -> Settings) {
         _settings.update(transform)
         write(_settings.value)
@@ -98,8 +108,11 @@ class SettingsRepository(context: Context) {
      */
     fun setLanguage(code: String, name: String) = update { it.copy(languageCode = code, languageName = name) }
 
-    /** null = follow the video language. */
-    fun setBibleLanguage(code: String?) = update { it.copy(bibleLanguage = code) }
+    /**
+     * The Bible is read in [code] from now on. The pick counts in [Settings.languageUses] like a
+     * language picked in the player: the video language doesn't count (lists offer it anyway).
+     */
+    fun setBibleLanguage(code: String) = update { it.copy(bibleLanguage = code, languageUses = withPick(it, code)) }
 
     /** Default subtitles: null = follow the video language, [Settings.SUBTITLES_OFF], or a language. */
     fun setSubtitleLanguage(choice: String?) = update {
@@ -108,9 +121,21 @@ class SettingsRepository(context: Context) {
     }
 
     /** A language picked for one video in the player: counts toward the languages pinned at the top, like subtitle picks. */
-    fun recordLanguageUse(code: String) = update {
-        if (code == it.languageCode) it else it.copy(languageUses = withUse(it, code))
+    fun recordLanguageUse(code: String) = update { it.copy(languageUses = withPick(it, code)) }
+
+    /**
+     * "What's new" cards: [keys] were shown (or are old news), never again. Keys are saved comma-joined.
+     * Saves only this, so a fresh install's first start can call it without saving the rest (see [firstRun]).
+     */
+    @Synchronized
+    fun markFeaturesSeen(keys: Collection<String>) {
+        require(keys.none { ',' in it }) { "A feature key can't hold a comma: $keys" }
+        _settings.update { it.copy(featuresSeen = it.featuresSeen + keys) }
+        prefs.edit().putString(KEY_FEATURES_SEEN, _settings.value.featuresSeen.sorted().joinToString(",")).apply()
     }
+
+    /** A language picked for something (a video, the Bible): counted, unless it's the video language anyway. */
+    private fun withPick(s: Settings, code: String): List<LanguageUse> = if (code == s.languageCode) s.languageUses else withUse(s, code)
 
     private fun withUse(s: Settings, code: String): List<LanguageUse> {
         val count = s.languageUses.firstOrNull { it.code == code }?.count ?: 0
@@ -140,6 +165,7 @@ class SettingsRepository(context: Context) {
         theme = prefs.getString("theme", null),
         runOfferYear = prefs.getInt("run_offer_year", 0),
         runCompleteSeen = prefs.getLong("run_complete_seen", 0),
+        featuresSeen = prefs.getString(KEY_FEATURES_SEEN, null).orEmpty().split(',').filter { it.isNotBlank() }.toSet(),
     )
 
     private fun write(s: Settings) {
@@ -154,6 +180,7 @@ class SettingsRepository(context: Context) {
             .putString("language_uses", s.languageUses.joinToString(",") { "${it.code}:${it.count}" })
             .remove("subtitle_recent")
             .putString("bible_language", s.bibleLanguage)
+            .remove("bible_recent")
             .putFloat("subtitle_scale", s.subtitleScale)
             .putBoolean("background_playback", s.backgroundPlayback)
             .putBoolean("auto_pip", s.autoPictureInPicture)
@@ -164,24 +191,31 @@ class SettingsRepository(context: Context) {
             .putString("theme", s.theme)
             .putInt("run_offer_year", s.runOfferYear)
             .putLong("run_complete_seen", s.runCompleteSeen)
+            .putString(KEY_FEATURES_SEEN, s.featuresSeen.sorted().joinToString(","))
             .apply()
     }
 
-    /** "S:3,F:1"; before 1.11 only the recent codes were kept ("S,F"), each counted once. */
+    /**
+     * "S:3,F:1"; before 1.11 only the recent codes were kept ("S,F"), each counted once. Test builds
+     * of the Bible tab kept recent Bible languages apart ("bible_recent"): they count once each, after the others
+     * (not the video language, which never counts).
+     */
     private fun readUses(): List<LanguageUse> {
-        prefs.getString("language_uses", null)?.let { saved ->
-            return saved.split(',').mapNotNull { entry ->
-                val code = entry.substringBefore(':')
-                val count = entry.substringAfter(':', "").toIntOrNull() ?: return@mapNotNull null
-                LanguageUse(code, count).takeIf { code.isNotBlank() }
-            }
-        }
-        return prefs.getString("subtitle_recent", "").orEmpty().split(',').filter { it.isNotBlank() }.map { LanguageUse(it, 1) }
+        val uses = prefs.getString("language_uses", null)?.split(',')?.mapNotNull { entry ->
+            val code = entry.substringBefore(':')
+            val count = entry.substringAfter(':', "").toIntOrNull() ?: return@mapNotNull null
+            LanguageUse(code, count).takeIf { code.isNotBlank() }
+        } ?: prefs.getString("subtitle_recent", "").orEmpty().split(',').filter { it.isNotBlank() }.map { LanguageUse(it, 1) }
+        val videoLanguage = prefs.getString("language_code", null) ?: Settings.ENGLISH
+        val bible = prefs.getString("bible_recent", null).orEmpty().split(',')
+            .filter { code -> code.isNotBlank() && code != videoLanguage && uses.none { it.code == code } }
+        return (uses + bible.distinct().map { LanguageUse(it, 1) }).take(MAX_USES)
     }
 
     companion object {
         const val PREFS = "jw_pocket_settings"
         const val KEY_APP_LANGUAGE = "app_language"
+        private const val KEY_FEATURES_SEEN = "features_seen"
         /** Languages remembered for the counts; enough that a once-a-year pick doesn't push out a favorite. */
         private const val MAX_USES = 12
     }

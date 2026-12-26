@@ -1,25 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="runs_title">Читання Біблії</string>
-    <string name="runs_subtitle">Розділ зараховується один раз за читання, будь-якою мовою.</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="runs_title">Цикли читання</string>
     <string name="runs_heard_label">%1$s · розділів прослухано</string>
-    <string name="runs_open">Відкрити читання Біблії</string>
-    <string name="runs_current">Поточне</string>
-    <string name="runs_current_tap">Поточне · натисніть, щоб відкрити</string>
-    <string name="runs_viewing">Перегляд</string>
-    <string name="runs_started_day">Почато %1$s · день %2$d</string>
-    <plurals name="runs_of_chapters">
-        <item quantity="one">/ %1$d розділ</item>
-        <item quantity="few">/ %1$d розділи</item>
-        <item quantity="many">/ %1$d розділів</item>
-        <item quantity="other">/ %1$d розділу</item>
-    </plurals>
-    <string name="runs_this_week">цього тижня</string>
-    <string name="runs_a_day">на день</string>
-    <string name="runs_finish_pace">кінець у такому темпі</string>
     <string name="runs_whole_bible">уся Біблія</string>
-    <string name="runs_done">Готово</string>
-    <string name="runs_earlier">Попередні читання</string>
+    <string name="runs_earlier">Попередні цикли</string>
     <string name="runs_by_year">За роками</string>
     <plurals name="runs_year_description">
         <item quantity="one">%2$d, прослухано %1$d розділ</item>
@@ -27,78 +11,98 @@
         <item quantity="many">%2$d, прослухано %1$d розділів</item>
         <item quantity="other">%2$d, прослухано %1$d розділу</item>
     </plurals>
-    <string name="runs_year_footnote">Розділи, прослухані в цьому календарному році, у будь-якому читанні. Розділи, позначені вручну, не мають дати й не входять у роки.</string>
-    <string name="runs_start_new">Почати нове читання</string>
-    <string name="runs_more_options">Інші дії: %1$s</string>
-    <string name="runs_rename">Перейменувати</string>
-    <string name="runs_change_colour">Змінити колір</string>
-    <string name="runs_end_and_start">Завершити й почати нове читання</string>
-    <string name="runs_delete">Видалити…</string>
+    <string name="runs_start_new">Почати новий цикл</string>
     <string name="runs_name">Назва</string>
-    <string name="runs_colour">Колір</string>
-    <string name="runs_colour_used_by">%1$s — колір читання «%2$s»</string>
-    <string name="runs_show_last">Блідо показати минуле читання</string>
-    <string name="runs_show_last_detail">Розділи, прослухані лише в читанні «%1$s», отримають тонку лінію (%2$s)</string>
-    <string name="runs_counter_note">Лічильник почнеться з 0. Розділи з читання «%1$s» збережуть колір: %2$s.</string>
+    <string name="runs_colour_used_by">%1$s — колір циклу «%2$s»</string>
     <string name="runs_start_named">Почати «%1$s»</string>
-    <string name="runs_start_run">Почати читання</string>
-    <string name="runs_started">Читання «%1$s» почато. Читання «%2$s» зберігає колір: %3$s.</string>
-    <string name="runs_started_first">Читання «%1$s» почато.</string>
+    <string name="runs_start_run">Почати цикл</string>
+    <string name="runs_started">Цикл «%1$s» почато. Цикл «%2$s» зберігає колір: %3$s.</string>
+    <string name="runs_started_first">Цикл «%1$s» почато.</string>
     <string name="runs_undo">Скасувати</string>
-    <string name="runs_back_to">Повернення до читання «%1$s»</string>
+    <string name="runs_back_to">Повернення до циклу «%1$s»</string>
     <string name="runs_colour_yellow">жовтий</string>
     <string name="runs_colour_green">зелений</string>
     <string name="runs_colour_blue">синій</string>
     <string name="runs_colour_pink">рожевий</string>
     <string name="runs_colour_orange">помаранчевий</string>
     <string name="runs_colour_purple">фіолетовий</string>
-    <string name="runs_rename_title">Перейменувати читання</string>
-    <string name="runs_save">Зберегти</string>
-    <string name="runs_colour_of">Колір читання «%1$s»</string>
-    <string name="runs_delete_title">Видалити «%1$s»?</string>
-    <plurals name="runs_delete_body">
-        <item quantity="one">Буде видалено %1$d розділ і дату його прослуховування в цьому читанні.</item>
-        <item quantity="few">Буде видалено %1$d розділи і дати їх прослуховування в цьому читанні.</item>
-        <item quantity="many">Буде видалено %1$d розділів і дати їх прослуховування в цьому читанні.</item>
-        <item quantity="other">Буде видалено %1$d розділу і дати їх прослуховування в цьому читанні.</item>
-    </plurals>
-    <string name="runs_delete_current">Лічильник знову почнеться з 0.</string>
-    <string name="runs_delete_others">Інші читання залишаться без змін.</string>
-    <string name="runs_delete_confirm">Видалити</string>
-    <string name="runs_deleted">Читання «%1$s» видалено</string>
-    <string name="runs_viewing_run">Перегляд читання «%1$s»</string>
-    <string name="runs_year">%1$d рік</string>
-    <plurals name="runs_year_chapters">
-        <item quantity="one">%d розділ</item>
-        <item quantity="few">%d розділи</item>
-        <item quantity="many">%d розділів</item>
-        <item quantity="other">%d розділу</item>
-    </plurals>
-    <string name="runs_back_to_current">До поточного</string>
     <string name="runs_run_year">%1$s</string>
     <string name="runs_legend_heard_in">прослухано: %1$s</string>
-    <string name="runs_legend_only_in">лише в читанні «%1$s»</string>
-    <string name="runs_heard_in">Прослухано в читанні «%1$s»</string>
-    <string name="runs_not_heard_in">Ще не прослухано в читанні «%1$s»</string>
+    <string name="runs_heard_in">Прослухано в циклі «%1$s»</string>
+    <string name="runs_not_heard_in">Ще не прослухано в циклі «%1$s»</string>
     <string name="runs_heard_section">Прослухано</string>
     <string name="runs_by_hand">позначено вручну</string>
-    <string name="runs_not_heard_any">Ще не прослухано в жодному читанні</string>
-    <string name="runs_mark_heard_in">Позначити як прослухане в читанні «%1$s»</string>
-    <string name="runs_mark_not_heard_in">Позначити як непрослухане в читанні «%1$s»</string>
+    <string name="runs_not_heard_any">Ще не прослухано в жодному циклі</string>
+    <string name="runs_mark_heard_in">Позначити як прослухане в циклі «%1$s»</string>
+    <string name="runs_mark_not_heard_in">Позначити як непрослухане в циклі «%1$s»</string>
     <string name="runs_marked_by_hand">%1$s: позначено як прослухане (без дати)</string>
-    <string name="runs_unmarked">%1$s: не прослухано в читанні «%2$s»</string>
+    <string name="runs_unmarked">%1$s: не прослухано в циклі «%2$s»</string>
     <string name="runs_chapter">Розділ %1$d</string>
     <string name="runs_new_year">Новий рік</string>
-    <string name="runs_new_year_title">Почати читання «%1$s»?</string>
-    <string name="runs_offer_body">Лічильник почнеться з 0. Читання «%1$s» залишиться в списку «Читання Біблії».</string>
+    <string name="runs_new_year_title">Почати цикл «%1$s»?</string>
+    <string name="runs_offer_body">Лічильник почнеться з 0. Цикл «%1$s» залишиться в ⋮ › Цикли читання.</string>
     <string name="runs_not_now">Не зараз</string>
     <string name="runs_dismiss">Закрити</string>
     <string name="runs_complete_label">Усю Біблію прослухано</string>
-    <string name="runs_complete_title">Читання «%1$s» завершено</string>
+    <string name="runs_complete_title">Цикл «%1$s» завершено</string>
     <plurals name="runs_complete_detail">
         <item quantity="one">%2$d розділів за %1$d день · %3$s – %4$s</item>
         <item quantity="few">%2$d розділів за %1$d дні · %3$s – %4$s</item>
         <item quantity="many">%2$d розділів за %1$d днів · %3$s – %4$s</item>
         <item quantity="other">%2$d розділів за %1$d дня · %3$s – %4$s</item>
     </plurals>
+    <string name="runs_menu_detail">Минулі роки й цикли</string>
+    <string name="runs_menu_viewing">Перегляд: %1$s</string>
+    <string name="runs_whole_bible_label">%1$s · уся Біблія</string>
+    <plurals name="runs_days_finished">
+        <item quantity="one">день · завершено %1$s</item>
+        <item quantity="few">дні · завершено %1$s</item>
+        <item quantity="many">днів · завершено %1$s</item>
+        <item quantity="other">дня · завершено %1$s</item>
+    </plurals>
+    <plurals name="runs_days_ended">
+        <item quantity="one">день · перервано %1$s</item>
+        <item quantity="few">дні · перервано %1$s</item>
+        <item quantity="many">днів · перервано %1$s</item>
+        <item quantity="other">дня · перервано %1$s</item>
+    </plurals>
+    <!-- Under the number of days, shown on its own: the "one" form is right for 1, 21, 31… -->
+    <plurals name="runs_days_listened" tools:ignore="ImpliedQuantity">
+        <item quantity="one">день слухання</item>
+        <item quantity="few">дні слухання</item>
+        <item quantity="many">днів слухання</item>
+        <item quantity="other">дня слухання</item>
+    </plurals>
+    <string name="runs_picker_subtitle">Виберіть цикл або рік, щоб побачити, що було прослухано тоді. Погляд назад нічого не змінює.</string>
+    <string name="runs_now">Зараз</string>
+    <string name="runs_since">з %1$s</string>
+    <plurals name="runs_year_short">
+        <item quantity="one">%d розд.</item>
+        <item quantity="few">%d розд.</item>
+        <item quantity="many">%d розд.</item>
+        <item quantity="other">%d розд.</item>
+    </plurals>
+    <string name="runs_new_run">Архівувати цей цикл і почати новий</string>
+    <string name="runs_edit">Змінити %1$s</string>
+    <string name="runs_edit_title">Змінити цикл</string>
+    <string name="runs_save">Зберегти</string>
+    <string name="runs_new_title">Почати новий цикл?</string>
+    <string name="runs_new_body">Лічильник почнеться з %1$s. %2$s збережеться — відкрити можна будь-коли через ⋮ › %3$s.</string>
+    <string name="runs_new_body_first">Лічильник почнеться з %1$s.</string>
+    <string name="runs_colour_this">Колір цього циклу</string>
+    <string name="runs_viewing_title">Перегляд: %1$s</string>
+    <plurals name="runs_year_detail">
+        <item quantity="one">прослухано %d розділ · усі цикли</item>
+        <item quantity="few">прослухано %d розділи · усі цикли</item>
+        <item quantity="many">прослухано %d розділів · усі цикли</item>
+        <item quantity="other">прослухано %d розділу · усі цикли</item>
+    </plurals>
+    <string name="runs_back_to_now">Повернутися до сьогодні</string>
+    <string name="runs_run_year_title">Цикл %1$s</string>
+    <string name="runs_delete">Видалити цикл</string>
+    <string name="runs_delete_title">Видалити цикл «%1$s»?</string>
+    <string name="runs_delete_body">Прослухані розділи буде прибрано з цього циклу. Історія збережеться.</string>
+    <string name="runs_delete_made_current">Ви продовжите цикл «%1$s».</string>
+    <string name="runs_delete_confirm">Видалити</string>
+    <string name="runs_deleted">Цикл «%1$s» видалено</string>
 </resources>

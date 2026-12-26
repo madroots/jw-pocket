@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bible_language_title">Jazyk Biblie</string>
+    <string name="bible_language_note">Len pre Bibliu. Vypočuté kapitoly sa počítajú v každom jazyku.</string>
+    <string name="bible_language_chip">Jazyk Biblie: %1$s</string>
+    <string name="bible_language_changed">Biblia v jazyku %1$s. Vypočuté kapitoly zostávajú.</string>
+    <string name="language_most_used">Najpoužívanejšie</string>
+    <string name="language_all">Všetky jazyky</string>
 </resources>

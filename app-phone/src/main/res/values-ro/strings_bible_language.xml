@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bible_language_title">Limba Bibliei</string>
+    <string name="bible_language_note">Doar Biblia. Capitolele ascultate contează în orice limbă.</string>
+    <string name="bible_language_chip">Limba Bibliei: %1$s</string>
+    <string name="bible_language_changed">Biblia în %1$s. Capitolele ascultate rămân.</string>
+    <string name="language_most_used">Cele mai folosite</string>
+    <string name="language_all">Toate limbile</string>
 </resources>

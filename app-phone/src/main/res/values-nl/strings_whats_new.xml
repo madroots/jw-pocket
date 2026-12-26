@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Nieuw</string>
+    <string name="whats_new_show_me">Laat het me zien</string>
+    <string name="whats_new_explore_myself">Ik ontdek het zelf wel</string>
+    <string name="whats_new_runs_title">Leescycli op het Bijbel-tabblad</string>
+    <string name="whats_new_runs_line1">Je voortgang met het lezen of beluisteren van de hele Bijbel zie je in één kleur.</string>
+    <string name="whats_new_runs_line2">Begin wanneer je wilt een nieuwe leescyclus in een nieuwe kleur. De oude wordt bewaard.</string>
+    <string name="whats_new_runs_line3">Ga wanneer je wilt terug naar een vorig jaar of een vorige leescyclus: ⋮\u00A0›\u00A0Leescycli.</string>
+    <string name="tour_skip">Overslaan</string>
+    <string name="tour_runs_menu">Tik hier om je leescycli te vinden</string>
+    <string name="tour_runs_entry">Hier zijn ze. Tik om ze te openen.</string>
+    <string name="tour_runs_sheet">Kies een vorige leescyclus of een jaar. Onderaan start je een nieuwe.</string>
+    <string name="tour_done">Begrepen</string>
+</resources>

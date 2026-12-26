@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "What's new": one card, shown once, when an update brings a feature. The pill above the title: -->
+    <string name="whats_new_label">New</string>
+    <!-- The card's buttons. The big one starts a short guided tour of the feature: -->
+    <string name="whats_new_show_me">Show me</string>
+    <!-- The small one puts the card away: the user will find the feature on their own. Keep it friendly, and neutral
+         for men and women (avoid words that change with the speaker's gender, like Slovak "sám/sama"). -->
+    <string name="whats_new_explore_myself">I\'ll explore it myself</string>
+    <!-- Reading cycles (see strings_runs.xml): a reading cycle is one time through the whole Bible, read or listened to,
+         with a name and a colour. ⋮ is the Bible tab's menu button, "Reading cycles" its entry (runs_title). -->
+    <string name="whats_new_runs_title">Reading cycles on the Bible tab</string>
+    <string name="whats_new_runs_line1">Your progress reading or listening through the whole Bible shows in one colour.</string>
+    <string name="whats_new_runs_line2">Start a new cycle in a new colour any time. The old one is saved.</string>
+    <string name="whats_new_runs_line3">Come back any time to a past year or a previous cycle: ⋮\u00A0›\u00A0Reading\u00A0cycles.</string>
+
+    <!-- The guided tour after "Show me": the screen is dimmed except for one spot, with a short hint next to it. -->
+    <!-- On every step: ends the tour. -->
+    <string name="tour_skip">Skip</string>
+    <!-- Step 1, next to the ⋮ button of the Bible tab. -->
+    <string name="tour_runs_menu">Tap here to find your reading cycles</string>
+    <!-- Step 2, next to the "Reading cycles" entry in the open menu. -->
+    <string name="tour_runs_entry">Here they are. Tap to open them.</string>
+    <!-- Step 3, over the open Reading cycles sheet; the button below ends the tour (it also closes a What's new card that has no tour). -->
+    <string name="tour_runs_sheet">Pick a past cycle or year to look back. Start a new cycle at the bottom.</string>
+    <string name="tour_done">Got it</string>
+</resources>

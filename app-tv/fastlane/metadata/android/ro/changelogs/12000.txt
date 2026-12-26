@@ -1,0 +1,6 @@
+- Fila Biblia: cicluri de citire. Fiecare parcurgere a Bibliei, citită sau ascultată, e un ciclu cu culoarea lui; începe altul oricând, vechiul rămâne (⋮ › Cicluri de citire)
+- Privește înapoi: alege un ciclu sau an trecut și vezi ce ascultaseși
+- Redenumește, recolorează sau șterge cicluri
+- Istoric: tot ce ai redat, zi de zi (Bibliotecă); din fila Biblia, doar capitolele Bibliei
+- Limbile Bibliei pe care le folosești cel mai des apar primele
+- După o actualizare, un card scurt arată noutățile

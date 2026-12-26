@@ -96,8 +96,11 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The update check waits for the launch animation, so its dialog never covers it.
-        val splash = PocketSplash.install(this, savedInstanceState) { if (savedInstanceState == null) graph.core.updates.check() }
+        // The update check (and any What's new card) waits for the launch animation, so its dialog never covers it.
+        val splash = PocketSplash.install(this, savedInstanceState) {
+            if (savedInstanceState == null) graph.core.updates.check()
+            ui.launched = true
+        }
         // The colour theme: everything drawn follows PocketColors.palette; the status bar icons follow light/dark.
         PocketColors.palette = PocketPalette.of(graph.core.settings.current.theme)
         applySystemBars(PocketColors.palette.light)

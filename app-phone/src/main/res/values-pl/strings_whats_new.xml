@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Nowość</string>
+    <string name="whats_new_show_me">Pokaż mi</string>
+    <string name="whats_new_explore_myself">Sprawdzę na własną rękę</string>
+    <string name="whats_new_runs_title">Cykle czytania na karcie Biblia</string>
+    <string name="whats_new_runs_line1">Twoje postępy w czytaniu lub słuchaniu całej Biblii widać w jednym kolorze.</string>
+    <string name="whats_new_runs_line2">W każdej chwili zacznij nowy cykl w nowym kolorze. Poprzedni zostaje zapisany.</string>
+    <string name="whats_new_runs_line3">Zawsze możesz wrócić do minionego roku lub poprzedniego cyklu: ⋮\u00A0›\u00A0Cykle\u00A0czytania.</string>
+    <string name="tour_skip">Pomiń</string>
+    <string name="tour_runs_menu">Dotknij tutaj, aby znaleźć swoje cykle czytania</string>
+    <string name="tour_runs_entry">Tu są. Dotknij, aby je otworzyć.</string>
+    <string name="tour_runs_sheet">Wybierz miniony cykl lub rok, by spojrzeć wstecz. Nowy cykl zaczniesz na dole.</string>
+    <string name="tour_done">Rozumiem</string>
+</resources>

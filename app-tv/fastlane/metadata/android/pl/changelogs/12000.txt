@@ -1,0 +1,6 @@
+- Karta Biblia: cykle czytania. Czytasz lub słuchasz całej Biblii w cyklach, każdy we własnym kolorze; nowy zaczniesz w każdej chwili, poprzedni zostaje zapisany (⋮ › Cykle czytania)
+- Spojrzenie wstecz: wybierz miniony cykl lub rok i zobacz, co było wtedy wysłuchane
+- Cyklom można zmienić nazwę i kolor albo je usunąć
+- Historia: wszystko, co odtwarzałeś, dzień po dniu (Biblioteka); z karty Biblia tylko rozdziały Biblii
+- Najczęstsze języki Biblii są na górze
+- Krótka karta pokazuje nowości

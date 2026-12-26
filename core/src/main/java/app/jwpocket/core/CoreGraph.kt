@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import app.jwpocket.core.data.BibleRepository
 import app.jwpocket.core.data.FavoritesRepository
+import app.jwpocket.core.data.HistoryRepository
 import app.jwpocket.core.data.LanguageRepository
 import app.jwpocket.core.data.LanguageTip
 import app.jwpocket.core.data.LanguageTips
@@ -44,8 +45,9 @@ import java.util.concurrent.TimeUnit
  * @param updateRepo GitHub "owner/name" the app updates itself from; null in F-Droid builds, which F-Droid updates.
  * @param updateApk  release asset name of this app's APK.
  * @param versionName the running app's version, to compare with releases.
+ * @param keepsHistory whether what is played goes into History (the phone has a History screen; the TV doesn't).
  */
-class CoreGraph(context: Context, updateRepo: String?, updateApk: String, versionName: String) {
+class CoreGraph(context: Context, updateRepo: String?, updateApk: String, versionName: String, keepsHistory: Boolean = true) {
 
     private val appContext = context.applicationContext
 
@@ -70,7 +72,9 @@ class CoreGraph(context: Context, updateRepo: String?, updateApk: String, versio
     val bible = BibleRepository(api, appContext.filesDir)
     /** Bible reading runs: each counts every chapter once, whatever the language. */
     val runs by lazy { ReadingRunsRepository(database.runs(), appScope, transaction = { block -> database.withTransaction { block() } }) }
-    val progress by lazy { ProgressRepository(database.progress(), runs, appScope) }
+    /** Everything played, by day, kept until cleared. */
+    val history by lazy { HistoryRepository(database.history(), appScope) }
+    val progress by lazy { ProgressRepository(database.progress(), runs, if (keepsHistory) history else null, appScope) }
     val favorites by lazy { FavoritesRepository(database.favorites(), appScope) }
     val updates = UpdateController(
         updateRepo?.let { UpdateRepository(api, it, updateApk) }, UpdateInstaller(appContext, http), text, appScope, versionName,

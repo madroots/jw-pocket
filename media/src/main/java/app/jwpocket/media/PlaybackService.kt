@@ -133,14 +133,15 @@ class PlaybackService : MediaLibraryService() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         val player = session?.player
         if (player == null || !player.playWhenReady || player.mediaItemCount == 0 || player.playbackState == Player.STATE_ENDED) {
-            player?.let { saveProgress(it) }
+            // Ended: already saved when it ended (saving again would put it in today's History).
+            player?.takeIf { it.playbackState != Player.STATE_ENDED }?.let { saveProgress(it) }
             stopSelf()
         }
     }
 
     override fun onDestroy() {
         session?.run {
-            saveProgress(player)
+            if (player.playbackState != Player.STATE_ENDED) saveProgress(player)
             player.release()
             release()
         }

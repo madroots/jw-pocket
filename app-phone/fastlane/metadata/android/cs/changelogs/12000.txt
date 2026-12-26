@@ -1,0 +1,6 @@
+- Karta Bible: cykly čtení. Každé přečtení nebo poslech celé Bible je cyklus s vlastní barvou; nový můžete začít kdykoli, starý se uloží (⋮ › Cykly čtení)
+- Pohled zpět: vyberte minulý cyklus nebo rok a uvidíte, co jste tehdy vyslechli
+- Cykly můžete přejmenovat, přebarvit nebo smazat
+- Historie: vše, co jste přehrávali, den po dni (Knihovna); z karty Bible jen kapitoly Bible
+- Nejpoužívanější jazyky Bible jsou nahoře
+- Po aktualizaci krátká karta ukáže, co je nového, i se stručnou prohlídkou

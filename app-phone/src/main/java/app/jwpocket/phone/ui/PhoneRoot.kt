@@ -93,17 +93,17 @@ import app.jwpocket.phone.ui.player.FullPlayer
 import app.jwpocket.phone.ui.player.MiniPlayer
 import app.jwpocket.phone.ui.screens.AlbumScreen
 import app.jwpocket.phone.ui.screens.BibleBookScreen
-import app.jwpocket.phone.ui.screens.BibleLanguageScreen
 import app.jwpocket.phone.ui.screens.BibleScreen
 import app.jwpocket.phone.ui.screens.BrowseScreen
 import app.jwpocket.phone.ui.screens.CategoryScreen
+import app.jwpocket.phone.ui.screens.HistoryScreen
 import app.jwpocket.phone.ui.screens.HomeScreen
 import app.jwpocket.phone.ui.screens.LanguageScreen
 import app.jwpocket.phone.ui.screens.DownloadKind
 import app.jwpocket.phone.ui.screens.LibraryDownloadsScreen
 import app.jwpocket.phone.ui.screens.LibraryFavoritesScreen
-import app.jwpocket.phone.ui.screens.LibraryHistoryScreen
 import app.jwpocket.phone.ui.screens.LibraryScreen
+import app.jwpocket.phone.ui.screens.PastFrame
 import app.jwpocket.phone.ui.screens.SearchScreen
 import app.jwpocket.phone.ui.screens.SectionScreen
 import app.jwpocket.phone.ui.screens.SettingsScreen
@@ -119,6 +119,8 @@ class PhoneUiState {
     var fullscreen by mutableStateOf(false)
     /** A video whose details a tapped notification asked for; cleared once shown. */
     var openDetails by mutableStateOf<Video?>(null)
+    /** The launch animation is over (or didn't play): cards may show now, never over it. */
+    var launched by mutableStateOf(false)
 }
 
 /** [icon] for the tab you're on, [outlined] for the others. */
@@ -131,7 +133,7 @@ private enum class Tab(val route: String, @StringRes val label: Int, val icon: I
 }
 
 /** Routes that draw their own header instead of the top bar. */
-private val OWN_HEADER = setOf("home", "search", "library", "bible")
+private val OWN_HEADER = setOf("home", "search", "library", "bible", "bible/{book}", "history", "history/bible")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -163,6 +165,11 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
             open = { video, row -> details = video to row },
             play = { video, row, fromStart ->
                 connection.play(video, row, fromStart)
+                details = null
+                ui.expanded = true
+            },
+            playFrom = { video, startAtMs ->
+                connection.play(video, listOf(video), startAtMs = startAtMs)
                 details = null
                 ui.expanded = true
             },
@@ -284,6 +291,8 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
                     PocketNavHost(nav, padding, onTab = { tab = it })
                 }
             }
+            // Looking back at a past run or a year: its colour round the whole screen, on the Bible screens.
+            if (route == "bible" || route?.startsWith("bible/") == true) PastFrame()
 
             AnimatedVisibility(
                 visible = ui.expanded && playback.active,
@@ -307,6 +316,27 @@ fun PhoneRoot(ui: PhoneUiState, onPictureInPicture: () -> Unit, onToggleFullscre
         }
 
         if (!themePicked) ThemePickerDialog { palette -> pocket.core.settings.update { it.copy(theme = palette.key) } }
+
+        // A feature new since the last version: one card, once (after the launch animation, the theme and any update question).
+        WhatsNew(enabled = ui.launched && themePicked && !updates.showDialog && updates.downloadProgress == null) { action ->
+            when (action) {
+                FeatureAction.BibleRuns -> {
+                    details = null
+                    ui.expanded = false
+                    setFullscreen(false)
+                    tab = Tab.Bible
+                    nav.navigate(Tab.Bible.route) {
+                        popUpTo(nav.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                    // The Bible tab at its start (its saved stack may end in History), where the tour lights ⋮.
+                    nav.popBackStack("bible", inclusive = false)
+                    pocket.tour.step = TourStep.Menu
+                }
+            }
+        }
+        RunsTourOverlay()
 
         if (updates.showDialog && themePicked) {
             val update = updates.available!!
@@ -350,16 +380,11 @@ private fun titleFor(route: String, args: android.os.Bundle?): String = when {
     route == "settings" -> stringResource(R.string.nav_settings)
     route == "language" -> stringResource(R.string.nav_library_language)
     route == "subtitles" -> stringResource(R.string.nav_subtitle_language)
-    route == "bible-language" -> stringResource(R.string.bible_language_title)
     route == "library/favorites" -> stringResource(R.string.library_favorites)
-    route == "library/history" -> stringResource(R.string.library_history)
     route.startsWith("library/downloads/") -> DownloadKind.from(args?.getString("kind"))?.let { stringResource(it.label) }.orEmpty()
     route.startsWith("category/") -> categoryTitle(args?.getString("key").orEmpty())
     route.startsWith("section/") -> categoryTitle(args?.getString("cat").orEmpty(), args?.getString("sec"))
     route.startsWith("album/") -> categoryTitle(LibraryRepository.AUDIO, args?.getString("sec"))
-    route.startsWith("bible/") -> LocalPocket.current.let { p ->
-        p.core.bible.loadedBooks(p.core.settings.current.bibleLanguageCode)?.firstOrNull { it.number == args?.getInt("book") }?.name.orEmpty()
-    }
     else -> ""
 }
 
@@ -368,6 +393,18 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
     val openCategory: (String) -> Unit = { key -> nav.navigate("category/$key") }
     val openLibrary: () -> Unit = { onTab(Tab.Library); nav.navigate("library") { launchSingleTop = true } }
     val openBrowse: () -> Unit = { onTab(Tab.Browse); nav.navigate("browse") { launchSingleTop = true } }
+    val openBible: () -> Unit = {
+        onTab(Tab.Bible)
+        nav.navigate("bible") {
+            popUpTo(nav.graph.startDestinationId) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    // Library › Recently played › History: everything played.
+    val openHistory: () -> Unit = { nav.navigate("history") { launchSingleTop = true } }
+    // The Bible tab's ⋮ › History, Bible chapters only. Once on the stack: from a book opened in it, ⋮ › History goes back to it.
+    val openBibleHistory: () -> Unit = { nav.navigate("history/bible") { popUpTo("history/bible") { inclusive = true }; launchSingleTop = true } }
     NavHost(
         nav,
         startDestination = "home",
@@ -385,9 +422,23 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
         }
         composable("browse") { BrowseScreen(padding, onOpenCategory = { openCategory(it.key) }, onOpenAlbum = { nav.navigate("album/$it") }) }
         composable("album/{sec}") { e -> AlbumScreen(e.arguments?.getString("sec").orEmpty(), padding) }
-        composable("bible") { BibleScreen(padding) { book -> nav.navigate("bible/$book") } }
+        composable("bible") { BibleScreen(padding, onOpenBook = { book -> nav.navigate("bible/$book") }, onOpenHistory = openBibleHistory) }
         composable("bible/{book}", arguments = listOf(navArgument("book") { type = NavType.IntType })) { e ->
-            BibleBookScreen(e.arguments?.getInt("book") ?: 1, padding)
+            BibleBookScreen(e.arguments?.getInt("book") ?: 1, padding, onBack = { nav.popBackStack() }, onOpenHistory = openBibleHistory)
+        }
+        for (bibleOnly in listOf(false, true)) composable(if (bibleOnly) "history/bible" else "history") {
+            // A Bible entry plays on in its book, on the Bible tab.
+            HistoryScreen(
+                padding, bibleOnly, onBack = { nav.popBackStack() },
+                // The Bible tab, at its start (its saved stack may hold History itself).
+                onOpenBible = { openBible(); nav.popBackStack("bible", inclusive = false) },
+                // From the Bible tab's own History, Back from the book returns to it; from Library's, to the Bible tab's start.
+                onOpenBook = { book ->
+                    openBible()
+                    if (!bibleOnly) nav.popBackStack("bible", inclusive = false)
+                    nav.navigate("bible/$book") { launchSingleTop = true }
+                },
+            )
         }
         composable("search") { SearchScreen(padding) { openCategory(it.key) } }
         composable("library") {
@@ -396,32 +447,29 @@ private fun PocketNavHost(nav: NavHostController, padding: androidx.compose.foun
                 onBrowse = openBrowse,
                 onOpenDownloads = { kind -> nav.navigate("library/downloads/${kind.name}") },
                 onOpenFavorites = { nav.navigate("library/favorites") },
-                onOpenHistory = { nav.navigate("library/history") },
+                onOpenHistory = openHistory,
             )
         }
         composable("library/downloads/{kind}") { e ->
             LibraryDownloadsScreen(
                 DownloadKind.from(e.arguments?.getString("kind")) ?: DownloadKind.Videos, padding,
                 onBrowse = openBrowse,
-                onOpenBible = { onTab(Tab.Bible); nav.navigate("bible") { launchSingleTop = true } },
+                onOpenBible = openBible,
             )
         }
         composable("library/favorites") { LibraryFavoritesScreen(padding, onBrowse = openBrowse) }
-        composable("library/history") { LibraryHistoryScreen(padding, onBrowse = openBrowse) }
         composable("settings") {
             ReadableWidth {
                 SettingsScreen(
                     padding,
                     onOpenLanguage = { nav.navigate("language") },
                     onOpenSubtitles = { nav.navigate("subtitles") },
-                    onOpenBibleLanguage = { nav.navigate("bible-language") },
                     onOpenDownloads = openLibrary,
                 )
             }
         }
         composable("language") { ReadableWidth { LanguageScreen(padding) { nav.popBackStack() } } }
         composable("subtitles") { ReadableWidth { SubtitleLanguageScreen(padding) { nav.popBackStack() } } }
-        composable("bible-language") { ReadableWidth { BibleLanguageScreen(padding) { nav.popBackStack() } } }
         composable("category/{key}") { e ->
             val key = e.arguments?.getString("key").orEmpty()
             CategoryScreen(key, padding) { section -> nav.navigate("section/$key/$section") }

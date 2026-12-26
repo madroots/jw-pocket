@@ -19,5 +19,5 @@
     <string name="update_from_fdroid">Aktualizace přicházejí přes F-Droid.</string>
 
     <!-- Reading runs: the name of the first run, made from chapters heard before runs existed, when none has a date. -->
-    <string name="runs_first_run">Moje první čtení</string>
+    <string name="runs_first_run">Můj první cyklus</string>
 </resources>

@@ -1,0 +1,6 @@
+- Bibel-Tab: Lesezyklen. Jeder Lesezyklus ist einmal die ganze Bibel, gelesen oder gehört, in eigener Farbe; jederzeit neu starten, der alte bleibt (⋮ › Lesezyklen)
+- Rückblick: früheren Lesezyklus oder ein Jahr wählen und sehen, was du damals gehört hattest
+- Lesezyklen umbenennen, umfärben oder löschen
+- Verlauf: alles Abgespielte, Tag für Tag (Mediathek); im Bibel-Tab nur die Bibelkapitel
+- Deine meistgenutzten Bibelsprachen stehen oben
+- Eine kurze Karte mit kleiner Tour zeigt, was neu ist

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Neu</string>
+    <string name="whats_new_show_me">Zeig es mir</string>
+    <string name="whats_new_explore_myself">Ich entdecke es selbst</string>
+    <string name="whats_new_runs_title">Lesezyklen im Bibel-Tab</string>
+    <string name="whats_new_runs_line1">Dein Fortschritt beim Lesen oder Hören der ganzen Bibel erscheint in einer Farbe.</string>
+    <string name="whats_new_runs_line2">Starte jederzeit einen neuen Lesezyklus in einer neuen Farbe. Der alte bleibt gespeichert.</string>
+    <string name="whats_new_runs_line3">Kehre jederzeit zu einem früheren Jahr oder Lesezyklus zurück: ⋮\u00A0›\u00A0Lesezyklen.</string>
+    <string name="tour_skip">Überspringen</string>
+    <string name="tour_runs_menu">Tippe hier, um deine Lesezyklen zu finden</string>
+    <string name="tour_runs_entry">Hier sind sie. Tippe, um sie zu öffnen.</string>
+    <string name="tour_runs_sheet">Wähle einen früheren Lesezyklus oder ein Jahr. Unten startest du einen neuen.</string>
+    <string name="tour_done">Alles klar</string>
+</resources>

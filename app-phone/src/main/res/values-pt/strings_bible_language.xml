@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bible_language_title">Idioma da Bíblia</string>
+    <string name="bible_language_note">Só a Bíblia. Capítulos ouvidos contam em qualquer idioma.</string>
+    <string name="bible_language_chip">Idioma da Bíblia: %1$s</string>
+    <string name="bible_language_changed">Bíblia em %1$s. Seus capítulos ouvidos continuam.</string>
+    <string name="language_most_used">Mais usados</string>
+    <string name="language_all">Todos os idiomas</string>
 </resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_menu_detail">Розділи за днями</string>
+    <string name="history_filter_all">Усе</string>
+    <string name="history_today">Сьогодні</string>
+    <string name="history_yesterday">Учора</string>
+    <string name="history_kind_video">Відео</string>
+    <string name="history_kind_drama">Аудіовистава</string>
+    <string name="history_stopped_verse">зупинено на вірші %1$d · %2$s</string>
+    <string name="history_stopped_at">зупинено на %1$s з %2$s</string>
+    <string name="history_heard_end">прослухано до кінця</string>
+    <string name="history_played_end">відтворено до кінця</string>
+    <string name="history_empty_title">Поки нічого не відтворено</string>
+    <string name="history_empty_body">Тут з’являються розділи Біблії, відео й аудіо, які ви відтворюєте, — спочатку нові. Вони зберігаються, а натискання повертає точно в те саме місце.</string>
+    <string name="history_search">Пошук в історії</string>
+    <string name="history_nothing_found">Нічого не знайдено</string>
+    <string name="history_clear_message">Усе в історії буде видалено. Місця продовження, позначки переглянутого й цикли читання Біблії збережуться.</string>
+    <string name="history_bible_subtitle">Лише розділи Біблії</string>
+    <string name="history_clear_bible">Очистити розділи Біблії</string>
+    <string name="history_clear_bible_title">Очистити розділи Біблії?</string>
+    <string name="history_clear_bible_message">Розділи Біблії буде видалено з історії. Відео й аудіо в ній залишаться, як і місця продовження та цикли читання Біблії.</string>
+    <string name="history_bible_empty_title">Розділів Біблії поки немає</string>
+    <string name="history_bible_empty_body">Тут з’являються розділи, які ви відтворюєте, — спочатку нові. Натискання повертає точно в те саме місце.</string>
+</resources>

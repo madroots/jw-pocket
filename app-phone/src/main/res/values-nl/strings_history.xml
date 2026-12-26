@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_menu_detail">Hoofdstukken per dag</string>
+    <string name="history_filter_all">Alles</string>
+    <string name="history_today">Vandaag</string>
+    <string name="history_yesterday">Gisteren</string>
+    <string name="history_kind_video">Video</string>
+    <string name="history_kind_drama">Audiodrama</string>
+    <string name="history_stopped_verse">gestopt bij vers %1$d · %2$s</string>
+    <string name="history_stopped_at">gestopt bij %1$s van %2$s</string>
+    <string name="history_heard_end">tot het einde beluisterd</string>
+    <string name="history_played_end">tot het einde afgespeeld</string>
+    <string name="history_empty_title">Nog niets afgespeeld</string>
+    <string name="history_empty_body">Bijbelhoofdstukken, video\'s en audio die je afspeelt, verschijnen hier, nieuwste eerst. Ze blijven staan en met een tik ga je terug naar precies dat punt.</string>
+    <string name="history_search">Zoeken in geschiedenis</string>
+    <string name="history_nothing_found">Niets gevonden</string>
+    <string name="history_clear_message">Alles in Geschiedenis verdwijnt. Hervatpunten, bekeken-markeringen en leescycli blijven.</string>
+    <string name="history_bible_subtitle">Alleen Bijbelhoofdstukken</string>
+    <string name="history_clear_bible">Bijbelhoofdstukken wissen</string>
+    <string name="history_clear_bible_title">Bijbelhoofdstukken wissen?</string>
+    <string name="history_clear_bible_message">De Bijbelhoofdstukken verdwijnen uit Geschiedenis. Video\'s en audio blijven erin staan, net als hervatpunten en leescycli.</string>
+    <string name="history_bible_empty_title">Nog geen Bijbelhoofdstukken</string>
+    <string name="history_bible_empty_body">Hoofdstukken die je afspeelt, verschijnen hier, nieuwste eerst. Met een tik ga je terug naar precies dat punt.</string>
+</resources>

@@ -15,6 +15,6 @@
     <string name="update_download_failed">Échec du téléchargement de la mise à jour. Veuillez réessayer.</string>
     <string name="update_from_fdroid">Les mises à jour arrivent par F-Droid.</string>
 
-    <!-- Reading runs: the name of the first run, made from chapters heard before runs existed, when none has a date. -->
-    <string name="runs_first_run">Ma première lecture</string>
+    <!-- Reading cycles: the name of the first cycle, made from chapters heard before cycles existed, when none has a date. -->
+    <string name="runs_first_run">Mon premier cycle</string>
 </resources>

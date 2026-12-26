@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 
 /** How far the person got in a video. */
 data class WatchState(
@@ -38,10 +39,16 @@ internal fun String.toVideo(): Video? = runCatching { PocketJson.decodeFromStrin
 class NotHeard internal constructor(internal val mark: RunChapterEntity?, internal val rows: List<ProgressEntity>)
 
 /**
- * Resume positions and history. Kept in memory as a map (players read it
- * synchronously when they start) and saved in the database.
+ * Resume positions and watched marks. Kept in memory as a map (players read it
+ * synchronously when they start) and saved in the database. What is played also
+ * goes into [history] (by day, kept), when the app has one.
  */
-class ProgressRepository(private val dao: ProgressDao, private val runs: ReadingRunsRepository, private val scope: CoroutineScope) {
+class ProgressRepository(
+    private val dao: ProgressDao,
+    private val runs: ReadingRunsRepository,
+    private val history: HistoryRepository?,
+    private val scope: CoroutineScope,
+) {
 
     /** videoId -> state, newest first. Each language version (a Bible chapter in Slovak or English) is tracked on its own. */
     val states: StateFlow<Map<String, WatchState>> = dao.observeAll()
@@ -70,10 +77,13 @@ class ProgressRepository(private val dao: ProgressDao, private val runs: Reading
     /** Started but not finished, most recent first. Bible chapters have their own place (the Bible tab). */
     val continueWatching: Flow<List<WatchState>> = states.map { map -> map.values.filter { it.canResume && !it.video.isBible } }
 
-    /** Everything watched or started, most recent first (without Bible chapters, tracked in the Bible tab). */
-    val history: Flow<List<WatchState>> = states.map { map -> map.values.filter { !it.video.isBible } }
+    /** Videos and audio watched or started, most recent first (the TV's History; Bible chapters are in the Bible tab). */
+    val recent: Flow<List<WatchState>> = states.map { map -> map.values.filter { !it.video.isBible } }
 
     fun resumePositionMs(videoId: String): Long = states.value[videoId]?.takeIf { it.canResume }?.positionMs ?: 0L
+
+    /** The spot (position, finished) last put in History for each video in this process. */
+    private val recorded = ConcurrentHashMap<String, Pair<Long, Boolean>>()
 
     /**
      * Records a position. Under 5 s nothing is worth resuming; within the last
@@ -83,11 +93,21 @@ class ProgressRepository(private val dao: ProgressDao, private val runs: Reading
      * in a language, hearing it again in that language leaves no trace (it doesn't
      * become "started" again; a chapter marked by hand gets the date); each
      * language keeps its own position. One heard only in an earlier run is heard afresh.
+     * History gets everything played past the first 5 s, hearings again included.
      */
     fun save(video: Video, positionMs: Long, durationMs: Long) {
         if (durationMs <= 0) return
         val chapter = ChapterRef.of(video)
         val finished = positionMs >= durationMs * 0.95 || durationMs - positionMs < 20_000
+        // Not when nothing moved (a pause, then the app closing, saves the same spot again, maybe on a later day).
+        // At the end the saved row says 0: only the spot recorded last tells a second save from a hearing again.
+        val spot = positionMs to finished
+        val saved = states.value[video.id]
+        val moved = recorded[video.id] != spot && (finished || saved == null || saved.positionMs != positionMs || saved.finished)
+        if (moved && (finished || positionMs >= 5_000)) {
+            recorded[video.id] = spot
+            history?.record(video, positionMs, durationMs, finished)
+        }
         val runsNow = runs.state.value
         if (chapter != null && chapter.key in runsNow.currentHeard && states.value[video.id]?.finished == true) {
             val byHand = runsNow.current?.let { runsNow.marks(it.id)[chapter.key]?.heardAt == null } == true
@@ -146,13 +166,9 @@ class ProgressRepository(private val dao: ProgressDao, private val runs: Reading
         scope.launch { dao.upsert(entity) }
     }
 
-    /** Forgets the position: the video leaves Continue Watching and History. */
+    /** Forgets the position and the watched mark: the video leaves Continue Watching (History is separate). */
     fun remove(videoId: String) {
         scope.launch { dao.delete(videoId) }
-    }
-
-    fun clearHistory() {
-        scope.launch { dao.clear() }
     }
 
     /** "bible:1:1": a chapter without its language, as 1.12.0 saved them (chapter ids are "bible:<language>:1:1"). */

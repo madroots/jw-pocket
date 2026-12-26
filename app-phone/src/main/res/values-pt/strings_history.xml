@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_menu_detail">Capítulos por dia</string>
+    <string name="history_filter_all">Tudo</string>
+    <string name="history_today">Hoje</string>
+    <string name="history_yesterday">Ontem</string>
+    <string name="history_kind_video">Vídeo</string>
+    <string name="history_kind_drama">Peça teatral em áudio</string>
+    <string name="history_stopped_verse">parou no versículo %1$d · %2$s</string>
+    <string name="history_stopped_at">parou em %1$s de %2$s</string>
+    <string name="history_heard_end">ouvido até o fim</string>
+    <string name="history_played_end">reproduzido até o fim</string>
+    <string name="history_empty_title">Nada reproduzido ainda</string>
+    <string name="history_empty_body">Capítulos da Bíblia, vídeos e áudios que você reproduzir aparecem aqui, os mais recentes primeiro. Eles ficam, e um toque leva você de volta ao ponto exato.</string>
+    <string name="history_search">Pesquisar no histórico</string>
+    <string name="history_nothing_found">Nada encontrado</string>
+    <string name="history_clear_message">Todo o histórico é apagado. Pontos de retomada, marcas de assistido e ciclos de leitura continuam.</string>
+    <string name="history_bible_subtitle">Só capítulos da Bíblia</string>
+    <string name="history_clear_bible">Limpar capítulos da Bíblia</string>
+    <string name="history_clear_bible_title">Limpar capítulos da Bíblia?</string>
+    <string name="history_clear_bible_message">Os capítulos da Bíblia saem do histórico. Vídeos e áudios continuam nele, assim como os pontos de retomada e os ciclos de leitura.</string>
+    <string name="history_bible_empty_title">Ainda não há capítulos da Bíblia</string>
+    <string name="history_bible_empty_body">Os capítulos que você reproduzir aparecem aqui, os mais recentes primeiro. Um toque leva você de volta ao ponto exato.</string>
+</resources>

@@ -1,0 +1,6 @@
+- Biblia lap: olvasási ciklusok. A teljes Biblia minden végigolvasása vagy végighallgatása egy saját színű ciklus; bármikor kezdhetsz újat, a régi megmarad (⋮ › Olvasási ciklusok)
+- Visszatekintés: válassz egy korábbi ciklust vagy évet, és lásd, mit hallgattál meg akkor
+- A ciklusok átnevezhetők, átszínezhetők, törölhetők
+- Előzmények: minden lejátszás napról napra (Könyvtár); a Biblia lapról csak a fejezetek
+- A legtöbbet használt bibliai nyelvek elöl
+- Egy rövid kártya mutatja az újdonságokat

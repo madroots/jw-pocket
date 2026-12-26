@@ -1,0 +1,6 @@
+- Bijbel-tab: leescycli. Eén keer de hele Bijbel lezen of beluisteren is een leescyclus met eigen kleur; begin gerust een nieuwe, de oude blijft (⋮ › Leescycli)
+- Terugkijken: zie wat je in een vorige leescyclus of een jaar beluisterde
+- Leescycli hernoemen, herkleuren of verwijderen
+- Geschiedenis: alles wat je afspeelde, dag voor dag (Bibliotheek); vanuit de Bijbel-tab alleen de hoofdstukken
+- Je meestgebruikte Bijbeltalen staan bovenaan
+- Een korte kaart met rondleiding toont wat nieuw is

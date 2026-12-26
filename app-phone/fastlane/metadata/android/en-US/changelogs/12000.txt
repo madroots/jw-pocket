@@ -1,0 +1,6 @@
+- Bible tab: reading cycles. Each time you read or listen through the whole Bible is a cycle with its own colour; start a new one any time, the old one is saved (⋮ › Reading cycles)
+- Look back: pick a past cycle or a year to see what you had heard back then
+- Rename, recolour or delete cycles
+- History: everything you played, day by day (Library); from the Bible tab, just the Bible chapters
+- The Bible languages you use most come first
+- A short card shows what's new after an update

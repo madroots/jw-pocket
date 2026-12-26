@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_label">Новое</string>
+    <string name="whats_new_show_me">Показать</string>
+    <string name="whats_new_explore_myself">Разберусь самостоятельно</string>
+    <string name="whats_new_runs_title">Циклы чтения на вкладке «Библия»</string>
+    <string name="whats_new_runs_line1">Ваш прогресс в чтении или прослушивании всей Библии отмечается одним цветом.</string>
+    <string name="whats_new_runs_line2">Начните новый цикл другого цвета, когда захотите. Прежний сохранится.</string>
+    <string name="whats_new_runs_line3">В любой момент можно вернуться к прошлому году или предыдущему циклу: ⋮\u00A0›\u00A0Циклы\u00A0чтения.</string>
+    <string name="tour_skip">Пропустить</string>
+    <string name="tour_runs_menu">Нажмите здесь, чтобы найти свои циклы чтения</string>
+    <string name="tour_runs_entry">Вот они. Нажмите, чтобы открыть.</string>
+    <string name="tour_runs_sheet">Выберите прошлый цикл или год, чтобы оглянуться назад. Новый цикл — внизу.</string>
+    <string name="tour_done">Понятно</string>
+</resources>
