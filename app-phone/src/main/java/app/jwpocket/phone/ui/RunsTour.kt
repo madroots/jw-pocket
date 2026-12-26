@@ -1,5 +1,6 @@
 package app.jwpocket.phone.ui
 
+import android.os.Build
 import android.view.WindowManager
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -127,18 +128,28 @@ internal fun RunsTourOverlay() {
     }
 }
 
-/** A full-screen window without the platform's dim (the tour draws its own), drawn under the system bars. */
+/**
+ * A full-screen window without the platform's dim (the tour draws its own), drawn under the system bars.
+ * The window itself is made as big as the screen. usePlatformDefaultWidth stays on for that: off, Compose
+ * caps the content at the screen without its system bars (Android 14 and older), which leaves bright bands.
+ */
 @Composable
 private fun TourWindow(onBack: () -> Unit, content: @Composable () -> Unit) {
     Dialog(
         onDismissRequest = onBack,
-        properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = true, decorFitsSystemWindows = false),
     ) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect {
-            window?.setDimAmount(0f)
-            // The whole screen, the status bar too (a dialog window starts under it otherwise).
-            window?.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+            window?.apply {
+                setDimAmount(0f)
+                setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+                // The status bar and the navigation bar too, and round a camera cutout.
+                addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    attributes = attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
+                }
+            }
         }
         content()
     }

@@ -111,6 +111,7 @@ import app.jwpocket.core.data.RunNames
 import app.jwpocket.core.data.RunsState
 import app.jwpocket.phone.R
 import app.jwpocket.phone.ui.LocalPocket
+import app.jwpocket.phone.ui.TourStep
 import app.jwpocket.phone.ui.LocalSnackbar
 import app.jwpocket.phone.ui.RunView
 import app.jwpocket.phone.ui.theme.Pocket
@@ -974,6 +975,10 @@ internal fun RunsRequest(onOpen: () -> Unit) {
 internal fun RunsWindows(window: RunsWindow?, runs: RunsState, onWindow: (RunsWindow?) -> Unit) {
     val pocket = LocalPocket.current
     val startRun = rememberRunStarter(runs)
+    // The guided tour's last hint is about the open sheet: it ends with it (also when the sheet closes before the hint shows).
+    if (window == RunsWindow.Picker) DisposableEffect(Unit) {
+        onDispose { if (pocket.tour.step == TourStep.Sheet) pocket.tour.step = null }
+    }
     when (window) {
         RunsWindow.Picker -> RunsSheet(
             runs, pocket.runView.view,
