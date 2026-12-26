@@ -130,6 +130,118 @@
 			<string>Még %d perc</string>
 		</dict>
 	</dict>
+	<key>runs_complete_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d fejezet %1$d nap alatt · %3$@ – %4$@</string>
+			<key>other</key>
+			<string>%2$d fejezet %1$d nap alatt · %3$@ – %4$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_ended</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>nap · lezárva: %2$@</string>
+			<key>other</key>
+			<string>nap · lezárva: %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_finished</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>nap · befejezve: %2$@</string>
+			<key>other</key>
+			<string>nap · befejezve: %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_listened</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>hallgatási nap</string>
+			<key>other</key>
+			<string>hallgatási nap</string>
+		</dict>
+	</dict>
+	<key>runs_year_description</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d, %1$d meghallgatott fejezet</string>
+			<key>other</key>
+			<string>%2$d, %1$d meghallgatott fejezet</string>
+		</dict>
+	</dict>
+	<key>runs_year_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d meghallgatott fejezet · minden ciklus</string>
+			<key>other</key>
+			<string>%d meghallgatott fejezet · minden ciklus</string>
+		</dict>
+	</dict>
+	<key>runs_year_short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d fej.</string>
+			<key>other</key>
+			<string>%d fej.</string>
+		</dict>
+	</dict>
 	<key>search_result_count</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

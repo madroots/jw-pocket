@@ -35,7 +35,8 @@ so new Swift files need no project edits.
 - Don't mix `CGFloat` and `Double` in one expression (`.degrees(...)` takes a `Double`); that has
   broken the build once.
 - Debug builds take `-shotTheme <theme> -shotTab <tab>` (and `-shotRoute settings`) to open a page
-  for the workflow's screenshots.
+  for the workflow's screenshots; `-shotRuns demo` and the other `-shotRuns…` arguments (see `Root.swift`)
+  show the reading cycles; `-shotTour menu | entry | sheet` shows a step of the guided tour.
 
 ## Regenerate the translations; the icon
 
@@ -55,7 +56,7 @@ a sideloading tool (Sideloadly, AltStore) signs it with your Apple ID to install
 
 | Folder | What's in it |
 |---|---|
-| `JWPocket/Core` | Models, the jw.org API client and its offline cache, library, search, Bible (with an EPUB reader for the verse text), settings, progress, favorites, languages and language tips. |
+| `JWPocket/Core` | Models, the jw.org API client and its offline cache, library, search, Bible (with an EPUB reader for the verse text), settings, progress, reading runs, History, favorites, languages and language tips. |
 | `JWPocket/Media` | The player (queue, Up next, series order, subtitles in any language, the video's other languages, quality, speed, sleep timer, Listen mode, lock screen controls, picture-in-picture) and background downloads. |
 | `JWPocket/Notify` | New JW Broadcasting / Governing Body update notifications (background refresh). |
 | `JWPocket/UI` | Every screen. |

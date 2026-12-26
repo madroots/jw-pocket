@@ -162,6 +162,146 @@
 			<string>Zbývá %d min</string>
 		</dict>
 	</dict>
+	<key>runs_complete_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d kapitol za %1$d den · %3$@ – %4$@</string>
+			<key>few</key>
+			<string>%2$d kapitol za %1$d dny · %3$@ – %4$@</string>
+			<key>many</key>
+			<string>%2$d kapitol za %1$d dne · %3$@ – %4$@</string>
+			<key>other</key>
+			<string>%2$d kapitol za %1$d dní · %3$@ – %4$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_ended</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>den · ukončeno %2$@</string>
+			<key>few</key>
+			<string>dny · ukončeno %2$@</string>
+			<key>many</key>
+			<string>dne · ukončeno %2$@</string>
+			<key>other</key>
+			<string>dní · ukončeno %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_finished</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>den · dokončeno %2$@</string>
+			<key>few</key>
+			<string>dny · dokončeno %2$@</string>
+			<key>many</key>
+			<string>dne · dokončeno %2$@</string>
+			<key>other</key>
+			<string>dní · dokončeno %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_listened</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>den poslechu</string>
+			<key>few</key>
+			<string>dny poslechu</string>
+			<key>many</key>
+			<string>dne poslechu</string>
+			<key>other</key>
+			<string>dní poslechu</string>
+		</dict>
+	</dict>
+	<key>runs_year_description</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d, vyslechnuta %1$d kapitola</string>
+			<key>few</key>
+			<string>%2$d, vyslechnuty %1$d kapitoly</string>
+			<key>many</key>
+			<string>%2$d, vyslechnuto %1$d kapitoly</string>
+			<key>other</key>
+			<string>%2$d, vyslechnuto %1$d kapitol</string>
+		</dict>
+	</dict>
+	<key>runs_year_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>vyslechnuta %d kapitola · všechny cykly</string>
+			<key>few</key>
+			<string>vyslechnuty %d kapitoly · všechny cykly</string>
+			<key>many</key>
+			<string>vyslechnuto %d kapitoly · všechny cykly</string>
+			<key>other</key>
+			<string>vyslechnuto %d kapitol · všechny cykly</string>
+		</dict>
+	</dict>
+	<key>runs_year_short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d kap.</string>
+			<key>few</key>
+			<string>%d kap.</string>
+			<key>many</key>
+			<string>%d kap.</string>
+			<key>other</key>
+			<string>%d kap.</string>
+		</dict>
+	</dict>
 	<key>search_result_count</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

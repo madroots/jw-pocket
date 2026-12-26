@@ -162,6 +162,146 @@
 			<string>Залишилося %d хв</string>
 		</dict>
 	</dict>
+	<key>runs_complete_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d розділів за %1$d день · %3$@ – %4$@</string>
+			<key>few</key>
+			<string>%2$d розділів за %1$d дні · %3$@ – %4$@</string>
+			<key>many</key>
+			<string>%2$d розділів за %1$d днів · %3$@ – %4$@</string>
+			<key>other</key>
+			<string>%2$d розділів за %1$d дня · %3$@ – %4$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_ended</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>день · перервано %2$@</string>
+			<key>few</key>
+			<string>дні · перервано %2$@</string>
+			<key>many</key>
+			<string>днів · перервано %2$@</string>
+			<key>other</key>
+			<string>дня · перервано %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_finished</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>день · завершено %2$@</string>
+			<key>few</key>
+			<string>дні · завершено %2$@</string>
+			<key>many</key>
+			<string>днів · завершено %2$@</string>
+			<key>other</key>
+			<string>дня · завершено %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_listened</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>день слухання</string>
+			<key>few</key>
+			<string>дні слухання</string>
+			<key>many</key>
+			<string>днів слухання</string>
+			<key>other</key>
+			<string>дня слухання</string>
+		</dict>
+	</dict>
+	<key>runs_year_description</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d, прослухано %1$d розділ</string>
+			<key>few</key>
+			<string>%2$d, прослухано %1$d розділи</string>
+			<key>many</key>
+			<string>%2$d, прослухано %1$d розділів</string>
+			<key>other</key>
+			<string>%2$d, прослухано %1$d розділу</string>
+		</dict>
+	</dict>
+	<key>runs_year_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>прослухано %d розділ · усі цикли</string>
+			<key>few</key>
+			<string>прослухано %d розділи · усі цикли</string>
+			<key>many</key>
+			<string>прослухано %d розділів · усі цикли</string>
+			<key>other</key>
+			<string>прослухано %d розділу · усі цикли</string>
+		</dict>
+	</dict>
+	<key>runs_year_short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d розд.</string>
+			<key>few</key>
+			<string>%d розд.</string>
+			<key>many</key>
+			<string>%d розд.</string>
+			<key>other</key>
+			<string>%d розд.</string>
+		</dict>
+	</dict>
 	<key>search_result_count</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

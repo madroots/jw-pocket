@@ -162,6 +162,146 @@
 			<string>Zostáva %d min</string>
 		</dict>
 	</dict>
+	<key>runs_complete_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d kapitol za %1$d deň · %3$@ – %4$@</string>
+			<key>few</key>
+			<string>%2$d kapitol za %1$d dni · %3$@ – %4$@</string>
+			<key>many</key>
+			<string>%2$d kapitol za %1$d dňa · %3$@ – %4$@</string>
+			<key>other</key>
+			<string>%2$d kapitol za %1$d dní · %3$@ – %4$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_ended</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>deň · ukončený %2$@</string>
+			<key>few</key>
+			<string>dni · ukončený %2$@</string>
+			<key>many</key>
+			<string>dňa · ukončený %2$@</string>
+			<key>other</key>
+			<string>dní · ukončený %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_finished</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>deň · dokončený %2$@</string>
+			<key>few</key>
+			<string>dni · dokončený %2$@</string>
+			<key>many</key>
+			<string>dňa · dokončený %2$@</string>
+			<key>other</key>
+			<string>dní · dokončený %2$@</string>
+		</dict>
+	</dict>
+	<key>runs_days_listened</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>deň počúvania</string>
+			<key>few</key>
+			<string>dni počúvania</string>
+			<key>many</key>
+			<string>dňa počúvania</string>
+			<key>other</key>
+			<string>dní počúvania</string>
+		</dict>
+	</dict>
+	<key>runs_year_description</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d, %1$d vypočutá kapitola</string>
+			<key>few</key>
+			<string>%2$d, %1$d vypočuté kapitoly</string>
+			<key>many</key>
+			<string>%2$d, %1$d vypočutej kapitoly</string>
+			<key>other</key>
+			<string>%2$d, %1$d vypočutých kapitol</string>
+		</dict>
+	</dict>
+	<key>runs_year_detail</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d vypočutá kapitola · všetky cykly</string>
+			<key>few</key>
+			<string>%d vypočuté kapitoly · všetky cykly</string>
+			<key>many</key>
+			<string>%d vypočutej kapitoly · všetky cykly</string>
+			<key>other</key>
+			<string>%d vypočutých kapitol · všetky cykly</string>
+		</dict>
+	</dict>
+	<key>runs_year_short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@v@</string>
+		<key>v</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d kap.</string>
+			<key>few</key>
+			<string>%d kap.</string>
+			<key>many</key>
+			<string>%d kap.</string>
+			<key>other</key>
+			<string>%d kap.</string>
+		</dict>
+	</dict>
 	<key>search_result_count</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

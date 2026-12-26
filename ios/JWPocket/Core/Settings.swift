@@ -28,8 +28,10 @@ struct Settings: Codable, Equatable {
     var wifiOnlyDownloads: Bool = false
     /// Default subtitles: nil = follow the video language, "off", or a language.
     var subtitleLanguage: String? = nil
+    /// Languages picked (subtitles, a video's language in the player, the Bible's language) and how often,
+    /// most recent first. Every language list puts the most used ones on top.
     var languageUses: [LanguageUse] = []
-    /// Language of the Bible tab; nil = follow the video language.
+    /// Language of the Bible tab; nil = follow the video language, else a language picked (kept).
     var bibleLanguage: String? = nil
     var subtitleScale: Double = 1
     var backgroundPlayback: Bool = true
@@ -40,14 +42,22 @@ struct Settings: Codable, Equatable {
     var listenSaver: ListenSaver = .mobileData
     /// "charcoal", "navy", "tweed", "oxford", "linen"; nil = not picked yet (the app asks once).
     var theme: String? = nil
+    /// The year whose "Start a new run?" card was answered (January, Bible tab); 0 = none.
+    var runOfferYear: Int = 0
+    /// The run whose "Whole Bible heard" card was put away; 0 = none.
+    var runCompleteSeen: Int64 = 0
 
-    /// The two languages picked most (more recent first on a tie), English until two are used.
-    var pinnedLanguages: [String] {
-        let ranked = languageUses.enumerated().sorted { a, b in
+    /// Every language picked, the most used first (the more recent first on a tie).
+    var languagesByUse: [String] {
+        languageUses.enumerated().sorted { a, b in
             a.element.count != b.element.count ? a.element.count > b.element.count : a.offset < b.offset
         }.map(\.element.code)
+    }
+
+    /// The two languages picked most, English until two are used.
+    var pinnedLanguages: [String] {
         var out: [String] = []
-        for code in ranked + [Settings.english] where !out.contains(code) { out.append(code) }
+        for code in languagesByUse + [Settings.english] where !out.contains(code) { out.append(code) }
         return Array(out.prefix(2))
     }
 
@@ -78,6 +88,8 @@ struct Settings: Codable, Equatable {
         notifyNews = (try? c.decodeIfPresent(Bool.self, forKey: .notifyNews)) ?? true
         listenSaver = (try? c.decodeIfPresent(ListenSaver.self, forKey: .listenSaver)) ?? .mobileData
         theme = try? c.decodeIfPresent(String.self, forKey: .theme)
+        runOfferYear = (try? c.decodeIfPresent(Int.self, forKey: .runOfferYear)) ?? 0
+        runCompleteSeen = (try? c.decodeIfPresent(Int64.self, forKey: .runCompleteSeen)) ?? 0
     }
 }
 
@@ -114,7 +126,9 @@ final class SettingsStore {
     /// The default language of videos and audio; subtitles and the Bible that follow it change with it.
     func setLanguage(_ code: String, _ name: String) { update { $0.languageCode = code; $0.languageName = name } }
 
-    func setBibleLanguage(_ code: String?) { update { $0.bibleLanguage = code } }
+    /// The Bible is read in [code] from now on. The pick counts in [Settings.languageUses] like a language
+    /// picked in the player: the video language doesn't count (lists offer it anyway).
+    func setBibleLanguage(_ code: String) { update { $0.bibleLanguage = code; $0.languageUses = Self.withPick($0, code) } }
 
     func setSubtitleLanguage(_ choice: String?) {
         update { s in
@@ -125,13 +139,35 @@ final class SettingsStore {
 
     /// A language picked for one video in the player counts toward the pinned languages.
     func recordLanguageUse(_ code: String) {
-        update { s in if code != s.languageCode { s.languageUses = Self.withUse(s, code) } }
+        update { s in s.languageUses = Self.withPick(s, code) }
     }
+
+    /// The "What's new" cards already shown (their keys). Saved on their own, so marking them on a fresh
+    /// install's first start doesn't save the settings (that start is still the first run if it ends early).
+    private(set) var featuresSeen: Set<String> = Set(UserDefaults.standard.stringArray(forKey: SettingsStore.featuresKey) ?? [])
+    private static let featuresKey = "jw_pocket.features_seen"
+
+    /// "What's new" cards: [keys] were shown (or are old news), never again.
+    func markFeaturesSeen(_ keys: [String]) {
+        featuresSeen.formUnion(keys)
+        UserDefaults.standard.set(featuresSeen.sorted(), forKey: Self.featuresKey)
+    }
+
+    #if DEBUG
+    /// Screenshots: show the cards again (or not).
+    func setFeaturesSeen(_ keys: Set<String>) {
+        featuresSeen = keys
+        UserDefaults.standard.set(featuresSeen.sorted(), forKey: Self.featuresKey)
+    }
+    #endif
 
     func setAppLanguage(_ tag: String?) {
         update { $0.appLanguage = tag }
         L10n.use(AppLanguage.effective(tag))
     }
+
+    /// A language picked for something (a video, the Bible): counted, unless it's the video language anyway.
+    private static func withPick(_ s: Settings, _ code: String) -> [LanguageUse] { code == s.languageCode ? s.languageUses : withUse(s, code) }
 
     private static func withUse(_ s: Settings, _ code: String) -> [LanguageUse] {
         let count = s.languageUses.first { $0.code == code }?.count ?? 0

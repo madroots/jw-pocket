@@ -12,6 +12,9 @@ import xml.etree.ElementTree as ET
 
 MODULES = ["app-phone/src/main/res", "core/src/main/res", "media/src/main/res"]
 LANGS = ["en", "cs", "sk", "de", "es", "fr", "it", "pt", "pl", "nl", "hu", "ro", "ru", "uk"]
+# Plurals whose count Android doesn't pass as an argument ("days · ended %1$s"); iOS passes the count
+# first (tp), so their texts take each argument one place later.
+COUNT_NOT_PASSED = {"runs_days_ended", "runs_days_finished"}
 
 
 def android_to_ios(text: str) -> str:
@@ -19,6 +22,7 @@ def android_to_ios(text: str) -> str:
     if len(text) >= 2 and text[0] == '"' and text[-1] == '"':
         text = text[1:-1]
     text = text.replace("\\'", "'").replace('\\"', '"').replace("\\n", "\n").replace("\\@", "@").replace("\\?", "?")
+    text = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), text)
     text = re.sub(r"%(\d+\$)?s", lambda m: "%" + (m.group(1) or "") + "@", text)
     return text
 
@@ -65,15 +69,24 @@ def write(out: str, lang: str, strings, plurals):
     with open(os.path.join(d, "Localizable.stringsdict"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n')
         for k in sorted(plurals):
+            items = plurals[k]
+            if k in COUNT_NOT_PASSED:
+                if any(re.search(r"%(\d+\$)?d|%@", v) for v in items.values()):
+                    sys.exit(f"{lang} {k}: expected only positional %n$@ arguments, got {items}")
+                items = {q: re.sub(r"%(\d+)\$", lambda m: f"%{int(m.group(1)) + 1}$", v) for q, v in items.items()}
+                outer = "%1$#@v@"
             # Positional texts ("%1$d videos · %2$@") keep positions; plain ones ("%d songs") don't.
-            outer = "%1$#@v@" if any("%1$" in v for v in plurals[k].values()) else "%#@v@"
+            else:
+                if not any(re.search(r"%(1\$)?d", v) for v in items.values()) and any("%" in v.replace("%%", "") for v in items.values()):
+                    sys.exit(f"{lang} {k}: no count among the arguments; add it to COUNT_NOT_PASSED if Android leaves it out")
+                outer = "%1$#@v@" if any("%1$" in v for v in items.values()) else "%#@v@"
             f.write(f"\t<key>{k}</key>\n\t<dict>\n\t\t<key>NSStringLocalizedFormatKey</key>\n\t\t<string>{outer}</string>\n")
             f.write("\t\t<key>v</key>\n\t\t<dict>\n\t\t\t<key>NSStringFormatSpecTypeKey</key>\n\t\t\t<string>NSStringPluralRuleType</string>\n")
             f.write("\t\t\t<key>NSStringFormatValueTypeKey</key>\n\t\t\t<string>d</string>\n")
             for q in ["zero", "one", "two", "few", "many", "other"]:
-                if q in plurals[k]:
+                if q in items:
                     # Plain %d inside a variable means the counted number; positional ones stay.
-                    f.write(f"\t\t\t<key>{q}</key>\n\t\t\t<string>{escape_xml(plurals[k][q])}</string>\n")
+                    f.write(f"\t\t\t<key>{q}</key>\n\t\t\t<string>{escape_xml(items[q])}</string>\n")
             f.write("\t\t</dict>\n\t</dict>\n")
         f.write("</dict>\n</plist>\n")
 
