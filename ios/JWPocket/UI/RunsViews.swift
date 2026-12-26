@@ -133,17 +133,19 @@ struct PastBanner: View {
             Image(systemName: lens.run != nil ? "flag.fill" : "calendar").font(.system(size: 14, weight: .semibold)).foregroundStyle(onRunColor)
                 .frame(width: 30, height: 30).background(lens.color, in: Circle())
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.pTitleSmall).foregroundStyle(c.textPrimary).lineLimit(1)
+                // The button keeps its whole label ("Späť na dnešok"); the title gives way: smaller, then a second line.
+                Text(title).font(.pTitleSmall).foregroundStyle(c.textPrimary).lineLimit(2).minimumScaleFactor(0.85)
                 Text(detail).font(.pBodySmall).foregroundStyle(c.textSecondary).lineLimit(1)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 4)
             Button { withAnimation(.easeOut(duration: 0.2)) { app.ui.runs.view = .current } } label: {
                 Label(t("runs_back_to_now"), systemImage: "arrow.forward").font(.pLabelLarge.weight(.semibold)).foregroundStyle(c.background)
-                    .lineLimit(1).padding(.leading, 10).padding(.trailing, 14).frame(minHeight: 40).background(c.textPrimary, in: Capsule())
+                    .lineLimit(1).fixedSize().padding(.leading, 10).padding(.trailing, 14).frame(minHeight: 40).background(c.textPrimary, in: Capsule())
             }
             .buttonStyle(PressStyle())
             .frame(minHeight: 44)
+            .layoutPriority(1)
         }
         .padding(.leading, 12).padding(.trailing, 8).padding(.vertical, 6)
         .background(lens.color.opacity(c.light ? 0.16 : 0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
